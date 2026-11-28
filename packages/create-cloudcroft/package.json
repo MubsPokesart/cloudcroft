@@ -7,10 +7,15 @@
     "create-cloudcroft": "./src/cli.ts"
   },
   "files": [
+    "overlays",
     "src",
     "template"
   ],
   "type": "module",
+  "scripts": {
+    "prepack": "bun scripts/bundle-template.ts",
+    "postpack": "bun scripts/bundle-template.ts --clean"
+  },
   "engines": {
     "bun": ">=1.2.0"
   }
