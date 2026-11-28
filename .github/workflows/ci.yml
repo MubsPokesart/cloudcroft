@@ -108,3 +108,23 @@ jobs:
       - run: bunx playwright install --with-deps chromium
         working-directory: template/apps/web
       - run: bun run e2e
+
+  scaffold-e2e:
+    name: create-cloudcroft scaffold e2e, full-stack + web-only (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Installs the template's pinned Playwright browser so scaffolded apps can run `bun run e2e`.
+      - run: bun install --frozen-lockfile
+        working-directory: template
+      - run: bunx playwright install --with-deps chromium
+        working-directory: template/apps/web
+      - run: bun run test:e2e

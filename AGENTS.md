@@ -11,6 +11,7 @@ Run from repo root (`cloudcroft/`):
 - Format: `bunx oxfmt .`
 - Lint CLI code: `bunx oxlint --deny-warnings`
 - Typecheck CLI code: `bunx tsc --noEmit`
+- Test CLI code: `bun run test` (unit) and `bun run test:e2e` (packs, scaffolds full-stack + `--web-only`, runs every gate; minutes)
 - Run `template/` checks inside `template/` (it has its own workspace lockfile and full Layer 1–4 gates).
 
 ## Architecture Rules
