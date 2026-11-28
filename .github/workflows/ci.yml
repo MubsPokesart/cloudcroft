@@ -88,3 +88,23 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run budget
+
+  template-e2e:
+    name: template Playwright smoke (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: template
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: template/package.json
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+        working-directory: template/apps/web
+      - run: bun run e2e
