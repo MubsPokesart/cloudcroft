@@ -12,7 +12,7 @@ const docs = readAgentDocs(TEMPLATE_ROOT);
 const BROKEN_ROOT_LINES = [
   "| Bad rule | nothing | `dune/no-such-rule`, `anti-slop/require-readable-spacing` |",
   "Walls: `depcruise/no-such-wall`. Wrappers: `@croft/core/nope`, `@croft/nope`.",
-  "Files: `apps/web/src/missing.ts`. Run `bun run nope` or `bun run --cwd apps/api e2e`.",
+  "Files: `apps/web/src/missing.ts`. Run `bun run nope` or `bun run --cwd packages/core e2e`.",
 ];
 
 const VENDORED: AgentDoc = {
@@ -32,7 +32,7 @@ function breakDoc(doc: AgentDoc): AgentDoc {
     ],
     ["CLAUDE.md", "See AGENTS.md\n"],
     ["DESIGN.md", `${doc.text}\nUse \`--no-such-token\`.\n`],
-    ["apps/api/AGENTS.md", `${doc.text}${"filler\n".repeat(20)}`],
+    ["packages/core/AGENTS.md", `${doc.text}${"filler\n".repeat(20)}`],
     [".agents/skills/garden/SKILL.md", doc.text.replace("disable-model-invocation: true\n", "")],
     [".agents/skills/review-pr/SKILL.md", doc.text.replace("name: review-pr", "name: review")],
   ]);
@@ -73,18 +73,21 @@ describe("agent docs", () => {
       "AGENTS.md: cites `dune/no-such-rule`, which .oxlintrc.json does not configure",
       "AGENTS.md: does not cite `local/no-hardcoded-api-paths`",
       "AGENTS.md: lists `anti-slop/require-readable-spacing` as an enforcer, but it is off in .oxlintrc.json",
-      "AGENTS.md: runs `bun run e2e`, which apps/api package.json does not define",
+      "AGENTS.md: runs `bun run e2e`, which packages/core package.json does not define",
       "AGENTS.md: runs `bun run nope`, which the root package.json does not define",
       'CLAUDE.md: must contain exactly "@AGENTS.md\\n"',
       "DESIGN.md: cites `--no-such-token`, which packages/ui/src/tokens.css does not mention",
-      "apps/api/AGENTS.md: has 35 lines; keep it under 25",
+      "packages/core/AGENTS.md: has 37 lines; keep it under 25",
     ]);
   });
 });
 
 describe("agent docs exemptions", () => {
   it("skip vendored skills and gitignored build output, but not missing source paths", () => {
-    const withVendored = { ...facts, externalSkills: new Set(["vendored"]) };
+    const withVendored = {
+      ...facts,
+      externalSkills: new Set([...facts.externalSkills, "vendored"]),
+    };
     expect(
       findDrift(
         [...docs, VENDORED, { ...VENDORED, path: ".claude/skills/vendored/SKILL.md" }],

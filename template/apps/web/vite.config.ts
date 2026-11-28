@@ -6,7 +6,8 @@ import { defineConfig, type Plugin } from "vite";
 
 const API_TARGET = "http://localhost:8787";
 const DEV_ROUTES = path.resolve(import.meta.dirname, "src/dev/routes.tsx");
-const DEV_ROUTES_STUB = "\0croft:dev-routes-stub";
+const PLUGIN_NAME = "croft:strip-dev-routes";
+const DEV_ROUTES_STUB = `\0${PLUGIN_NAME}`;
 
 /**
  * Production builds swap `src/dev/routes.tsx` for an empty registry so no `src/dev/**` module
@@ -14,7 +15,7 @@ const DEV_ROUTES_STUB = "\0croft:dev-routes-stub";
  */
 function stripDevRoutes(): Plugin {
   return {
-    name: "croft:strip-dev-routes",
+    name: PLUGIN_NAME,
     apply: "build",
     enforce: "pre",
     async resolveId(source, importer, options) {
