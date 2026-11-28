@@ -6,24 +6,25 @@ An agentic TypeScript + React web-app scaffolder inspired by Lauren Tan's **Dune
 
 ## 1. Locked Design Decisions
 
-| Branch | Locked Decision |
-|---|---|
-| **1. Audience & Form Factor** | Greenfield-only v1, personal-first with OSS-ready architecture. CLI scaffolder (`create-cloudcroft`) wrapping a live, CI-tested `template/` monorepo. Vendored frontier lint rules in `tools/oxlint/` so agents can inspect rule source and add app-local rules. |
-| **2. Stack & Runtime** | Monorepo (`apps/web` Vite + React 19 w/ React Compiler + TanStack Router & Query, `apps/api` Hono, `packages/core`, `packages/ui`) + `--web-only` CLI flag for pure SPAs. **Bun (`linker = "isolated"` in `bunfig.toml`) + Turborepo + Vitest + `tsc`**. |
-| **3. Layer 1 (Wrappers & Walls)** | **Core 5 wrapper+ban pairs** (effects, `fetch`, raw HTML interactive elements, timers, `env`/`console`) exempt only in `packages/core` & `packages/ui`. Full package + feature isolation walls, zero cycles, prod-cannot-import-`dev`, and **single-bridge `import type { AppType }`** in `apps/web/src/api/client.ts` for Hono RPC. |
-| **4. Layer 2 (Static Analysis & Budgets)** | **Pure `oxlint`** (all rules + `--deny-warnings` + `reportUnusedDisableDirectives: "error"`) + `oxfmt` + vendored `jsPlugins` (`anti-slop`, `dune` / `t3code`-style rules, `@shadcn/lint`, `local/`) + `dependency-cruiser` (`tsPreCompilationDeps: true`) + pinned `react-doctor` (`--no-telemetry`). **Strict Dune Governance (closes Gap #6):** ban `as` casts (except `as const`), strict `no-low-value-comments`, expiring + human-approved suppressions (`reason` + `expires: YYYY-MM-DD` + `approved-by: @handle`). Blocking Brotli budgets (`<=150 kB` cold JS, `<=50 kB` route JS, `<=20 kB` CSS). |
-| **Self-Enforcement (Dogfooding)** | `cloudcroft` itself enforces its own non-React guardrail subset (`oxlint` all rules + `anti-slop` + `dune/no-as-casts` + `dune/no-low-value-comments` + `dune/strict-suppression-format` + `dune/no-unvalidated-json-parse` + `oxfmt` + strict `tsconfig` + `<3s` `lefthook` + root `AGENTS.md` / `CLAUDE.md`) on `packages/create-cloudcroft/**` and root scripts — avoiding `anti-slop`'s mistake of not running its own rules. |
-| **Anti-Friction Tiering Law** | **Pre-commit (`lefthook`, `<3s`, staged-only, zero LLM):** `oxfmt` + `oxlint` + `react-doctor --staged`. **Task-done (scoped):** targeted `vitest` + `tsc` + `depcruise`. **CI (`<60s` parallel):** full checks + build + Brotli budget + Playwright. **On-demand only:** UI/review/gardening skills (never auto-looped). |
-| **5. UI/UX & `/design-grill`** | Base UI + shadcn/ui (~12 starter primitives) + Tailwind CSS v4 + two-layer semantic tokens (`tokens.css`) + **Emil Kowalski's craft defaults baked into Layer 1** (`cubic-bezier(0.23, 1, 0.32, 1)`, `<300ms` size-matched durations, `scale(0.95)` popovers w/ trigger `transform-origin`, `scale(0.97)` active press, `0ms` adjacent tooltip delay, GPU-only `transform`/`opacity`, `@media (hover: hover) and (pointer: fine)`, `prefers-reduced-motion` opacity fallback, single `<Toaster />`, `0ms` keyboard-action snap). Dev-only `/showcase` & `/prototypes/$slug` (sandboxed from token lint; unreachable from prod). First-class `/design-grill` workflow. |
-| **6. Layer 3 (Verification)** | `agent-browser` + generated `verify-<app>` skill (Launch/Doctor/Drive/Evidence/Cleanup) + `docs/feature-map.md` + reusable `tools/verify/driver.ts` + **Playwright** (native Windows + CI) + **Vitest / RTL** (`vi.mock` banned) + **`fast-check`** property tests. |
-| **7. Layer 4 (Agent Wiring)** | Progressive disclosure (`mattpocock/skills` `writing-for-agents` + `SKILL-MECHANICS.md`): short root `AGENTS.md` (<80 lines, bounded ownership clause, rule->enforcer table, crisp context pointers) + tiny nested `AGENTS.md` per workspace + `CLAUDE.md` (`@AGENTS.md`, no Windows symlinks) + `.agents/skills/` with **4 user-invoked routers (`disable-model-invocation: true`)**: `/design-grill`, `/ui-polish`, `/garden`, `/review-pr` + doc-drift CI test (`tools/verify/agent-docs.test.ts`) + `tools/oxlint/local/` gardening harness. |
-| **8. MVP & Proof** | Automated positive/negative fixture tests for every rule & wall, full Windows CLI smoke test (`full` + `--web-only`), and a **Thorsten Ball control-vs-treatment bake-off** building a real app from `Random Project Ideas.txt`. |
+| Branch                                     | Locked Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Audience & Form Factor**              | Greenfield-only v1, personal-first with OSS-ready architecture. CLI scaffolder (`create-cloudcroft`) wrapping a live, CI-tested `template/` monorepo. Vendored frontier lint rules in `tools/oxlint/` so agents can inspect rule source and add app-local rules.                                                                                                                                                                                                                                                                                                                                                                                                      |
+| **2. Stack & Runtime**                     | Monorepo (`apps/web` Vite + React 19 w/ React Compiler + TanStack Router & Query, `apps/api` Hono, `packages/core`, `packages/ui`) + `--web-only` CLI flag for pure SPAs. **Bun (`linker = "isolated"` in `bunfig.toml`) + Turborepo + Vitest + `tsc`**.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **3. Layer 1 (Wrappers & Walls)**          | **Core 5 wrapper+ban pairs** (effects, `fetch`, raw HTML interactive elements, timers, `env`/`console`) exempt only in `packages/core` & `packages/ui`. Full package + feature isolation walls, zero cycles, prod-cannot-import-`dev`, and **single-bridge `import type { AppType }`** in `apps/web/src/api/client.ts` for Hono RPC.                                                                                                                                                                                                                                                                                                                                  |
+| **4. Layer 2 (Static Analysis & Budgets)** | **Pure `oxlint`** (all rules + `--deny-warnings` + `reportUnusedDisableDirectives: "error"`) + `oxfmt` + vendored `jsPlugins` (`anti-slop`, `dune` / `t3code`-style rules, `@shadcn/lint`, `local/`) + `dependency-cruiser` (`tsPreCompilationDeps: true`) + pinned `react-doctor` (`--no-telemetry`). **Strict Dune Governance (closes Gap #6):** ban `as` casts (except `as const`), strict `no-low-value-comments`, expiring + human-approved suppressions (`reason` + `expires: YYYY-MM-DD` + `approved-by: @handle`). Blocking Brotli budgets (`<=150 kB` cold JS, `<=50 kB` route JS, `<=20 kB` CSS).                                                           |
+| **Self-Enforcement (Dogfooding)**          | `cloudcroft` itself enforces its own non-React guardrail subset (`oxlint` all rules + `anti-slop` + `dune/no-as-casts` + `dune/no-low-value-comments` + `dune/strict-suppression-format` + `dune/no-unvalidated-json-parse` + `oxfmt` + strict `tsconfig` + `<3s` `lefthook` + root `AGENTS.md` / `CLAUDE.md`) on `packages/create-cloudcroft/**` and root scripts — avoiding `anti-slop`'s mistake of not running its own rules.                                                                                                                                                                                                                                     |
+| **Anti-Friction Tiering Law**              | **Pre-commit (`lefthook`, `<3s`, staged-only, zero LLM):** `oxfmt` + `oxlint` + `react-doctor --staged`. **Task-done (scoped):** targeted `vitest` + `tsc` + `depcruise`. **CI (`<60s` parallel):** full checks + build + Brotli budget + Playwright. **On-demand only:** UI/review/gardening skills (never auto-looped).                                                                                                                                                                                                                                                                                                                                             |
+| **5. UI/UX & `/design-grill`**             | Base UI + shadcn/ui (~12 starter primitives) + Tailwind CSS v4 + two-layer semantic tokens (`tokens.css`) + **Emil Kowalski's craft defaults baked into Layer 1** (`cubic-bezier(0.23, 1, 0.32, 1)`, `<300ms` size-matched durations, `scale(0.95)` popovers w/ trigger `transform-origin`, `scale(0.97)` active press, `0ms` adjacent tooltip delay, GPU-only `transform`/`opacity`, `@media (hover: hover) and (pointer: fine)`, `prefers-reduced-motion` opacity fallback, single `<Toaster />`, `0ms` keyboard-action snap). Dev-only `/showcase` & `/prototypes/$slug` (sandboxed from token lint; unreachable from prod). First-class `/design-grill` workflow. |
+| **6. Layer 3 (Verification)**              | `agent-browser` + generated `verify-<app>` skill (Launch/Doctor/Drive/Evidence/Cleanup) + `docs/feature-map.md` + reusable `tools/verify/driver.ts` + **Playwright** (native Windows + CI) + **Vitest / RTL** (`vi.mock` banned) + **`fast-check`** property tests.                                                                                                                                                                                                                                                                                                                                                                                                   |
+| **7. Layer 4 (Agent Wiring)**              | Progressive disclosure (`mattpocock/skills` `writing-for-agents` + `SKILL-MECHANICS.md`): short root `AGENTS.md` (<80 lines, bounded ownership clause, rule->enforcer table, crisp context pointers) + tiny nested `AGENTS.md` per workspace + `CLAUDE.md` (`@AGENTS.md`, no Windows symlinks) + `.agents/skills/` with **4 user-invoked routers (`disable-model-invocation: true`)**: `/design-grill`, `/ui-polish`, `/garden`, `/review-pr` + doc-drift CI test (`tools/verify/agent-docs.test.ts`) + `tools/oxlint/local/` gardening harness.                                                                                                                      |
+| **8. MVP & Proof**                         | Automated positive/negative fixture tests for every rule & wall, full Windows CLI smoke test (`full` + `--web-only`), and a **Thorsten Ball control-vs-treatment bake-off** building a real app from `Random Project Ideas.txt`.                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ---
 
 ## 2. Repository Architecture
 
 ### 2.1 Scaffolder Repository (`cloudcroft/`)
+
 ```text
 cloudcroft/
 ├── packages/
@@ -48,6 +49,7 @@ cloudcroft/
 ```
 
 ### 2.2 Generated Project Layout (`<app-name>/` — mirrors `template/`)
+
 ```text
 <app-name>/
 ├── apps/
@@ -128,6 +130,7 @@ cloudcroft/
 ## 3. Detailed Layer Specifications
 
 ### Layer 1: Approved Wrappers, Tokens & Folder Walls
+
 1. **Core 5 Wrapper+Ban Pairs** (every error message names the exact replacement & cites `AGENTS.md`):
    - `dune/no-raw-effects`: Bans `useEffect` / `useLayoutEffect` (named AND `React.*` namespace calls) outside `packages/core/src/react/**` and `packages/ui/**`. Fix message points to TanStack Query, TanStack Router loaders/search params, render-time derivation, or `useMountEffect` / `useExternalSyncEffect` in `@<app>/core`.
    - `dune/no-raw-fetch`: Bans global `fetch` and `XMLHttpRequest` outside `packages/core/src/http/**` and `apps/web/src/api/**`. Fix message points to `apiClient` / `useApiQuery`.
@@ -146,6 +149,7 @@ cloudcroft/
    - Motion & physics defaults: `--ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1)`, `--duration-button: 140ms`, `--duration-tooltip: 160ms`, `--duration-dropdown: 180ms`, `--duration-modal: 220ms`; Base UI popovers animate from `scale(0.95)` + `opacity: 0` using `--transform-origin` and `data-starting-style`/`data-ending-style`; `button:active { transform: scale(0.97) }`; `@media (hover: hover) and (pointer: fine)` on hover styles; `@media (prefers-reduced-motion: reduce)` disables spatial transform while retaining crisp opacity fades; `.metric { font-variant-numeric: tabular-nums }`, `.prose { max-width: 65ch }`, `100dvh` safe areas; `TooltipProvider` with initial delay + `0ms` adjacent delay; single mounted `<Toaster />` + `toast()`; `0ms` snap on keyboard-triggered power-tool actions.
 
 ### Layer 2: Static Analysis, Governance & Budgets
+
 - **TypeScript (`tsconfig.base.json`):** `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, `noEmit`.
 - **`oxlint` (`.oxlintrc.json`):**
   - Core categories enabled at error (`correctness`, `suspicious`, `pedantic`, `perf`, `typescript`, `react`, `react-perf`, `jsx-a11y`, `import`, `unicorn`, `vitest`), `--deny-warnings`, `reportUnusedDisableDirectives: "error"`.
@@ -166,14 +170,16 @@ cloudcroft/
   - `e2e`: Native Playwright smoke suite against built app
 
 ### Layer 3: Browser Verification & Testing
+
 - **`verify-<app>` skill (`.agents/skills/verify-<app>/SKILL.md`):** Follows `pstack`'s Launch -> Doctor -> Drive -> Evidence -> Cleanup contract; uses `docs/feature-map.md` and `tools/verify/driver.ts` (wrapping `agent-browser` for `snapshot -i`, `click`, `vitals`, `console`, `errors`, and before/after screenshots).
 - **Vitest + React Testing Library + `fast-check`:** One working behavior test in `apps/web`, one Hono `app.request()` API contract test in `apps/api`, and one spec-derived `fast-check` property test in `packages/core`.
 - **Playwright:** Native Windows + Linux CI smoke test verifying rendered app, zero console/page errors, dark mode, and keyboard navigation.
 
 ### Layer 4: Progressive-Disclosure Agent Wiring & Routers
+
 - **Root `AGENTS.md` (<80 lines, `writing-for-agents` style):**
   - One-line purpose + non-goals, exact scoped commands.
-  - Bounded ownership line: *"You are the owner and long-term maintainer of this codebase, and its design is up to you. Keep changes scoped to the task; avoid drive-by refactors, renames, or cleanups."*
+  - Bounded ownership line: _"You are the owner and long-term maintainer of this codebase, and its design is up to you. Keep changes scoped to the task; avoid drive-by refactors, renames, or cleanups."_
   - Positive-framed Rule->Enforcer table naming exact rule IDs (`dune/*`, `anti-slop/*`, `@shadcn/lint`, `depcruise`).
   - Crisp context pointers to `DESIGN.md`, `docs/feature-map.md`, `docs/testing.md`, and package `AGENTS.md` files.
 - **4 User-Invoked Workflow Routers (`disable-model-invocation: true`, zero idle context load):**
@@ -187,17 +193,21 @@ cloudcroft/
 ## 4. Phased Implementation Roadmap
 
 ### Phase 0: Environment & Self-Enforcement Bootstrap
+
 1. Ensure Bun is installed and on `PATH` (Windows: `powershell -c "irm bun.sh/install.ps1 | iex"`).
 2. Bootstrap root `cloudcroft/` self-enforcement (`package.json`, `bunfig.toml` with `linker = "isolated"`, strict `tsconfig.json`, `.oxfmtrc.json`, `.oxlintrc.json`, `lefthook.yml`, root `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`)). Once `template/tools/oxlint/` exists in Phase 2, point root `.oxlintrc.json` at the shared `anti-slop` and non-React `dune` rules so `packages/create-cloudcroft` is self-enforced in CI.
 
 ### Phase 1: Workspace Skeleton & Layer 1 Foundations
+
 1. Set up `template/` monorepo (`bunfig.toml` with `linker = "isolated"`, `turbo.json`, `tsconfig.base.json`, `apps/web`, `apps/api`, `packages/core`, `packages/ui`).
 2. Implement `packages/core` wrappers (`useMountEffect`, `useExternalSyncEffect`, abort-safe timers, typed HTTP/Zod boundary helper, `logger`, `exhaustive`) + `fast-check` starter test.
 3. Implement `packages/ui` with Base UI + shadcn/ui + Tailwind v4, two-layer `tokens.css` (with all Emil craft defaults), ~12 primitives, and `<Toaster />`.
 4. Wire `apps/web` (Vite + React 19 + React Compiler + TanStack Router & Query + single-bridge Hono RPC `client.ts`) and `apps/api` (Hono + Zod + `app.request()` test), plus dev-only `/showcase` (with dark + worst-case toggles) and `/prototypes/$slug` (keyboard variant picker).
+
 - **Exit Criteria:** `template/` boots locally (`bun dev`), `/showcase` and `/prototypes/demo` render cleanly, `tsc --noEmit` and `vitest` pass, and prod build strips `src/dev/**`.
 
 ### Phase 2: Layer 2 Aggressive Guardrails, Gap #6 Governance & Budgets
+
 1. Configure `template/.oxlintrc.json` (all rules + `--deny-warnings` + `reportUnusedDisableDirectives: "error"`) and `template/.oxfmtrc.json`.
 2. Vendor `dmmulroy/anti-slop` into `template/tools/oxlint/anti-slop/` (disabling `require-safety-comment-for-type-assertion`) and integrate `@shadcn/lint` with a sandbox exemption for `apps/web/src/dev/prototypes/**`.
 3. Author `template/tools/oxlint/dune/` custom plugin (Core 5 wrapper bans + `no-as-casts` + `no-low-value-comments` + `no-unvalidated-json-parse` + `strict-suppression-format` closing Gap #6).
@@ -206,22 +216,28 @@ cloudcroft/
 6. Configure `template/.dependency-cruiser.cjs` (`tsPreCompilationDeps: true`) for all 6 walls + negative wall tests.
 7. Implement `template/tools/verify/bundle-budget.ts` (Brotli `150/50/20 kB` check — tune starter chunks if needed so template starts comfortably under budget).
 8. Configure `template/lefthook.yml` (`<3s` staged-only: `oxfmt` + `oxlint` + pinned `react-doctor --no-telemetry`) and CI workflows for both `cloudcroft/` and `template/`.
+
 - **Exit Criteria:** Every negative fixture fails with an actionable fix-naming error; both `cloudcroft/` and `template/` pass 100% of lint, depcruise, `react-doctor`, and Brotli budget checks; pre-commit runs `<3s` on Windows.
 
 ### Phase 3: Layer 3 Verification & Layer 4 Progressive-Disclosure Harness
+
 1. Author `template/tools/verify/driver.ts` wrapping `agent-browser` and `.agents/skills/verify-<app>/SKILL.md` + starter `docs/feature-map.md`.
 2. Add native Playwright smoke test (`apps/web/e2e/smoke.spec.ts`) and `docs/testing.md`.
 3. Write `template/AGENTS.md` (<80 lines), nested workspace `AGENTS.md` files (<25 lines), `CLAUDE.md` (`@AGENTS.md`), and starter `DESIGN.md`.
 4. Author the 4 user-invoked router skills (`disable-model-invocation: true`): `/design-grill`, `/ui-polish`, `/garden`, `/review-pr`.
 5. Implement `template/tools/verify/agent-docs.test.ts` (verifies every rule ID and path in `AGENTS.md` exists + `<=120`-line ceiling).
+
 - **Exit Criteria:** `verify-<app>` runs end-to-end against local `template/` dev server capturing real `agent-browser` vitals & screenshots; `agent-docs.test.ts` and Playwright pass on Windows.
 
 ### Phase 4: `create-cloudcroft` CLI & End-to-End Smoke Suite
+
 1. Implement `packages/create-cloudcroft` (copy `template/`, substitute app/package names & `verify-<app>`, `--web-only` pruning of `apps/api` + Hono bridge + `AGENTS.md` update, git + `lefthook install`, optional external skill-pack installer).
 2. Write `packages/create-cloudcroft/test/scaffold.e2e.test.ts`: runs CLI for both full-stack and `--web-only` into temp dirs, executes `bun install` and the full CI gate suite.
+
 - **Exit Criteria:** Both full-stack and `--web-only` generated repos pass every single check green on Windows and Linux CI with zero manual edits.
 
 ### Phase 5: Proof of Correctness — Real Agentic Bake-Off
+
 1. Pick one concrete project from `Random Project Ideas.txt` (e.g., **Hormozian Timer** for `--web-only` or **Resume Refiner / Workplace Optimizer** for full-stack).
 2. Run a Thorsten Ball-style control (`create-vite` + React + Tailwind) vs. treatment (`create-cloudcroft` with `/design-grill` -> build -> `verify-<app>` -> `/ui-polish`) comparison with a fresh low-context agent.
 3. Score static defects, Brotli bundle size, `agent-browser vitals`, pre-commit/shipping friction, and visual craft. Graduate any repeated agent mistake into `tools/oxlint/dune/` before tagging v1.0.
@@ -229,6 +245,7 @@ cloudcroft/
 ---
 
 ## 5. Deferred to v2
+
 - Brownfield / legacy M6 adoption mode (ESLint bulk suppressions / git-baseline fences).
 - `cloudcroft sync` upstream rule-updater CLI.
 - Optional DB/Auth/`gdp-ts` presets, SSR (TanStack Start) preset, `@e2e-inc/e2e` WSL preset, and optional visual packs (`hairline`, `motion-design-skill`, `dream-loop`, `arena`).

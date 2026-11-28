@@ -1,0 +1,17 @@
+{
+  "name": "create-cloudcroft",
+  "version": "0.1.0",
+  "description": "Scaffold an agent-ready TypeScript + React monorepo with Dune-style guardrails.",
+  "license": "MIT",
+  "bin": {
+    "create-cloudcroft": "./src/cli.ts"
+  },
+  "files": [
+    "src",
+    "template"
+  ],
+  "type": "module",
+  "engines": {
+    "bun": ">=1.2.0"
+  }
+}
