@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-vega",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/tokens.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "none",
+  "aliases": {
+    "components": "@croft/ui/primitives",
+    "ui": "@croft/ui/primitives",
+    "utils": "@croft/ui/lib/cn",
+    "lib": "@croft/ui/lib",
+    "hooks": "@croft/ui/hooks"
+  }
+}

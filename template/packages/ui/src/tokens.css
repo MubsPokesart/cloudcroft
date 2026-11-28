@@ -1,0 +1,280 @@
+/*
+ * @croft/ui design tokens.
+ * Layer 1 (--raw-*) holds raw scales. Layer 2 maps them to semantic roles per theme.
+ * App code consumes ONLY semantic utilities (bg-surface-*, text-content-*, border-border-*).
+ * Tailwind's default palette is removed so raw colors cannot leak into product code.
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+:root {
+  --raw-neutral-0: oklch(1 0 0);
+  --raw-neutral-50: oklch(0.985 0.002 265);
+  --raw-neutral-100: oklch(0.967 0.003 265);
+  --raw-neutral-200: oklch(0.928 0.006 265);
+  --raw-neutral-300: oklch(0.872 0.009 265);
+  --raw-neutral-400: oklch(0.707 0.014 265);
+  --raw-neutral-500: oklch(0.551 0.018 265);
+  --raw-neutral-600: oklch(0.446 0.02 265);
+  --raw-neutral-700: oklch(0.373 0.022 265);
+  --raw-neutral-800: oklch(0.278 0.02 265);
+  --raw-neutral-900: oklch(0.21 0.016 265);
+  --raw-neutral-950: oklch(0.145 0.012 265);
+
+  --raw-accent-300: oklch(0.81 0.1 255);
+  --raw-accent-400: oklch(0.71 0.15 255);
+  --raw-accent-500: oklch(0.62 0.19 258);
+  --raw-accent-600: oklch(0.55 0.21 262);
+  --raw-accent-700: oklch(0.49 0.2 264);
+
+  --raw-danger-400: oklch(0.7 0.17 25);
+  --raw-danger-500: oklch(0.63 0.22 27);
+  --raw-danger-600: oklch(0.55 0.22 27);
+  --raw-success-500: oklch(0.65 0.15 155);
+  --raw-success-600: oklch(0.56 0.14 155);
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-button: 140ms;
+  --duration-tooltip: 160ms;
+  --duration-dropdown: 180ms;
+  --duration-modal: 220ms;
+  --duration-snap: 0ms;
+}
+
+:root {
+  color-scheme: light;
+  --surface-canvas: var(--raw-neutral-0);
+  --surface-elevated: var(--raw-neutral-0);
+  --surface-sunken: var(--raw-neutral-50);
+  --surface-muted: var(--raw-neutral-100);
+  --surface-inverse: var(--raw-neutral-900);
+  --surface-accent: var(--raw-accent-600);
+  --surface-accent-hover: var(--raw-accent-700);
+  --surface-danger: var(--raw-danger-600);
+  --surface-overlay: oklch(0.145 0.012 265 / 0.4);
+  --content-primary: var(--raw-neutral-950);
+  --content-secondary: var(--raw-neutral-600);
+  --content-tertiary: var(--raw-neutral-500);
+  --content-inverse: var(--raw-neutral-0);
+  --content-on-accent: var(--raw-neutral-0);
+  --content-accent: var(--raw-accent-600);
+  --content-danger: var(--raw-danger-600);
+  --content-success: var(--raw-success-600);
+  --border-subtle: var(--raw-neutral-200);
+  --border-strong: var(--raw-neutral-300);
+  --border-danger: var(--raw-danger-500);
+  --focus-ring: var(--raw-accent-500);
+  --shadow-color: oklch(0.145 0.012 265 / 0.08);
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-canvas: var(--raw-neutral-950);
+  --surface-elevated: var(--raw-neutral-900);
+  --surface-sunken: oklch(0.12 0.01 265);
+  --surface-muted: var(--raw-neutral-800);
+  --surface-inverse: var(--raw-neutral-50);
+  --surface-accent: var(--raw-accent-500);
+  --surface-accent-hover: var(--raw-accent-400);
+  --surface-danger: var(--raw-danger-500);
+  --surface-overlay: oklch(0 0 0 / 0.6);
+  --content-primary: var(--raw-neutral-50);
+  --content-secondary: var(--raw-neutral-400);
+  --content-tertiary: var(--raw-neutral-500);
+  --content-inverse: var(--raw-neutral-950);
+  --content-on-accent: var(--raw-neutral-0);
+  --content-accent: var(--raw-accent-400);
+  --content-danger: var(--raw-danger-400);
+  --content-success: var(--raw-success-500);
+  --border-subtle: var(--raw-neutral-800);
+  --border-strong: var(--raw-neutral-700);
+  --border-danger: var(--raw-danger-400);
+  --focus-ring: var(--raw-accent-400);
+  --shadow-color: oklch(0 0 0 / 0.4);
+}
+
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --font-sans:
+    "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", "SFMono-Regular", monospace;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-surface-accent: var(--surface-accent);
+  --color-surface-accent-hover: var(--surface-accent-hover);
+  --color-surface-danger: var(--surface-danger);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-content-primary: var(--content-primary);
+  --color-content-secondary: var(--content-secondary);
+  --color-content-tertiary: var(--content-tertiary);
+  --color-content-inverse: var(--content-inverse);
+  --color-content-on-accent: var(--content-on-accent);
+  --color-content-accent: var(--content-accent);
+  --color-content-danger: var(--content-danger);
+  --color-content-success: var(--content-success);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+  --color-border-danger: var(--border-danger);
+  --color-focus-ring: var(--focus-ring);
+  --shadow-elevated: 0 1px 2px var(--shadow-color), 0 8px 24px var(--shadow-color);
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--content-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--raw-accent-300);
+    color: var(--raw-neutral-950);
+  }
+}
+
+@utility metric {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility prose {
+  max-width: 65ch;
+}
+
+@utility min-h-screen-safe {
+  min-height: 100dvh;
+}
+
+/* Press feedback: GPU-only transform, never animates color or layout. */
+@utility pressable {
+  transition: transform var(--duration-button) var(--ease-out-strong);
+
+  &:active:not(:disabled, [data-disabled]) {
+    transform: scale(0.97);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &:active:not(:disabled, [data-disabled]) {
+      transform: none;
+    }
+  }
+}
+
+/* Popovers, selects, and menus grow from their trigger via Base UI's --transform-origin. */
+@utility popup-motion {
+  transform-origin: var(--transform-origin);
+  transition:
+    transform var(--duration-dropdown) var(--ease-out-strong),
+    opacity var(--duration-dropdown) var(--ease-out-strong);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  &[data-instant] {
+    transition-duration: var(--duration-snap);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--duration-dropdown) var(--ease-out-strong);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+/* Tooltips: adjacent tooltips open instantly (Base UI sets data-instant="delay"). */
+@utility tooltip-motion {
+  transform-origin: var(--transform-origin);
+  transition:
+    transform var(--duration-tooltip) var(--ease-out-strong),
+    opacity var(--duration-tooltip) var(--ease-out-strong);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  &[data-instant] {
+    transition-duration: var(--duration-snap);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--duration-tooltip) var(--ease-out-strong);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+@utility modal-motion {
+  transition:
+    transform var(--duration-modal) var(--ease-out-strong),
+    opacity var(--duration-modal) var(--ease-out-strong);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--duration-modal) var(--ease-out-strong);
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+    }
+  }
+}
+
+@utility fade-motion {
+  transition: opacity var(--duration-modal) var(--ease-out-strong);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+}
+
+/* Keyboard-triggered power-tool actions snap with 0ms motion (see snapKeyboardAction). */
+:root[data-motion-snap] :where(.popup-motion, .tooltip-motion, .modal-motion, .fade-motion) {
+  transition-duration: var(--duration-snap);
+}
