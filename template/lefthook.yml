@@ -12,3 +12,6 @@ pre-commit:
     - name: react-doctor
       glob: "apps/web/src/**/*.{ts,tsx}"
       run: bunx react-doctor apps/web --staged --blocking error --no-supply-chain --no-score --no-telemetry --yes
+    - name: agent-docs
+      glob: "*{.md,.oxlintrc.json,.dependency-cruiser.cjs,package.json}"
+      run: bun run --cwd tools test verify/agent-docs.test.ts

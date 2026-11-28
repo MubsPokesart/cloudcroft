@@ -1,0 +1,18 @@
+# apps/web
+
+Vite + React 19 (React Compiler) SPA with TanStack Router and Query. Rules in `../../AGENTS.md`.
+
+- `src/routes/`: thin route files (params, search schemas, loaders). Register each in
+  `src/router.tsx`.
+- `src/features/<name>/`: one vertical slice per feature; import it only through its `index.ts`.
+- `src/shared/`: app-local helpers used by two or more features.
+- `src/api/client.ts` is the only file that may `import type` from the API; data flows through
+  `apiClient` and `useApiQuery` in `src/api/query.ts`.
+- `src/dev/`: dev-only `/showcase` and `/prototypes/$slug`, stripped from production builds.
+- `src/env.ts` is the only reader of `import.meta.env`.
+- Memoization is the compiler's job: skip `useMemo`/`useCallback` unless a profile proves need.
+
+Commands (from this folder): `bun run dev`, `bun run test`, `bun run typecheck`, `bun run e2e`.
+
+New route or state: add a Playwright journey in `e2e/` when it is user-critical and update
+`../../docs/feature-map.md` in the same change.

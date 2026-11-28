@@ -6,16 +6,16 @@ Update this file in the same change that adds, renames, or removes a route or fe
 
 ## Production routes
 
-| Route         | Source                                      | What the user sees                                  |
-| ------------- | ------------------------------------------- | --------------------------------------------------- |
-| `/`           | `apps/web/src/routes/index.tsx`             | Welcome hero + `GreetingCard` (`features/greeting`) |
-| `*` (unknown) | `apps/web/src/routes/root.tsx` (`NotFound`) | "Page not found" + link home                        |
+| Route         | Source                                      | What the user sees                                               |
+| ------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| `/`           | `apps/web/src/routes/index.tsx`             | Welcome hero + `GreetingCard` (`apps/web/src/features/greeting`) |
+| `*` (unknown) | `apps/web/src/routes/root.tsx` (`NotFound`) | "Page not found" + link home                                     |
 
-Shell (`routes/root.tsx`): primary nav (`croft` home link, dev links in dev only) and a theme
+Shell (`apps/web/src/routes/root.tsx`): primary nav (`croft` home link, dev links in dev only) and a theme
 toggle button labelled "Switch to dark theme" / "Switch to light theme". The theme is stored in
 `localStorage["theme"]` and applied before paint by `index.html`.
 
-### `features/greeting`
+### `apps/web/src/features/greeting`
 
 | State       | Trigger                                      | Visible result                                            |
 | ----------- | -------------------------------------------- | --------------------------------------------------------- |
@@ -27,7 +27,7 @@ toggle button labelled "Switch to dark theme" / "Switch to light theme". The the
 | save-failed | POST rejects                                 | toast "Could not save greeting" (error)                   |
 
 API contract: `apps/api/src/routes/greetings.ts` (`name` is trimmed, 1–64 chars, defaults to
-`world`). Web bridge: `apps/web/src/api/client.ts` → `features/greeting/api.ts`.
+`world`). Web bridge: `apps/web/src/api/client.ts` → `apps/web/src/features/greeting/api.ts`.
 
 ## Dev-only routes (stripped from production builds)
 
