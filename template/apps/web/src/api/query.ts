@@ -1,5 +1,4 @@
 import { QueryClient, useQuery, type QueryKey, type UseQueryResult } from "@tanstack/react-query";
-import { parseResponse } from "hono/client";
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -8,12 +7,6 @@ export function createQueryClient(): QueryClient {
     },
   });
 }
-
-/**
- * Awaits a typed `apiClient` call and returns its success body, typed from the API's 2xx responses.
- * Non-2xx responses reject with Hono's `DetailedError` (exposes `statusCode` and `detail`).
- */
-export const readOk = parseResponse;
 
 export interface ApiQueryOptions<T> {
   readonly queryKey: QueryKey;

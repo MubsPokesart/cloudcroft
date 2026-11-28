@@ -54,9 +54,7 @@ export function GreetingCard({ api = greetingApi }: GreetingCardProps) {
     <Card className="w-full max-w-md">
       <CardHeader>
         <CardTitle>Say hello</CardTitle>
-        <CardDescription>
-          Type a name. The API answers through the typed RPC bridge.
-        </CardDescription>
+        <CardDescription>Type a name to get a live greeting.</CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
         <CardContent>
@@ -70,7 +68,7 @@ export function GreetingCard({ api = greetingApi }: GreetingCardProps) {
           <output aria-live="polite" className="min-h-7 text-lg font-semibold text-balance">
             {greeting.isPending ? <Skeleton className="h-7 w-48" /> : null}
             {greeting.isError ? (
-              <span className="text-content-danger">The API is unreachable.</span>
+              <span className="text-content-danger">Could not load the greeting.</span>
             ) : null}
             {greeting.data?.message}
           </output>

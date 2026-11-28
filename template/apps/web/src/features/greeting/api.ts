@@ -1,5 +1,4 @@
-import { apiClient, type Greeting } from "../../api/client.ts";
-import { readOk } from "../../api/query.ts";
+import { apiClient, readOk, type Greeting } from "../../api/client.ts";
 
 export type { Greeting };
 

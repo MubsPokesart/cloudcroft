@@ -15,6 +15,15 @@ const BROKEN_ROOT_LINES = [
   "Files: `apps/web/src/missing.ts`. Run `bun run nope` or `bun run --cwd apps/api e2e`.",
 ];
 
+const VENDORED: AgentDoc = {
+  path: ".agents/skills/vendored/SKILL.md",
+  text: "---\nname: other\ndescription: x\ndisable-model-invocation: true\n---\n`src/gone.ts`\n",
+};
+const OUTPUTS: AgentDoc = {
+  path: "docs/outputs.md",
+  text: "`.verify/shot.png` `dist/` `src/gone/`\n",
+};
+
 function breakDoc(doc: AgentDoc): AgentDoc {
   const broken = new Map([
     [
@@ -70,5 +79,22 @@ describe("agent docs", () => {
       "DESIGN.md: cites `--no-such-token`, which packages/ui/src/tokens.css does not mention",
       "apps/api/AGENTS.md: has 35 lines; keep it under 25",
     ]);
+  });
+});
+
+describe("agent docs exemptions", () => {
+  it("skip vendored skills and gitignored build output, but not missing source paths", () => {
+    const withVendored = { ...facts, externalSkills: new Set(["vendored"]) };
+    expect(
+      findDrift(
+        [...docs, VENDORED, { ...VENDORED, path: ".claude/skills/vendored/SKILL.md" }],
+        withVendored,
+      ),
+    ).toStrictEqual([]);
+    expect(
+      findDrift([OUTPUTS], { ...withVendored, exists: () => false }).filter((problem) =>
+        problem.startsWith("docs/"),
+      ),
+    ).toStrictEqual(["docs/outputs.md: cites `src/gone/`, which does not exist"]);
   });
 });

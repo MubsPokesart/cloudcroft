@@ -18,7 +18,7 @@ export const noRawFetchRule = defineRule({
     },
     messages: {
       rawFetch:
-        "`{{name}}` is banned here (AGENTS.md: dune/no-raw-fetch). Call the typed Hono RPC `apiClient` from `apps/web/src/api/client.ts` and read it with `useApiQuery`, or use `requestJson` / `fetchWithTimeout` from `@croft/core`.",
+        "`{{name}}` is banned here (AGENTS.md: dune/no-raw-fetch). Put the call in `apps/web/src/api/` (typed client) and read it with `useApiQuery`, or use `requestJson` / `fetchWithTimeout` from `@croft/core/http`.",
     },
   },
   create(context) {

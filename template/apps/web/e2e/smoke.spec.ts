@@ -12,7 +12,7 @@ function trackProblems(page: Page): readonly string[] {
   return problems;
 }
 
-test("renders the home page with a live API greeting and no console or page errors", async ({
+test("renders the home page with a live greeting and no console or page errors", async ({
   page,
 }) => {
   const problems = trackProblems(page);

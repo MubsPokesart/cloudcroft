@@ -18,6 +18,7 @@ const CSS_VARIABLE = /^--[a-z][a-z0-9-]*$/u;
 const NOT_A_PATH = /[\s*<>{}$:()"'=]/u;
 const BUN_RUN = /^bun run (?:--cwd (\S+) )?([\w:-]+)/u;
 const BACKTICKED = /`([^`\n]+)`/gu;
+const EXTERNAL_SKILL = /^\.(?:agents|claude)\/skills\/([^/]+)\//u;
 
 function backticked(text: string): string[] {
   return [...text.matchAll(BACKTICKED)].flatMap((match) =>
@@ -59,7 +60,11 @@ function checkSpecifier(
 function checkPath(token: string, doc: AgentDoc, facts: RepoFacts): string | null {
   const local = path.posix.normalize(path.posix.join(docDir(doc), token));
   const candidates = local.startsWith("..") ? [token] : [local, token];
-  return candidates.some((candidate) => facts.exists(candidate.replace(/\/$/u, "")))
+  const isBuildOutput = candidates.some((candidate) =>
+    candidate.split("/").some((segment) => facts.ignoredDirs.has(segment)),
+  );
+  return isBuildOutput ||
+    candidates.some((candidate) => facts.exists(candidate.replace(/\/$/u, "")))
     ? null
     : `cites \`${token}\`, which does not exist`;
 }
@@ -185,7 +190,10 @@ function checkCoverage(docs: readonly AgentDoc[], facts: RepoFacts): string[] {
 }
 
 /** Every way the agent docs disagree with the repo, as `<doc>: <problem>` lines. Empty means in sync. */
-export function findDrift(docs: readonly AgentDoc[], facts: RepoFacts): string[] {
+export function findDrift(allDocs: readonly AgentDoc[], facts: RepoFacts): string[] {
+  const docs = allDocs.filter(
+    (doc) => !facts.externalSkills.has(EXTERNAL_SKILL.exec(doc.path)?.[1] ?? ""),
+  );
   const perDoc = docs.flatMap((doc) =>
     [
       ...backticked(doc.text).flatMap((token) => checkToken(token, doc, facts) ?? []),

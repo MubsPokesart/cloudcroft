@@ -21,7 +21,7 @@ toggle button labelled "Switch to dark theme" / "Switch to light theme". The the
 | ----------- | -------------------------------------------- | --------------------------------------------------------- |
 | loading     | first render, name change (debounced 250 ms) | skeleton inside the `status` output                       |
 | ready       | `GET /api/greetings?name=` succeeds          | "Hello, &lt;name&gt;!" in the `status` output             |
-| api-down    | API unreachable or non-2xx                   | "The API is unreachable." (danger text)                   |
+| load-failed | request fails or returns non-2xx             | "Could not load the greeting." (danger text)              |
 | empty name  | input cleared                                | lookup falls back to `world`; "Save greeting" is disabled |
 | saved       | submit → `POST /api/greetings` 201           | toast "Greeting saved" (success)                          |
 | save-failed | POST rejects                                 | toast "Could not save greeting" (error)                   |

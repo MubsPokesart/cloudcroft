@@ -26,6 +26,10 @@ export interface RepoFacts {
   /** Workspace directory (`""` for the root) to its script names. */
   readonly scripts: ReadonlyMap<string, readonly string[]>;
   readonly cssVariables: ReadonlySet<string>;
+  /** Directories `.gitignore` lists (`dist`, `.verify`, ...): build output that a clean checkout lacks. */
+  readonly ignoredDirs: ReadonlySet<string>;
+  /** Skills vendored by `bunx skills add` (keys of `skills-lock.json`); their docs are not ours to check. */
+  readonly externalSkills: ReadonlySet<string>;
   readonly exists: (repoPath: string) => boolean;
 }
 
@@ -73,6 +77,25 @@ function readJson<S extends z.ZodType>(file: string, schema: S): z.output<S> {
   const parsed = parseJson(file, schema, readFileSync(file, "utf8"));
   if (!parsed.ok) throw parsed.error;
   return parsed.value;
+}
+
+const skillsLockSchema = z.object({ skills: z.record(z.string(), z.unknown()) });
+
+function readIgnoredDirs(root: string): Set<string> {
+  const file = path.join(root, ".gitignore");
+  if (!existsSync(file)) return new Set();
+  return new Set(
+    readFileSync(file, "utf8")
+      .split(/\r?\n/u)
+      .flatMap((line) => (/^[^#!*\s][^*\s]*\/$/u.test(line) ? [line.slice(0, -1)] : [])),
+  );
+}
+
+function readExternalSkills(root: string): Set<string> {
+  const file = path.join(root, "skills-lock.json");
+  return existsSync(file)
+    ? new Set(Object.keys(readJson(file, skillsLockSchema).skills))
+    : new Set();
 }
 
 function workspaceDirs(root: string, patterns: readonly string[]): string[] {
@@ -124,6 +147,8 @@ export function readRepoFacts(root: string): RepoFacts {
         /--[a-z][a-z0-9-]*/gu,
       ),
     ),
+    ignoredDirs: readIgnoredDirs(root),
+    externalSkills: readExternalSkills(root),
     exists: (repoPath) => existsSync(path.join(root, repoPath)),
   };
 }
