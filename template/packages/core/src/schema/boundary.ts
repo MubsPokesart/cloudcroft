@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import { safeParse, type $ZodError, type $ZodType, type output } from "zod/v4/core";
 
 export type Result<T, E> =
   | { readonly ok: true; readonly value: T }
@@ -31,7 +31,7 @@ export class BoundaryError extends Error {
   }
 }
 
-function toIssues(error: z.ZodError): readonly BoundaryIssue[] {
+function toIssues(error: $ZodError): readonly BoundaryIssue[] {
   return error.issues.map((issue) => ({
     path: issue.path.length === 0 ? "(root)" : issue.path.map(String).join("."),
     message: issue.message,
@@ -41,12 +41,12 @@ function toIssues(error: z.ZodError): readonly BoundaryIssue[] {
 /**
  * Validates untrusted `input` at a named boundary (HTTP body, env, storage) without throwing.
  */
-export function parseBoundary<S extends z.ZodType>(
+export function parseBoundary<S extends $ZodType>(
   boundary: string,
   schema: S,
   input: unknown,
-): Result<z.output<S>, BoundaryError> {
-  const parsed = schema.safeParse(input);
+): Result<output<S>, BoundaryError> {
+  const parsed = safeParse(schema, input);
   return parsed.success
     ? ok(parsed.data)
     : err(new BoundaryError(boundary, toIssues(parsed.error)));
@@ -55,11 +55,11 @@ export function parseBoundary<S extends z.ZodType>(
 /**
  * Validates untrusted `input` and throws a `BoundaryError` naming every failing path.
  */
-export function assertBoundary<S extends z.ZodType>(
+export function assertBoundary<S extends $ZodType>(
   boundary: string,
   schema: S,
   input: unknown,
-): z.output<S> {
+): output<S> {
   const result = parseBoundary(boundary, schema, input);
   if (!result.ok) {
     throw result.error;
@@ -70,11 +70,11 @@ export function assertBoundary<S extends z.ZodType>(
 /**
  * The approved replacement for `JSON.parse`: parses `text` and validates it against `schema`.
  */
-export function parseJson<S extends z.ZodType>(
+export function parseJson<S extends $ZodType>(
   boundary: string,
   schema: S,
   text: string,
-): Result<z.output<S>, BoundaryError> {
+): Result<output<S>, BoundaryError> {
   let raw: unknown;
   try {
     raw = JSON.parse(text);

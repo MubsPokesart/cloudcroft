@@ -1,4 +1,4 @@
-import type { z } from "zod";
+import type { $ZodType, output } from "zod/v4/core";
 import { assertBoundary } from "../schema/boundary.ts";
 
 export const DEFAULT_TIMEOUT_MS = 10_000;
@@ -36,10 +36,7 @@ export function fetchWithTimeout(
   return fetch(input, { ...rest, signal: combineSignals(timeoutMs, signal) });
 }
 
-export interface RequestJsonOptions<S extends z.ZodType> extends Omit<
-  FetchWithTimeoutInit,
-  "body"
-> {
+export interface RequestJsonOptions<S extends $ZodType> extends Omit<FetchWithTimeoutInit, "body"> {
   readonly schema: S;
   readonly body?: unknown;
 }
@@ -47,10 +44,10 @@ export interface RequestJsonOptions<S extends z.ZodType> extends Omit<
 /**
  * Fetches `url`, rejects non-2xx responses with `HttpError`, and validates the JSON body with `schema`.
  */
-export async function requestJson<S extends z.ZodType>(
+export async function requestJson<S extends $ZodType>(
   url: string,
   options: RequestJsonOptions<S>,
-): Promise<z.output<S>> {
+): Promise<output<S>> {
   const { schema, body, headers, ...init } = options;
   const response = await fetchWithTimeout(url, {
     ...init,
