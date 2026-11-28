@@ -1,4 +1,4 @@
-import { useDebouncedValue } from "@croft/core/timers";
+import { useDebouncedValue } from "@croft/core/react";
 import {
   Button,
   Card,
@@ -59,7 +59,7 @@ export function GreetingCard({ api = greetingApi }: GreetingCardProps) {
         </CardDescription>
       </CardHeader>
       <form onSubmit={onSubmit}>
-        <CardContent className="flex flex-col gap-4">
+        <CardContent>
           <Input
             aria-label="Name"
             name="name"

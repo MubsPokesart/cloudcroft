@@ -20,13 +20,15 @@ export function CardHeader({ className, ...props }: ComponentProps<"header">) {
   );
 }
 
-export function CardTitle({ className, ...props }: ComponentProps<"h2">) {
+export function CardTitle({ className, children, ...props }: ComponentProps<"h2">) {
   return (
     <h2
       data-slot="card-title"
       className={cn("text-base font-semibold text-balance", className)}
       {...props}
-    />
+    >
+      {children}
+    </h2>
   );
 }
 

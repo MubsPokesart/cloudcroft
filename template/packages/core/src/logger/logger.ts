@@ -1,6 +1,15 @@
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
-export type LogFields = Readonly<Record<string, unknown>>;
+export type LogValue =
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | readonly LogValue[]
+  | { readonly [key: string]: LogValue };
+
+export type LogFields = { readonly [key: string]: LogValue };
 
 export interface Logger {
   debug(message: string, fields?: LogFields): void;
@@ -27,26 +36,15 @@ const LEVEL_ORDER: Readonly<Record<LogLevel, number>> = {
   error: 40,
 };
 
+const CONSOLE_METHODS: Readonly<Record<LogLevel, (line: string, fields: LogFields) => void>> = {
+  debug: (line, fields) => console.debug(line, fields),
+  info: (line, fields) => console.info(line, fields),
+  warn: (line, fields) => console.warn(line, fields),
+  error: (line, fields) => console.error(line, fields),
+};
+
 export const consoleSink: LogSink = (record) => {
-  const line = `[${record.scope}] ${record.message}`;
-  switch (record.level) {
-    case "debug": {
-      console.debug(line, record.fields);
-      return;
-    }
-    case "info": {
-      console.info(line, record.fields);
-      return;
-    }
-    case "warn": {
-      console.warn(line, record.fields);
-      return;
-    }
-    case "error": {
-      console.error(line, record.fields);
-      return;
-    }
-  }
+  CONSOLE_METHODS[record.level](`[${record.scope}] ${record.message}`, record.fields);
 };
 
 export interface LoggerOptions {

@@ -1,0 +1,3 @@
+# Vendored verbatim from dmmulroy/anti-slop; keep byte-identical for upstream diffs.
+tools/oxlint/anti-slop/
+tools/oxlint/tests/anti-slop/

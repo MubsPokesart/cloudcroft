@@ -48,10 +48,147 @@ function Section({ title, children }: { readonly title: string; readonly childre
   );
 }
 
+type Label = (text: string) => string;
+
+function ButtonsSection({ label }: { readonly label: Label }) {
+  return (
+    <Section title="Buttons">
+      {BUTTON_VARIANTS.map((variant) => (
+        <div key={variant} className="flex flex-wrap items-center gap-2">
+          {BUTTON_SIZES.map((size) => (
+            <Button key={size} variant={variant} size={size}>
+              {label(`${variant} ${size}`)}
+            </Button>
+          ))}
+          <Button variant={variant} disabled>
+            Disabled
+          </Button>
+        </div>
+      ))}
+    </Section>
+  );
+}
+
+function FieldsSection({ label }: { readonly label: Label }) {
+  return (
+    <Section title="Fields">
+      <div className="flex w-72 flex-col gap-3">
+        <Input aria-label="Default input" placeholder={label("Placeholder")} />
+        <Input aria-label="Filled input" defaultValue={label("Filled value")} />
+        <Input aria-label="Invalid input" aria-invalid defaultValue="not-an-email" />
+        <Input aria-label="Disabled input" disabled defaultValue="Disabled" />
+      </div>
+      <div className="flex w-72 flex-col gap-3">
+        <Textarea aria-label="Notes" placeholder={label("Write a note…")} />
+        <Select label={label("Plan")} options={PLAN_OPTIONS} defaultValue="pro" />
+        <Select label="Empty select" options={PLAN_OPTIONS} />
+      </div>
+    </Section>
+  );
+}
+
+function OverlaysSection({ label }: { readonly label: Label }) {
+  return (
+    <Section title="Overlays">
+      <Dialog>
+        <DialogTrigger>Open dialog</DialogTrigger>
+        <DialogContent
+          title={label("Delete project?")}
+          description={label("This permanently removes the project and its history.")}
+        >
+          <div className="flex justify-end gap-2">
+            <DialogClose>Cancel</DialogClose>
+            <DialogClose variant="danger">Delete</DialogClose>
+          </div>
+        </DialogContent>
+      </Dialog>
+      <Popover>
+        <PopoverTrigger>Open popover</PopoverTrigger>
+        <PopoverContent title="Popover">{label("Anchored to its trigger.")}</PopoverContent>
+      </Popover>
+      <div className="flex gap-1">
+        {["Bold", "Italic", "Underline"].map((name) => (
+          <Tooltip key={name} content={label(name)}>
+            <Button variant="ghost" size="sm">
+              {name}
+            </Button>
+          </Tooltip>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+function ToastsSection({ label }: { readonly label: Label }) {
+  return (
+    <Section title="Toasts">
+      <Button variant="secondary" onClick={() => toast({ title: label("Saved") })}>
+        Default toast
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast({ title: "Published", description: label("Live now."), type: "success" })
+        }
+      >
+        Success toast
+      </Button>
+      <Button
+        variant="secondary"
+        onClick={() =>
+          toast({ title: "Upload failed", description: label("Retry."), type: "error" })
+        }
+      >
+        Error toast
+      </Button>
+    </Section>
+  );
+}
+
+function ContentSection({
+  label,
+  worstCase,
+}: {
+  readonly label: Label;
+  readonly worstCase: boolean;
+}) {
+  return (
+    <Section title="Content">
+      <Card className="w-80">
+        <CardHeader>
+          <CardTitle>{label("Card title")}</CardTitle>
+          <CardDescription>{label("Supporting description text.")}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="metric text-3xl font-semibold">{worstCase ? "1,234,567.89" : "42"}</p>
+        </CardContent>
+        <CardFooter>
+          <Link href="/showcase">{label("Inline link")}</Link>
+        </CardFooter>
+      </Card>
+      <Card className="w-80">
+        <CardHeader>
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-56" />
+        </CardHeader>
+        <CardContent>
+          <Skeleton className="h-9 w-24" />
+        </CardContent>
+      </Card>
+      <EmptyState
+        className="w-80"
+        title={label("No projects yet")}
+        description={label("Create your first project to see it here.")}
+        action={<Button size="sm">New project</Button>}
+      />
+    </Section>
+  );
+}
+
 export function ShowcasePage() {
   const [theme, toggleTheme] = useTheme();
   const [worstCase, setWorstCase] = useState(false);
-  const label = (text: string): string => (worstCase ? `${text} ${LONG_TEXT}` : text);
+  const label: Label = (text) => (worstCase ? `${text} ${LONG_TEXT}` : text);
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-10">
@@ -75,115 +212,11 @@ export function ShowcasePage() {
           </Button>
         </div>
       </header>
-
-      <Section title="Buttons">
-        {BUTTON_VARIANTS.map((variant) => (
-          <div key={variant} className="flex flex-wrap items-center gap-2">
-            {BUTTON_SIZES.map((size) => (
-              <Button key={size} variant={variant} size={size}>
-                {label(`${variant} ${size}`)}
-              </Button>
-            ))}
-            <Button variant={variant} disabled>
-              Disabled
-            </Button>
-          </div>
-        ))}
-      </Section>
-
-      <Section title="Fields">
-        <div className="flex w-72 flex-col gap-3">
-          <Input aria-label="Default input" placeholder={label("Placeholder")} />
-          <Input aria-label="Filled input" defaultValue={label("Filled value")} />
-          <Input aria-label="Invalid input" aria-invalid defaultValue="not-an-email" />
-          <Input aria-label="Disabled input" disabled defaultValue="Disabled" />
-        </div>
-        <div className="flex w-72 flex-col gap-3">
-          <Textarea aria-label="Notes" placeholder={label("Write a note…")} />
-          <Select label={label("Plan")} options={PLAN_OPTIONS} defaultValue="pro" />
-          <Select label="Empty select" options={PLAN_OPTIONS} />
-        </div>
-      </Section>
-
-      <Section title="Overlays">
-        <Dialog>
-          <DialogTrigger>Open dialog</DialogTrigger>
-          <DialogContent
-            title={label("Delete project?")}
-            description={label("This permanently removes the project and its history.")}
-          >
-            <div className="flex justify-end gap-2">
-              <DialogClose>Cancel</DialogClose>
-              <DialogClose variant="danger">Delete</DialogClose>
-            </div>
-          </DialogContent>
-        </Dialog>
-        <Popover>
-          <PopoverTrigger>Open popover</PopoverTrigger>
-          <PopoverContent title="Popover">{label("Anchored to its trigger.")}</PopoverContent>
-        </Popover>
-        <div className="flex gap-1">
-          {["Bold", "Italic", "Underline"].map((name) => (
-            <Tooltip key={name} content={label(name)}>
-              <Button variant="ghost" size="sm">
-                {name}
-              </Button>
-            </Tooltip>
-          ))}
-        </div>
-      </Section>
-
-      <Section title="Toasts">
-        <Button variant="secondary" onClick={() => toast({ title: label("Saved") })}>
-          Default toast
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() =>
-            toast({ title: "Published", description: label("Live now."), type: "success" })
-          }
-        >
-          Success toast
-        </Button>
-        <Button
-          variant="secondary"
-          onClick={() =>
-            toast({ title: "Upload failed", description: label("Retry."), type: "error" })
-          }
-        >
-          Error toast
-        </Button>
-      </Section>
-
-      <Section title="Content">
-        <Card className="w-80">
-          <CardHeader>
-            <CardTitle>{label("Card title")}</CardTitle>
-            <CardDescription>{label("Supporting description text.")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="metric text-3xl font-semibold">{worstCase ? "1,234,567.89" : "42"}</p>
-          </CardContent>
-          <CardFooter>
-            <Link href="/showcase">{label("Inline link")}</Link>
-          </CardFooter>
-        </Card>
-        <Card className="w-80">
-          <CardHeader>
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-4 w-56" />
-          </CardHeader>
-          <CardContent>
-            <Skeleton className="h-9 w-24" />
-          </CardContent>
-        </Card>
-        <EmptyState
-          className="w-80"
-          title={label("No projects yet")}
-          description={label("Create your first project to see it here.")}
-          action={<Button size="sm">New project</Button>}
-        />
-      </Section>
+      <ButtonsSection label={label} />
+      <FieldsSection label={label} />
+      <OverlaysSection label={label} />
+      <ToastsSection label={label} />
+      <ContentSection label={label} worstCase={worstCase} />
     </div>
   );
 }

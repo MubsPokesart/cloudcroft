@@ -8,7 +8,7 @@ afterEach(cleanup);
 describe("Button", () => {
   it("invokes onClick and ignores presses while disabled", async () => {
     const user = userEvent.setup();
-    const onClick = vi.fn();
+    const onClick = vi.fn<() => void>();
     const { rerender } = render(<Button onClick={onClick}>Save</Button>);
     await user.click(screen.getByRole("button", { name: "Save" }));
     rerender(

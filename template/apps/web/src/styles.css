@@ -1,4 +1,1 @@
-@import "tailwindcss";
-@import "@croft/ui/tokens.css";
-
-@source "../../../packages/ui/src";
+@import "@croft/ui/styles.css";

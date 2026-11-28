@@ -1,49 +1,17 @@
-import { useEffect, useRef, useState } from "react";
-
 /**
- * Calls `callback` once after `delayMs`. Pass `null` to cancel. Always reads the latest callback.
+ * Calls `callback` once after `ms` and returns a function that cancels it.
  */
-export function useTimeout(callback: () => void, delayMs: number | null): void {
-  const callbackRef = useRef(callback);
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
-  useEffect(() => {
-    if (delayMs === null) {
-      return undefined;
-    }
-    const id = setTimeout(() => callbackRef.current(), delayMs);
-    return () => clearTimeout(id);
-  }, [delayMs]);
+export function after(ms: number, callback: () => void): () => void {
+  const id = setTimeout(callback, ms);
+  return () => clearTimeout(id);
 }
 
 /**
- * Calls `callback` every `delayMs`. Pass `null` to pause. Always reads the latest callback.
+ * Calls `callback` every `ms` and returns a function that stops it.
  */
-export function useInterval(callback: () => void, delayMs: number | null): void {
-  const callbackRef = useRef(callback);
-  useEffect(() => {
-    callbackRef.current = callback;
-  });
-  useEffect(() => {
-    if (delayMs === null) {
-      return undefined;
-    }
-    const id = setInterval(() => callbackRef.current(), delayMs);
-    return () => clearInterval(id);
-  }, [delayMs]);
-}
-
-/**
- * Returns `value` after it has stopped changing for `delayMs`.
- */
-export function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
+export function every(ms: number, callback: () => void): () => void {
+  const id = setInterval(callback, ms);
+  return () => clearInterval(id);
 }
 
 /**
@@ -56,13 +24,13 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
       return;
     }
     const onAbort = (): void => {
-      clearTimeout(id);
+      cancel();
       reject(signal?.reason);
     };
-    const id = setTimeout(() => {
+    const cancel = after(ms, () => {
       signal?.removeEventListener("abort", onAbort);
       resolve();
-    }, ms);
+    });
     signal?.addEventListener("abort", onAbort, { once: true });
   });
 }

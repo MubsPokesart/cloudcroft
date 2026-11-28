@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { parseBoundary, parseJson } from "./boundary.ts";
@@ -30,8 +30,7 @@ describe("parseJson", () => {
   it("never throws, returning a BoundaryError for arbitrary text", () => {
     fc.assert(
       fc.property(fc.string(), (text) => {
-        const result = parseJson("profile", ProfileSchema, text);
-        expect(result.ok ? result.value : result.error).toBeDefined();
+        expect(() => parseJson("profile", ProfileSchema, text)).not.toThrow();
       }),
     );
   });
@@ -40,8 +39,9 @@ describe("parseJson", () => {
 describe("parseBoundary", () => {
   it("names every failing path", () => {
     const result = parseBoundary("profile", ProfileSchema, { id: "x", name: 1, tags: [] });
-    const issues = result.ok ? [] : result.error.issues.map((issue) => issue.path);
-    expect(result.ok).toBe(false);
-    expect(issues).toEqual(["id", "name", "nickname"]);
+    expect(result).toMatchObject({
+      ok: false,
+      error: { issues: [{ path: "id" }, { path: "name" }, { path: "nickname" }] },
+    });
   });
 });

@@ -8,11 +8,12 @@
   "scripts": {
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "lint": "oxlint --deny-warnings",
+    "lint": "oxlint --deny-warnings --disable-nested-config",
     "typecheck": "tsc --noEmit",
     "check": "bun run format:check && bun run lint && bun run typecheck"
   },
   "devDependencies": {
+    "@oxlint/plugins": "1.94.0",
     "@types/bun": "^1.4.5",
     "lefthook": "2.2.2",
     "oxfmt": "0.79.0",

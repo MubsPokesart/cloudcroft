@@ -11,4 +11,4 @@ pre-commit:
       glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
       exclude:
         - "template/**"
-      run: bunx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+      run: bunx oxlint --deny-warnings --disable-nested-config --no-error-on-unmatched-pattern {staged_files}

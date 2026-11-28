@@ -33,5 +33,5 @@ export function verifyEnvironment(): readonly ToolStatus[] {
 }
 
 export function missingRequiredTools(statuses: readonly ToolStatus[]): readonly ToolName[] {
-  return statuses.filter((status) => status.required && !status.available).map(({ name }) => name);
+  return statuses.flatMap((status) => (status.required && !status.available ? [status.name] : []));
 }

@@ -9,7 +9,7 @@ export interface PrototypePageProps {
   readonly prototype: Prototype | null;
 }
 
-const DIGIT_KEY = /^[1-9]$/;
+const DIGIT_KEY = /^[1-9]$/u;
 
 function isTypingTarget(target: EventTarget | null): boolean {
   return (

@@ -28,11 +28,11 @@ function RootLayout() {
     <div className="flex min-h-screen-safe flex-col bg-surface-canvas text-content-primary">
       <header className="flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-3">
         <nav aria-label="Primary" className="flex items-center gap-4 text-sm">
-          <AppLink to="/" className="font-semibold no-underline">
+          <AppLink to="/" tone="plain" className="font-semibold">
             croft
           </AppLink>
           {devLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-content-secondary">
+            <Link key={link.href} href={link.href} tone="muted">
               {link.label}
             </Link>
           ))}

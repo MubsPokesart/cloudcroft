@@ -7,7 +7,12 @@ import { GreetingCard } from "./greeting-card.tsx";
 
 afterEach(cleanup);
 
-function createFakeApi(): { api: GreetingApi; created: string[] } {
+interface FakeGreetingApi {
+  readonly api: GreetingApi;
+  readonly created: string[];
+}
+
+function createFakeApi(): FakeGreetingApi {
   const created: string[] = [];
   const api: GreetingApi = {
     get: (name) => Promise.resolve({ name, message: `Hello, ${name}!` }),
