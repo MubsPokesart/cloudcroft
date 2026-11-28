@@ -1,0 +1,69 @@
+import type { z } from "zod";
+import { assertBoundary } from "../schema/boundary.ts";
+
+export const DEFAULT_TIMEOUT_MS = 10_000;
+
+export class HttpError extends Error {
+  override readonly name = "HttpError";
+  readonly status: number;
+  readonly url: string;
+
+  constructor(status: number, url: string, statusText: string) {
+    super(`HTTP ${status} ${statusText} for ${url}`);
+    this.status = status;
+    this.url = url;
+  }
+}
+
+export interface FetchWithTimeoutInit extends RequestInit {
+  readonly timeoutMs?: number;
+}
+
+function combineSignals(timeoutMs: number, signal: AbortSignal | null | undefined): AbortSignal {
+  const timeout = AbortSignal.timeout(timeoutMs);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+/**
+ * `fetch` with a mandatory timeout that also honors a caller-provided `AbortSignal`.
+ * Pass it to SDKs that accept a custom fetch (for example the Hono RPC client).
+ */
+export function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: FetchWithTimeoutInit = {},
+): Promise<Response> {
+  const { timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...rest } = init;
+  return fetch(input, { ...rest, signal: combineSignals(timeoutMs, signal) });
+}
+
+export interface RequestJsonOptions<S extends z.ZodType> extends Omit<
+  FetchWithTimeoutInit,
+  "body"
+> {
+  readonly schema: S;
+  readonly body?: unknown;
+}
+
+/**
+ * Fetches `url`, rejects non-2xx responses with `HttpError`, and validates the JSON body with `schema`.
+ */
+export async function requestJson<S extends z.ZodType>(
+  url: string,
+  options: RequestJsonOptions<S>,
+): Promise<z.output<S>> {
+  const { schema, body, headers, ...init } = options;
+  const response = await fetchWithTimeout(url, {
+    ...init,
+    headers: {
+      accept: "application/json",
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...headers,
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  if (!response.ok) {
+    throw new HttpError(response.status, url, response.statusText);
+  }
+  const json: unknown = await response.json();
+  return assertBoundary(`response from ${url}`, schema, json);
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.turbo/
+.vite/
+coverage/
+playwright-report/
+test-results/
+.verify/
+.env
+.env.local
+.env.*.local
+CLAUDE.local.md
+*.log
+.DS_Store
+Thumbs.db

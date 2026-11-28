@@ -3,10 +3,12 @@ pre-commit:
   jobs:
     - name: oxfmt
       glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,css,md,yml,yaml}"
-      exclude: "^template/"
-      run: bunx oxfmt {staged_files}
+      exclude:
+        - "template/**"
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
     - name: oxlint
       glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
-      exclude: "^template/"
-      run: bunx oxlint --deny-warnings {staged_files}
+      exclude:
+        - "template/**"
+      run: bunx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
