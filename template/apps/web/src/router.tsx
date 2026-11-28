@@ -1,6 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
-import type { DevRegistry } from "./routes/dev-registry.ts";
+import type { DevRegistry } from "./routes/dev-types.ts";
 import { indexRoute } from "./routes/index.tsx";
 import { rootRoute } from "./routes/root.tsx";
 

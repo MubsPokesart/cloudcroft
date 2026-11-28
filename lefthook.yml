@@ -1,3 +1,5 @@
+# Pre-commit tier for cloudcroft itself: staged files only, target <3s. CI owns full-repo checks.
+# Template jobs mirror template/lefthook.yml and run from template/ so its own configs apply.
 pre-commit:
   piped: true
   jobs:
@@ -12,3 +14,16 @@ pre-commit:
       exclude:
         - "template/**"
       run: bunx oxlint --deny-warnings --disable-nested-config --no-error-on-unmatched-pattern {staged_files}
+    - name: template-oxfmt
+      root: "template/"
+      glob: "template/**/*.{ts,tsx,js,jsx,mjs,cjs,json,jsonc,css,md,yml,yaml}"
+      run: bunx oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: template-oxlint
+      root: "template/"
+      glob: "template/**/*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: bunx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+    - name: template-react-doctor
+      root: "template/"
+      glob: "template/apps/web/src/**/*.{ts,tsx}"
+      run: bunx react-doctor apps/web --staged --blocking error --no-supply-chain --no-score --no-telemetry --yes

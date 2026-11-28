@@ -3,7 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { AppLink } from "../shared/app-link.tsx";
 import { useTheme } from "../shared/theme.ts";
-import type { DevLink } from "./dev-registry.ts";
+import type { DevLink } from "./dev-types.ts";
 
 export interface RouterContext {
   readonly queryClient: QueryClient;
