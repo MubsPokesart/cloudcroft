@@ -16,7 +16,7 @@ export const noRawEffectsRule = defineRule({
     },
     messages: {
       rawEffect:
-        "`{{name}}` is banned here (AGENTS.md: dune/no-raw-effects). Fetch with TanStack Query (`useApiQuery`), load in a TanStack Router loader, derive during render, or use `useMountEffect` / `useExternalSyncEffect` from `@croft/core`.",
+        "`{{name}}` is banned here (AGENTS.md: dune/no-raw-effects). Fetch with TanStack Query (`useApiQuery`), load in a TanStack Router loader, derive during render, or use `useMountEffect` / `useExternalSyncEffect` from `@croft/core/react`.",
     },
   },
   create(context) {

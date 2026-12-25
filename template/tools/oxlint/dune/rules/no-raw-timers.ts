@@ -21,7 +21,7 @@ export const noRawTimersRule = defineRule({
     },
     messages: {
       rawTimer:
-        "`{{name}}` is banned here (AGENTS.md: dune/no-raw-timers). Use the abort-safe `sleep`, `nextFrame`, `useTimeout`, `useInterval` or `useDebouncedValue` from `@croft/core`.",
+        "`{{name}}` is banned here (AGENTS.md: dune/no-raw-timers). In components use `useTimeout`, `useInterval` or `useDebouncedValue` from `@croft/core/react`; elsewhere use `sleep`, `after`, `every` or `nextFrame` from `@croft/core/timers`.",
     },
   },
   create(context) {

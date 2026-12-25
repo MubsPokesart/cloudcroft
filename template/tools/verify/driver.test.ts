@@ -17,7 +17,7 @@ interface FakeBrowser {
   readonly run: Runner;
 }
 
-function reply<T>(data: T): RunOutput {
+function reply(data: unknown): RunOutput {
   return { status: 0, stdout: JSON.stringify({ success: true, data, error: null }), stderr: "" };
 }
 

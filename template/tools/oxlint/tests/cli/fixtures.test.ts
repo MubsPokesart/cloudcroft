@@ -35,6 +35,8 @@ const BAD_EXPECTATIONS = {
   "suppressions.ts": ["dune(strict-suppression-format)"],
   "unused-suppression.ts": [UNUSED_DIRECTIVE],
   "api-path.ts": ["local(no-hardcoded-api-paths)"],
+  "raw-input.ts": ["local(no-unvalidated-api-input)"],
+  "empty-catch.ts": ["eslint(no-empty)"],
 } satisfies Record<string, string[]>;
 
 let configPath = "";

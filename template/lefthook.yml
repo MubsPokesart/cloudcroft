@@ -1,4 +1,5 @@
 # Pre-commit tier: staged files only, zero LLM, target <3s. CI owns the full-repo checks.
+# The hook lints without types, so it cannot tell whether a type-aware suppression is used; `bun run lint` can.
 # oxfmt runs first so the checks see formatted files; the checks then run side by side.
 pre-commit:
   piped: true
@@ -13,7 +14,7 @@ pre-commit:
         jobs:
           - name: oxlint
             glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
-            run: bunx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+            run: bunx oxlint --deny-warnings --report-unused-disable-directives-severity=off --no-error-on-unmatched-pattern {staged_files}
           - name: react-doctor
             glob: "apps/web/src/**/*.{ts,tsx}"
             run: bunx react-doctor apps/web --staged --blocking error --no-supply-chain --no-score --no-telemetry --no-parallel --yes

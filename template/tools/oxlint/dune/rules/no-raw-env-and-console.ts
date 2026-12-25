@@ -21,7 +21,7 @@ export const noRawEnvAndConsoleRule = defineRule({
       rawEnv:
         "`{{name}}` is banned here (AGENTS.md: dune/no-raw-env-and-console). Read configuration from the validated `env` object exported by this workspace's `src/env.ts`.",
       rawConsole:
-        "`console.{{method}}` is banned here (AGENTS.md: dune/no-raw-env-and-console). Use `createLogger` from `@croft/core` for structured logs.",
+        "`console.{{method}}` is banned here (AGENTS.md: dune/no-raw-env-and-console). Use `createLogger` from `@croft/core/logger` for structured logs.",
     },
   },
   create(context) {

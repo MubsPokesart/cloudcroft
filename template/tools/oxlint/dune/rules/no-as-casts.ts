@@ -18,7 +18,7 @@ export const noAsCastsRule = defineRule({
       description: "Disallow type assertions (`x as T`, `<T>x`) except `as const`.",
     },
     messages: {
-      cast: "Type assertions are banned (AGENTS.md: dune/no-as-casts). Parse unknown input with `parseBoundary` / `assertBoundary` from `@croft/core`, narrow with a type guard, use `satisfies`, or fix the source type. Only `as const` is allowed.",
+      cast: "Type assertions are banned (AGENTS.md: dune/no-as-casts). Parse unknown input with `parseBoundary` / `assertBoundary` from `@croft/core/schema`, narrow with a type guard, use `satisfies`, or fix the source type. Only `as const` is allowed.",
     },
   },
   create(context) {
