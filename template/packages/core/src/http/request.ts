@@ -48,14 +48,15 @@ export async function requestJson<S extends $ZodType>(
   url: string,
   options: RequestJsonOptions<S>,
 ): Promise<output<S>> {
-  const { schema, body, headers, ...init } = options;
+  const { schema, body, headers: callerHeaders, ...init } = options;
+  const headers = new Headers(callerHeaders);
+  if (!headers.has("accept")) headers.set("accept", "application/json");
+  if (body !== undefined && !headers.has("content-type")) {
+    headers.set("content-type", "application/json");
+  }
   const response = await fetchWithTimeout(url, {
     ...init,
-    headers: {
-      accept: "application/json",
-      ...(body === undefined ? {} : { "content-type": "application/json" }),
-      ...headers,
-    },
+    headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   if (!response.ok) {
