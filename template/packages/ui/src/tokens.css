@@ -81,9 +81,9 @@
   --surface-sunken: oklch(0.12 0.01 265);
   --surface-muted: var(--raw-neutral-800);
   --surface-inverse: var(--raw-neutral-50);
-  --surface-accent: var(--raw-accent-500);
-  --surface-accent-hover: var(--raw-accent-400);
-  --surface-danger: var(--raw-danger-500);
+  --surface-accent: var(--raw-accent-600);
+  --surface-accent-hover: var(--raw-accent-700);
+  --surface-danger: var(--raw-danger-600);
   --surface-overlay: oklch(0 0 0 / 0.6);
   --content-primary: var(--raw-neutral-50);
   --content-secondary: var(--raw-neutral-400);

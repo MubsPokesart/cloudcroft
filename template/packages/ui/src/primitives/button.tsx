@@ -5,7 +5,7 @@ import { cn } from "../lib/cn.ts";
 import type { StringClassName } from "../lib/types.ts";
 
 export const buttonVariants = cva(
-  "pressable inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+  "pressable inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50",
   {
     variants: {
       variant: {

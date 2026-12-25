@@ -69,7 +69,7 @@ export function Select<V extends string>({
             {label}
           </BaseSelect.Label>
         )}
-        <BaseSelect.Trigger className="pressable flex h-10 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary outline-none select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50">
+        <BaseSelect.Trigger className="pressable flex h-10 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50">
           <BaseSelect.Value
             className="truncate data-placeholder:text-content-tertiary"
             placeholder={placeholder}
