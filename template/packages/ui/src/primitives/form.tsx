@@ -27,7 +27,7 @@ export interface FormProps<S extends $ZodType> {
 export function Form<S extends $ZodType>({ schema, onSubmit, children, className }: FormProps<S>) {
   const [errors, setErrors] = useState(new Map<string, string>());
   const [formError, setFormError] = useState<string | null>(null);
-  const { status, run } = useAttempt();
+  const { status, run, reset } = useAttempt();
 
   const submit = (values: BaseForm.Values): void => {
     const parsed = parseBoundary("form", schema, values);
@@ -36,6 +36,7 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
       void run(() => onSubmit(parsed.value));
       return;
     }
+    reset();
     const { issues } = parsed.error;
     setErrors(new Map(issues.map(({ path, message }) => [path, message] as const).toReversed()));
     setFormError(issues.find(({ path }) => !Object.hasOwn(values, path))?.message ?? null);

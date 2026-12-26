@@ -14,6 +14,7 @@ export interface SavedStories {
   readonly save: (id: string, story: SaveStory) => SavedStory;
   readonly remove: (id: string) => void;
 }
+
 const params = zValidator("param", storyParamsSchema);
 
 export function createSavedStoriesRoute(savedStories: SavedStories) {

@@ -190,6 +190,12 @@ describe("Form", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("Try again");
     await user.click(save);
     expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(await screen.findByRole("alert")).toBeDefined();
+
+    await user.clear(title);
+    await user.click(save);
+    expect(screen.getByText("Enter a title.")).toBeDefined();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });
 
