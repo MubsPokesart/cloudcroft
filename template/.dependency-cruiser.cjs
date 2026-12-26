@@ -27,6 +27,22 @@ module.exports = {
       to: { path: "^packages/ui/" },
     },
     {
+      name: "contracts-stay-plain",
+      severity: "error",
+      comment:
+        "packages/contracts holds schemas only and cannot import core or ui. Move the helper out or inline it.",
+      from: { path: "^packages/contracts/" },
+      to: { path: "^packages/(core|ui)/" },
+    },
+    {
+      name: "packages-no-contracts-imports",
+      severity: "error",
+      comment:
+        "packages/core and packages/ui are generic and cannot import app schemas. Take the schema as an argument.",
+      from: { path: "^packages/(core|ui)/" },
+      to: { path: "^packages/contracts/" },
+    },
+    {
       name: "web-api-wall",
       severity: "error",
       comment:

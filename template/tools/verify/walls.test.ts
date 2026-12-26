@@ -44,12 +44,14 @@ function cruise(tree: string): string[] {
 describe("dependency-cruiser walls", () => {
   it("rejects every wall breach in the bad tree", () => {
     expect(cruise("bad")).toStrictEqual([
+      "contracts-stay-plain: packages/contracts/src/note.ts -> packages/core/src/missing.ts",
       "core-no-ui-imports: packages/core/src/format.ts -> packages/ui/src/button.ts",
       "features-stay-separate: apps/web/src/features/billing/total.ts -> apps/web/src/features/checkout/cart.ts",
       "no-circular: packages/core/src/cycle-a.ts -> packages/core/src/cycle-b.ts",
       "no-prod-import-dev: apps/web/src/main.ts -> apps/web/src/dev/showcase.ts",
       "not-to-unresolvable: packages/core/src/missing.ts -> ./does-not-exist.ts",
       "packages-no-app-imports: packages/ui/src/button.ts -> apps/web/src/main.ts",
+      "packages-no-contracts-imports: packages/ui/src/note-field.ts -> packages/contracts/src/note.ts",
       "web-api-type-only: apps/web/src/api/client.ts -> apps/api/src/index.ts",
       "web-api-wall: apps/web/src/features/checkout/api-types.ts -> apps/api/src/index.ts",
     ]);
