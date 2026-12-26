@@ -73,3 +73,4 @@ Built-in rules target bugs, not style. If one rejects correct code, propose turn
 
 - `verify-croft`: drive the running app with agent-browser and report evidence.
 - User-invoked only: `/design-grill`, `/ui-polish`, `/garden`, `/review-pr` (`.agents/skills/`).
+- Vague about a look, or asked to be grilled? First follow `.agents/skills/design-grill/SKILL.md` step 1.
