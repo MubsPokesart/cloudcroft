@@ -32,8 +32,11 @@ describe("storiesApi", () => {
     await expect(storiesApi.listSaved(signal)).resolves.toHaveLength(1);
   });
 
-  it("refuses to replace a story it cannot read instead of erasing it", async () => {
-    const stored = JSON.stringify({ id: "1", title: "From an older version" });
+  it.each([
+    { id: "1", title: "From an older version" },
+    { ...STORY, id: "2", savedAt: "2026-01-02T03:04:05Z" },
+  ])("refuses to replace an entry it cannot trust instead of erasing it: %j", async (entry) => {
+    const stored = JSON.stringify(entry);
     localStorage.setItem("saved-story:1", stored);
     await expect(storiesApi.listSaved(signal)).rejects.toThrow("saved-story:1");
     await expect(storiesApi.save("1", STORY)).rejects.toThrow("saved-story:1");

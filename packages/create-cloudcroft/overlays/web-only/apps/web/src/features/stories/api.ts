@@ -23,6 +23,7 @@ function read(key: string): SavedStory | undefined {
   if (text === null) return undefined;
   const story = parseJson(`localStorage["${key}"]`, savedStorySchema, text);
   if (!story.ok) throw story.error;
+  if (PREFIX + story.value.id !== key) throw new Error(`Another story is stored under "${key}".`);
   return story.value;
 }
 

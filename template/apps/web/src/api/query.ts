@@ -24,8 +24,8 @@ export interface ApiQueryOptions<T> {
   readonly queryKey: QueryKey;
   readonly queryFn: (signal: AbortSignal) => Promise<T>;
   readonly enabled?: boolean;
-  /** Reads again when the reader comes back to the tab, for data that changes elsewhere. */
-  readonly refetchOnFocus?: boolean;
+  /** For data another tab or person may change: reads it again whenever it is shown or returned to. */
+  readonly changesElsewhere?: boolean;
 }
 
 /**
@@ -35,12 +35,12 @@ export function useApiQuery<T>({
   queryKey,
   queryFn,
   enabled = true,
-  refetchOnFocus = false,
+  changesElsewhere = false,
 }: ApiQueryOptions<T>): UseQueryResult<T> {
   return useQuery({
     queryKey,
     queryFn: ({ signal }) => queryFn(signal),
     enabled,
-    refetchOnWindowFocus: refetchOnFocus && "always",
+    ...(changesElsewhere ? { staleTime: 0, refetchOnWindowFocus: true } : {}),
   });
 }

@@ -8,7 +8,7 @@ const API_URL = "http://localhost:8788";
 /**
  * Smoke journeys run against the production build (`vite preview`) so they prove what ships,
  * including that `src/dev/**` routes are stripped. The API runs alongside via its `start` script.
- * Its ports differ from those of `bun run dev`, and no running server is reused.
+ * The ports differ from those of `bun run dev`, and no running server is reused.
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -37,7 +37,7 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      // Not `dist`: this build calls localhost and must never be published.
+      // Not `dist`, so that a test build is never published by mistake.
       command: "bun run build --outDir e2e/dist && bun run preview --outDir e2e/dist",
       env: { API_TARGET: API_URL, VITE_API_URL: WEB_URL },
       url: WEB_URL,

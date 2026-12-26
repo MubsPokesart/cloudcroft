@@ -47,8 +47,8 @@ Saved (`/saved`):
 | failed      | save or remove is rejected                   | the dialog stays open with "That did not go through. Try again."                                   |
 | out of date | reading the list again fails                 | the list stays, with an alert that it may be out of date; "Edit" and "Remove" wait for a good read |
 
-Both pages read the saved list again when the reader comes back to the tab, so changes start from what
-another tab saved. With two windows side by side, the last save wins.
+Both pages read the saved list again when they open and when the reader comes back to the tab, so
+changes start from what another tab saved. With two windows side by side, the last save wins.
 
 API: `apps/api/src/routes/stories.ts` and `apps/api/src/routes/saved-stories.ts`, checked by the
 schemas in `packages/contracts/src/stories.ts`. Saved stories live in memory

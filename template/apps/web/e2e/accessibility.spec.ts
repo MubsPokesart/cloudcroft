@@ -18,7 +18,7 @@ const THEMES = [
   { colorScheme: "dark", title: /Show HN: Sosumi\.ai/u },
 ] as const;
 
-// Each theme saves its own story because all journeys share one running API.
+// Each theme saves its own story, because journeys may run against the same saved list.
 for (const { colorScheme, title } of THEMES) {
   test(`has no detectable accessibility problems in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });

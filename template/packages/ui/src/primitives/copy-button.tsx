@@ -3,7 +3,6 @@ import { useState } from "react";
 import { Button, type ButtonProps } from "./button.tsx";
 
 const RESULT_MS = 2000;
-const RESULT_TEXT = { copied: "Copied", failed: "Could not copy" } as const;
 
 export type CopyButtonProps = Omit<ButtonProps, "onClick" | "type" | "value"> & {
   /** The text to put on the clipboard. */
@@ -20,19 +19,25 @@ export function CopyButton({
   variant = "secondary",
   ...props
 }: CopyButtonProps) {
-  const [status, setStatus] = useState<"idle" | "copying" | keyof typeof RESULT_TEXT>("idle");
-  const resultText = status === "idle" || status === "copying" ? null : RESULT_TEXT[status];
-  useTimeout(() => setStatus("idle"), resultText === null ? null : RESULT_MS);
+  const [copying, setCopying] = useState(false);
+  const [result, setResult] = useState<{ readonly value: string; readonly text: string } | null>(
+    null,
+  );
+  useTimeout(() => setResult(null), result === null ? null : RESULT_MS);
+  // A list may give this button another value, which has not been copied.
+  const resultText = result?.value === value ? result.text : null;
 
   const copy = async (): Promise<void> => {
-    if (status === "copying") return;
-    setStatus("copying");
+    if (copying) return;
+    setCopying(true);
+    setResult(null);
     try {
       await navigator.clipboard.writeText(value);
-      setStatus("copied");
+      setResult({ value, text: "Copied" });
     } catch {
-      setStatus("failed");
+      setResult({ value, text: "Could not copy" });
     }
+    setCopying(false);
   };
 
   return (

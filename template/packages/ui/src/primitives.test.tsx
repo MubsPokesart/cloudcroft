@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -388,6 +388,19 @@ describe("CopyButton", () => {
     await user.click(screen.getByRole("button", { name: "Copy name" }));
     expect((await screen.findByRole("status")).textContent).toBe("Copied");
     expect(await navigator.clipboard.readText()).toBe("croft");
+  });
+
+  it("does not claim success for a value that arrived during the copy", async () => {
+    const user = userEvent.setup();
+    const copying = deferred();
+    vi.spyOn(navigator.clipboard, "writeText").mockReturnValue(copying.promise);
+    const { rerender } = render(<CopyButton value="first">Copy name</CopyButton>);
+    await user.click(screen.getByRole("button", { name: "Copy name" }));
+    rerender(<CopyButton value="second">Copy name</CopyButton>);
+    await act(async () => copying.resolve());
+    expect(screen.getByRole("status").textContent).toBe("");
+    rerender(<CopyButton value="first">Copy name</CopyButton>);
+    expect(screen.getByRole("status").textContent).toBe("Copied");
   });
 
   it("does not claim success when the browser refuses", async () => {

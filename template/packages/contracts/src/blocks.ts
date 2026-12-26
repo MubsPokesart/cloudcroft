@@ -27,8 +27,8 @@ export function formNumber(label: string) {
 }
 
 /**
- * A field that may be left blank, such as `optionalField(formNumber("Age"))`. A blank input submits
- * `""`, which `z.optional` alone would check as an answer.
+ * A field that may be left blank, such as `optionalField(formNumber("Age"))`: a blank answer
+ * becomes `undefined`. An input submits it as `""`, which `z.optional` alone would check.
  */
 export function optionalField<S extends z.ZodMiniType>(schema: S) {
   const blankIsMissing = z.transform<z.input<S> | "" | undefined, unknown>((value) =>

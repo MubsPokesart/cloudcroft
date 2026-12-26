@@ -5,12 +5,11 @@ import type { StoriesApi } from "./api.ts";
 
 const SAVED_KEY = ["stories", "saved"] as const;
 
-/** Read again on coming back to the page, because another tab may have changed the list. */
 export function useSavedStories(api: StoriesApi) {
   return useApiQuery({
     queryKey: SAVED_KEY,
     queryFn: (signal) => api.listSaved(signal),
-    refetchOnFocus: true,
+    changesElsewhere: true,
   });
 }
 

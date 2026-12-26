@@ -52,9 +52,7 @@ function createFakeApi(initial: readonly SavedStory[] = []): StoriesApi {
   };
 }
 
-function renderPage(page: ReactElement) {
-  const queryClient = createQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false } });
+function renderPage(page: ReactElement, queryClient = createQueryClient()) {
   const router = createRouter({
     routeTree: createRootRoute({ component: () => page }),
     history: createMemoryHistory(),
@@ -127,6 +125,20 @@ describe("StorySearch", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Edit saved story: Bun 1.0" }));
     const note = await screen.findByRole("textbox", { name: "Note" });
     expect(note).toHaveProperty("value", "Benchmarks");
+  });
+
+  it("starts from what another tab saved while no results were on the page", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([SAVED]);
+    const api = { ...createFakeApi(), listSaved };
+    const queryClient = createQueryClient();
+    renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />, queryClient);
+    await screen.findByRole("button", { name: "Save story: Bun 1.0" });
+    cleanup();
+    renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />, queryClient);
+    expect(await screen.findByRole("button", { name: "Edit saved story: Bun 1.0" })).toBeDefined();
   });
 
   it("asks again when the reader repeats the same search", async () => {

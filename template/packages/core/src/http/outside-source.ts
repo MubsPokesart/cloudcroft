@@ -14,7 +14,8 @@ export interface OutsideSourceOptions<S extends $ZodType> {
   readonly freshForMs: number;
   /**
    * An answer younger than this stands in when the outside API fails, which is then left alone for
-   * 30 seconds. One day by default. Without one, every read asks the API again.
+   * 30 seconds. One day by default. Without one, every read asks the API again. A 403 counts as a
+   * failure, because GitHub and others send it for "too many requests"; a refused key looks the same.
    */
   readonly staleForMs?: number;
   /** Total time for one read, retries included. */
@@ -40,7 +41,6 @@ function isWorthRetrying(error: unknown): boolean {
   return !(error instanceof BoundaryError);
 }
 
-/** GitHub, for one, says "too many requests" with 403. */
 const RATE_LIMITED = new Set([403, 429]);
 
 /** Any other 4xx is a definite answer about our own request, so the old one no longer counts. */
@@ -118,6 +118,6 @@ export function createOutsideSource<S extends $ZodType>({
     const cached = answers.get(url);
     const usable = cached !== undefined && Date.now() < cached.servedUntil;
     const { data, fetchedAt, staleBecause } = usable ? cached : await refreshOnce(url);
-    return { data, fetchedAt, staleBecause };
+    return { data, fetchedAt: new Date(fetchedAt), staleBecause };
   };
 }

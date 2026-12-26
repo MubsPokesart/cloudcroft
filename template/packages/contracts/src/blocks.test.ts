@@ -63,7 +63,10 @@ describe("optionalField", () => {
   });
 
   it("lets a field be blank or missing, and still checks an answer", () => {
-    expect(profile.parse({ age: "", site: "  " })).toEqual({});
+    expect(profile.parse({ age: "", site: "  " })).toStrictEqual({
+      age: undefined,
+      site: undefined,
+    });
     expect(profile.parse({})).toEqual({});
     expect(profile.parse({ age: "41", site: "https://a.test/" })).toEqual({
       age: 41,

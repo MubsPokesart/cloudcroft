@@ -13,7 +13,8 @@ export type InputProps = Omit<
 > & {
   /**
    * No `number`, `email` or `url`: the browser would answer before the schema, and refuses 4.50.
-   * Set `inputMode` for the phone keyboard.
+   * Set `inputMode` for the phone keyboard. A half-typed date is the exception: the browser reports
+   * it first, because the form would only see an empty field.
    */
   readonly type?: "text" | "password" | "search" | "tel" | "date" | "time" | "datetime-local";
 };

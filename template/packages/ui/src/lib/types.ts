@@ -4,7 +4,7 @@
  */
 export type SchemaChecked<P> = Omit<
   P,
-  "name" | "required" | "pattern" | "min" | "max" | "minLength" | "maxLength"
+  "name" | "required" | "pattern" | "min" | "max" | "step" | "minLength" | "maxLength"
 >;
 
 export type StringClassName<P> = Omit<P, "className"> & { readonly className?: string | undefined };
