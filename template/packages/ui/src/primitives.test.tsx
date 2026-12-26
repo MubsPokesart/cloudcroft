@@ -19,6 +19,7 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  type Refusal,
   SubmitButton,
   Switch,
   Textarea,
@@ -97,7 +98,7 @@ describe("Form", () => {
   });
   type Values = z.output<typeof schema>;
 
-  function renderForm(onSubmit: (values: Values) => void | Promise<void>) {
+  function renderForm(onSubmit: (values: Values) => void | Promise<void | Refusal>) {
     render(
       <Form schema={schema} onSubmit={onSubmit}>
         <Field name="title" label="Title">
@@ -175,6 +176,25 @@ describe("Form", () => {
     await user.type(screen.getByRole("textbox", { name: "Password" }), "abc");
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it("shows what the server turned down on its field and focuses it", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi
+      .fn<() => Promise<void | Refusal>>()
+      .mockResolvedValueOnce({ errors: { title: "This title is taken." } })
+      .mockResolvedValueOnce();
+    const { title, save } = renderForm(onSubmit);
+    await user.type(title, "Hello");
+    await user.click(save);
+    expect(await screen.findByText("This title is taken.")).toBeDefined();
+    expect(document.activeElement).toBe(title);
+
+    await user.type(title, "Hello again");
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("This title is taken.")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("submits once while saving, and says so when saving fails", async () => {

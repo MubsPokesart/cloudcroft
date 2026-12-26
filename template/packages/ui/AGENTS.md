@@ -10,6 +10,7 @@ Base UI + shadcn/ui primitives on Tailwind v4. The only place raw `<button>`, `<
   `prefers-reduced-motion`; keyboard-triggered actions snap via `snapKeyboardAction`.
 - Feedback: one mounted `<Toaster />`; call `toast()`.
 - Forms: `Form` takes a zod schema; `Field`, `Checkbox` and `Switch` names must match its keys.
+  Return `{ errors: { name: message } }` from `onSubmit` for what the server turned down.
 
 New primitive: generate with the shadcn CLI (`components.json` targets Base UI), use semantic
 tokens only, add every state to `/showcase` (`apps/web/src/dev/showcase/page.tsx`), and add a

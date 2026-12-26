@@ -22,7 +22,7 @@ export type { EmptyStateProps } from "./primitives/empty-state.tsx";
 export { Field } from "./primitives/field.tsx";
 export type { FieldProps } from "./primitives/field.tsx";
 export { Form, SubmitButton } from "./primitives/form.tsx";
-export type { FormProps } from "./primitives/form.tsx";
+export type { FormProps, Refusal } from "./primitives/form.tsx";
 export { Input } from "./primitives/input.tsx";
 export type { InputProps } from "./primitives/input.tsx";
 export { Link } from "./primitives/link.tsx";

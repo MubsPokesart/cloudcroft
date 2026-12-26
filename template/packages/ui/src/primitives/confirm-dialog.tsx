@@ -14,7 +14,10 @@ export interface ConfirmDialogProps {
   readonly confirmLabel: string;
   /** Return the promise: the dialog waits for it, closes on success and stays open on failure. */
   readonly onConfirm: () => void | Promise<void>;
-  /** Where focus goes on success if confirming removes the button that opened this. */
+  /**
+   * Where focus goes on success if confirming removes the button that opened this. If it removes a
+   * list row at once, render the dialog outside that row, or the dialog goes with it.
+   */
   readonly focusAfterConfirm?: RefObject<HTMLElement | null>;
 }
 

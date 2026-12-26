@@ -10,11 +10,22 @@ import { fieldErrorClassName } from "./field.tsx";
 
 const FormPending = createContext(false);
 
+/**
+ * What a server turned down, by field name: `{ errors: { email: "This email is taken." } }`. A name
+ * that is not a field shows its message under the form.
+ */
+export interface Refusal {
+  readonly errors: Readonly<Record<string, string>>;
+}
+
 export interface FormProps<S extends $ZodType> {
   /** Usually the same schema the API checks. Its messages appear next to the matching fields. */
   readonly schema: S;
-  /** Receives checked values. Return the save promise so the form can wait for it and report failure. */
-  readonly onSubmit: (values: output<S>) => void | Promise<void>;
+  /**
+   * Receives checked values. Return the save promise so the form can wait for it and report failure.
+   * Resolve to a `Refusal` to show the server's own messages on the fields.
+   */
+  readonly onSubmit: (values: output<S>) => void | Promise<void | Refusal>;
   /** `Field`, `Checkbox` and `Switch` with names from the schema, plus a `SubmitButton`. */
   readonly children: ReactNode;
   readonly className?: string;
@@ -25,30 +36,36 @@ export interface FormProps<S extends $ZodType> {
  * moves focus to the first one; a valid submit can only run once at a time.
  */
 export function Form<S extends $ZodType>({ schema, onSubmit, children, className }: FormProps<S>) {
-  const [errors, setErrors] = useState(new Map<string, string>());
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const { status, run, reset } = useAttempt();
 
   const submit = (values: BaseForm.Values): void => {
+    const show = (messages: readonly (readonly [name: string, message: string])[]): void => {
+      // Reversed, so the first message for a field wins.
+      setErrors(Object.fromEntries(messages.toReversed()));
+      setFormError(messages.find(([name]) => !Object.hasOwn(values, name))?.[1] ?? null);
+    };
     const parsed = parseBoundary("form", schema, values);
-    if (parsed.ok) {
-      setFormError(null);
-      void run(() => onSubmit(parsed.value));
+    if (!parsed.ok) {
+      reset();
+      show(parsed.error.issues.map(({ path, message }) => [path, message]));
       return;
     }
-    reset();
-    const { issues } = parsed.error;
-    setErrors(new Map(issues.map(({ path, message }) => [path, message] as const).toReversed()));
-    setFormError(issues.find(({ path }) => !Object.hasOwn(values, path))?.message ?? null);
+    setFormError(null);
+    void run(async () => {
+      const refusal = await onSubmit(parsed.value);
+      if (refusal) show(Object.entries(refusal.errors));
+    });
   };
 
   return (
     <FormPending value={status === "pending"}>
       <BaseForm
         data-slot="form"
-        errors={Object.fromEntries(errors)}
+        errors={errors}
         // Base UI refuses to submit while an old error shows, even when another field fixed it.
-        onSubmitCapture={() => flushSync(() => setErrors(new Map()))}
+        onSubmitCapture={() => flushSync(() => setErrors({}))}
         onFormSubmit={submit}
         className={cn("flex flex-col gap-4", className)}
       >
