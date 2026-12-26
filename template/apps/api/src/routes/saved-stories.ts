@@ -1,8 +1,19 @@
-import { saveStorySchema, storyParamsSchema } from "@croft/contracts";
+import {
+  saveStorySchema,
+  storyParamsSchema,
+  type SavedStory,
+  type SaveStory,
+} from "@croft/contracts";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
-import type { SavedStories } from "../stories/saved-stories.ts";
 
+export interface SavedStories {
+  /** Newest first. */
+  readonly list: () => readonly SavedStory[];
+  /** Saving the same id again updates it and keeps its place in the list. */
+  readonly save: (id: string, story: SaveStory) => SavedStory;
+  readonly remove: (id: string) => void;
+}
 const params = zValidator("param", storyParamsSchema);
 
 export function createSavedStoriesRoute(savedStories: SavedStories) {

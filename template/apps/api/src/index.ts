@@ -1,9 +1,8 @@
 import { Hono } from "hono";
 import { health } from "./routes/health.ts";
-import { createSavedStoriesRoute } from "./routes/saved-stories.ts";
+import { createSavedStoriesRoute, type SavedStories } from "./routes/saved-stories.ts";
 import { createStoriesRoute } from "./routes/stories.ts";
 import type { SearchStories } from "./stories/hacker-news.ts";
-import type { SavedStories } from "./stories/saved-stories.ts";
 
 export interface Services {
   readonly searchStories: SearchStories;

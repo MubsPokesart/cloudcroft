@@ -1,12 +1,5 @@
-import type { SavedStory, SaveStory } from "@croft/contracts";
-
-export interface SavedStories {
-  /** Newest first. */
-  readonly list: () => readonly SavedStory[];
-  /** Saving the same id again updates it and keeps its place in the list. */
-  readonly save: (id: string, story: SaveStory) => SavedStory;
-  readonly remove: (id: string) => void;
-}
+import type { SavedStory } from "@croft/contracts";
+import type { SavedStories } from "../routes/saved-stories.ts";
 
 /** Keeps saved stories in memory: every visitor shares one list and a restart clears it. */
 export function createSavedStories(): SavedStories {

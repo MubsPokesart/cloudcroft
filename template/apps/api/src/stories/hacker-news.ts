@@ -69,9 +69,7 @@ export function createStorySearch(baseUrl: string): SearchStories {
       attributesToRetrieve: FIELDS,
       attributesToHighlight: "[]",
     });
-    const { data, fetchedAt, staleBecause } = await read(
-      `${baseUrl}/api/v1/search?${params.toString()}`,
-    );
+    const { data, fetchedAt, staleBecause } = await read(`${baseUrl}/search?${params.toString()}`);
     if (staleBecause !== null) {
       logger.warn("Serving earlier results", { query, reason: staleBecause.message });
     }
