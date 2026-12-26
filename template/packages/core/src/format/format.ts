@@ -17,6 +17,12 @@ const AGO_UNITS = [
 /** A point in time: a `Date`, epoch milliseconds, or an ISO string with an offset. */
 export type Instant = Date | number | string;
 
+function toDate(instant: Instant): Date {
+  const date = new Date(instant);
+  if (Number.isNaN(date.getTime())) throw new RangeError(`Not a date: "${String(instant)}".`);
+  return date;
+}
+
 /** Runtimes disagree on the space before AM/PM; a plain one keeps output and tests identical. */
 function plainSpaces(text: string): string {
   return text.replaceAll("\u202F", " ");
@@ -24,12 +30,13 @@ function plainSpaces(text: string): string {
 
 /**
  * A calendar day such as a birthday or due date, given as `YYYY-MM-DD`: "Mar 8, 2026". It names the
- * same day in every time zone. Use `formatDateTime` for moments.
+ * same day in every time zone. Use `formatDateTime` for moments. Throws for a day that does not exist.
  */
 export function formatDay(day: string): string {
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "UTC" }).format(
-    new Date(`${day}T00:00:00Z`),
-  );
+  const date = toDate(`${day}T00:00:00Z`);
+  // JavaScript reads February 30 as March 2.
+  if (!date.toISOString().startsWith(day)) throw new RangeError(`Not a date: "${day}".`);
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "UTC" }).format(date);
 }
 
 /**
@@ -46,14 +53,14 @@ export function formatDateTime(instant: Instant, timeZone?: string): string {
     timeZoneName: "short",
     timeZone,
   });
-  return plainSpaces(format.format(new Date(instant)));
+  return plainSpaces(format.format(toDate(instant)));
 }
 
 /**
  * Time since a moment, rounded down: "just now", "5 minutes ago", "in 2 days".
  */
 export function formatTimeAgo(instant: Instant, now: Instant = Date.now()): string {
-  const elapsedMs = new Date(now).getTime() - new Date(instant).getTime();
+  const elapsedMs = toDate(now).getTime() - toDate(instant).getTime();
   const match = AGO_UNITS.find(({ ms }) => Math.abs(elapsedMs) >= ms);
   if (match === undefined) return "just now";
   return new Intl.RelativeTimeFormat(LOCALE).format(-Math.trunc(elapsedMs / match.ms), match.unit);

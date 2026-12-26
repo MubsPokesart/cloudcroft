@@ -1,5 +1,6 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { useRef, type ReactNode, type RefObject } from "react";
+import { inertWhileClosing } from "../lib/inert-while-closing.tsx";
 import { useAttempt } from "../lib/use-attempt.ts";
 import { Button, buttonVariants } from "./button.tsx";
 import { fieldErrorClassName } from "./field.tsx";
@@ -54,9 +55,10 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={(next) => changeOpen(next)}>
       <AlertDialog.Portal>
         <AlertDialog.Backdrop className="fade-motion fixed inset-0 z-40 bg-surface-overlay" />
-        <AlertDialog.Viewport className="fixed inset-0 z-50 grid place-items-center p-4">
+        <AlertDialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4">
           <AlertDialog.Popup
             data-slot="confirm-dialog"
+            render={inertWhileClosing}
             finalFocus={() => (confirmed.current && focusAfterConfirm?.current) || true}
             className="modal-motion flex w-full max-w-md flex-col gap-4 rounded-xl border border-border-subtle bg-surface-elevated p-6 text-content-primary shadow-elevated outline-none"
           >

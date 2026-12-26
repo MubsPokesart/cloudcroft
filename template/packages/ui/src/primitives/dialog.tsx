@@ -1,10 +1,28 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import type { ComponentProps, ReactNode } from "react";
+import { useContext, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
+import { inertWhileClosing } from "../lib/inert-while-closing.tsx";
+import { FormPending, HoldDialogOpen } from "../lib/pending.ts";
 import type { StringClassName } from "../lib/types.ts";
 import { buttonVariants, type ButtonVariantProps } from "./button.tsx";
 
-export const Dialog = BaseDialog.Root;
+export type DialogProps = BaseDialog.Root.Props;
+
+/** Cannot be dismissed while a `Form` inside it is saving. Close it from `onSubmit` once saved. */
+export function Dialog({ onOpenChange, ...props }: DialogProps) {
+  const [held, setHeld] = useState(false);
+  return (
+    <HoldDialogOpen value={setHeld}>
+      <BaseDialog.Root
+        {...props}
+        onOpenChange={(open, details) => {
+          if (held) details.cancel();
+          else onOpenChange?.(open, details);
+        }}
+      />
+    </HoldDialogOpen>
+  );
+}
 
 export type DialogTriggerProps = StringClassName<ComponentProps<typeof BaseDialog.Trigger>> &
   ButtonVariantProps;
@@ -26,9 +44,10 @@ export function DialogContent({ title, description, children, className }: Dialo
   return (
     <BaseDialog.Portal>
       <BaseDialog.Backdrop className="fade-motion fixed inset-0 z-40 bg-surface-overlay" />
-      <BaseDialog.Viewport className="fixed inset-0 z-50 grid place-items-center p-4">
+      <BaseDialog.Viewport className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4">
         <BaseDialog.Popup
           data-slot="dialog"
+          render={inertWhileClosing}
           className={cn(
             "modal-motion flex w-full max-w-md flex-col gap-4 rounded-xl border border-border-subtle bg-surface-elevated p-6 text-content-primary shadow-elevated outline-none",
             className,
@@ -56,9 +75,15 @@ export function DialogClose({
   className,
   variant = "secondary",
   size,
+  disabled = false,
   ...props
 }: DialogCloseProps) {
+  const saving = useContext(FormPending);
   return (
-    <BaseDialog.Close className={cn(buttonVariants({ variant, size }), className)} {...props} />
+    <BaseDialog.Close
+      disabled={disabled || saving}
+      className={cn(buttonVariants({ variant, size }), className)}
+      {...props}
+    />
   );
 }

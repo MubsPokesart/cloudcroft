@@ -3,7 +3,6 @@ import { formatDateTime, formatTimeAgo } from "@croft/core/format";
 import {
   ConfirmDialog,
   CopyButton,
-  Dialog,
   EmptyState,
   Menu,
   MenuContent,
@@ -99,9 +98,13 @@ function SavedRow({ api, story, heading }: SavedRowProps) {
           </MenuContent>
         </Menu>
       </div>
-      <Dialog open={open === "edit"} onOpenChange={(next) => setOpen(next ? "edit" : null)}>
-        <SaveStoryDialog api={api} story={story} note={story.note} onSaved={() => setOpen(null)} />
-      </Dialog>
+      <SaveStoryDialog
+        api={api}
+        story={story}
+        note={story.note}
+        open={open === "edit"}
+        onOpenChange={(next) => setOpen(next ? "edit" : null)}
+      />
       <ConfirmDialog
         open={open === "remove"}
         onOpenChange={(next) => setOpen(next ? "remove" : null)}

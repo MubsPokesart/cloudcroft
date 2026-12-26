@@ -67,6 +67,22 @@ describe("measureBudget", () => {
     expect(report.lines[0]?.kB).toBeGreaterThan(150);
   });
 
+  it("counts the page at / as part of the first visit", () => {
+    const dir = dist({
+      "assets/index.js": incompressible(100_000),
+      "assets/vendor.js": "",
+      "assets/settings.js": "",
+      "assets/home.js": incompressible(40_000),
+      "assets/index.css": "",
+    });
+    const report = measureBudget(dir, {
+      ...HEALTHY,
+      "src/routes/index.tsx?tsr-split=component": { file: "assets/home.js", isDynamicEntry: true },
+    });
+    expect(report.lines[0]?.kB).toBeGreaterThan(130);
+    expect(report.lines[1]?.kB).toBeLessThan(1);
+  });
+
   it("fails when a src/dev module reaches the production manifest", () => {
     const dir = dist({ "assets/index.js": "", "assets/showcase.js": "" });
     const report = measureBudget(dir, {

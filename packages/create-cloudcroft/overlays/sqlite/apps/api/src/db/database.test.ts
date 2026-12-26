@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -15,7 +15,11 @@ beforeEach(() => {
   folder = mkdtempSync(path.join(os.tmpdir(), "croft-db-"));
   file = path.join(folder, "new", "app.db");
 });
-afterEach(() => rmSync(folder, { recursive: true, force: true }));
+const startedIn = process.cwd();
+afterEach(() => {
+  process.chdir(startedIn);
+  rmSync(folder, { recursive: true, force: true });
+});
 
 /** Opens the file, runs `sql`, returns the rows and closes it again, like one run of the API. */
 function query(migrations: readonly string[], sql: string) {
@@ -54,6 +58,13 @@ describe("openDatabase", () => {
     const migrations = [CREATE_AUTHORS, CREATE_BOOKS, rebuildAuthors];
     expect(query(migrations, "SELECT author_id FROM books")).toHaveLength(1);
     expect(() => query(migrations, "INSERT INTO books VALUES (2)")).toThrow(/FOREIGN KEY/u);
+  });
+
+  it("opens a bare file name in the current folder", () => {
+    process.chdir(folder);
+    file = "app.db";
+    query([CREATE_AUTHORS], "SELECT 1");
+    expect(existsSync(path.join(folder, "app.db"))).toBe(true);
   });
 
   it("refuses a file written by newer code", () => {

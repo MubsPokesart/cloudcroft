@@ -42,25 +42,28 @@ export function createSavedSetting<S extends $ZodType>({
   schema,
   fallback,
 }: SavedSettingOptions<S>): SavedSetting<output<S>> {
-  const listeners = new Set<() => void>();
-  let cached: { readonly text: string | null; readonly value: output<S> } = {
-    text: null,
-    value: fallback,
-  };
-  let unsaved: { readonly value: output<S> } | null = null;
+  type Entry = { readonly text: string | null; readonly value: output<S> };
 
-  function encode(value: output<S>): string {
+  const listeners = new Set<() => void>();
+
+  /** `value` as it will read back once stored. */
+  function encode(value: output<S>): { readonly text: string; readonly value: output<S> } {
     const text = JSON.stringify(value);
     const reread = parseJson(`saved setting "${key}"`, schema, text);
     if (!reread.ok) throw reread.error;
-    return text;
+    return { text, value: reread.value };
   }
 
+  const initial = encode(fallback).value;
+
   function decode(text: string | null): output<S> {
-    if (text === null) return fallback;
+    if (text === null) return initial;
     const parsed = parseJson(`saved setting "${key}"`, schema, text);
-    return parsed.ok ? parsed.value : fallback;
+    return parsed.ok ? parsed.value : initial;
   }
+
+  // The value for the text now in storage: read from it, or refused by it and kept for this tab.
+  let current: Entry = { text: null, value: initial };
 
   function notify(): void {
     for (const listener of listeners) listener();
@@ -68,23 +71,19 @@ export function createSavedSetting<S extends $ZodType>({
 
   function onStorage(event: StorageEvent): void {
     // A null key means another tab cleared all storage.
-    if (event.key !== key && event.key !== null) return;
-    unsaved = null;
-    notify();
+    if (event.key === key || event.key === null) notify();
   }
-
-  encode(fallback);
 
   return {
     read: () => {
-      if (unsaved !== null) return unsaved.value;
       const text = readStorage(key);
-      if (text !== cached.text) cached = { text, value: decode(text) };
-      return cached.value;
+      if (text !== current.text) current = { text, value: decode(text) };
+      return current.value;
     },
     write: (value) => {
-      const stored = writeStorage(key, encode(value));
-      unsaved = stored ? null : { value };
+      const next = encode(value);
+      const stored = writeStorage(key, next.text);
+      current = { text: readStorage(key), value: next.value };
       notify();
       return stored;
     },

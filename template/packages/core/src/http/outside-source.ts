@@ -5,13 +5,17 @@ import { DEFAULT_TIMEOUT_MS, HttpError, requestJson } from "./request.ts";
 
 const DAY_MS = 86_400_000;
 const RETRY_DELAYS_MS = [250, 1000] as const;
+const PAUSE_AFTER_FAILURE_MS = 30_000;
 const MAX_CACHED_URLS = 100;
 
 export interface OutsideSourceOptions<S extends $ZodType> {
   readonly schema: S;
   /** An answer younger than this is served without calling the outside API. */
   readonly freshForMs: number;
-  /** An answer younger than this stands in when the outside API fails. One day by default. */
+  /**
+   * An answer younger than this stands in when the outside API fails, which is then left alone for
+   * 30 seconds. One day by default.
+   */
   readonly staleForMs?: number;
   /** Total time for one read, retries included. */
   readonly timeoutMs?: number;
@@ -20,15 +24,15 @@ export interface OutsideSourceOptions<S extends $ZodType> {
 }
 
 export interface OutsideData<T> {
+  /** Shared with every reader until it is refreshed, so copy it before changing it. */
   readonly data: T;
   readonly fetchedAt: Date;
   /** Why an older answer was served, or `null` when the answer is current. Log it. */
   readonly staleBecause: Error | null;
 }
 
-interface CachedAnswer<T> {
-  readonly data: T;
-  readonly fetchedAt: Date;
+interface CachedAnswer<T> extends OutsideData<T> {
+  readonly servedUntil: number;
 }
 
 function isWorthRetrying(error: unknown): boolean {
@@ -42,10 +46,6 @@ const RATE_LIMITED = new Set([403, 429]);
 /** Any other 4xx is a definite answer about our own request, which old data would only hide. */
 function isOutage(error: unknown): boolean {
   return !(error instanceof HttpError) || RATE_LIMITED.has(error.status) || isWorthRetrying(error);
-}
-
-function isYoungerThan(answer: CachedAnswer<unknown>, ageMs: number): boolean {
-  return Date.now() - answer.fetchedAt.getTime() < ageMs;
 }
 
 /**
@@ -78,8 +78,26 @@ export function createOutsideSource<S extends $ZodType>({
     }
   }
 
+  async function fetchAnswer(url: string): Promise<CachedAnswer<output<S>>> {
+    const data = await request(url);
+    const fetchedAt = new Date();
+    return { data, fetchedAt, staleBecause: null, servedUntil: fetchedAt.getTime() + freshForMs };
+  }
+
+  /** The last good answer, marked stale. Rethrows when there is none that may stand in. */
+  function standIn(url: string, error: unknown): CachedAnswer<output<S>> {
+    const last = answers.get(url);
+    const usableUntil = last === undefined ? 0 : last.fetchedAt.getTime() + staleForMs;
+    if (last === undefined || Date.now() >= usableUntil || !isOutage(error)) throw error;
+    return {
+      ...last,
+      staleBecause: error instanceof Error ? error : new Error(String(error)),
+      servedUntil: Math.min(usableUntil, Date.now() + PAUSE_AFTER_FAILURE_MS),
+    };
+  }
+
   async function refresh(url: string): Promise<CachedAnswer<output<S>>> {
-    const answer = { data: await request(url), fetchedAt: new Date() };
+    const answer = await fetchAnswer(url).catch((error: unknown) => standIn(url, error));
     answers.delete(url);
     answers.set(url, answer);
     const [oldest] = answers.keys();
@@ -97,16 +115,8 @@ export function createOutsideSource<S extends $ZodType>({
 
   return async (url) => {
     const cached = answers.get(url);
-    if (cached !== undefined && isYoungerThan(cached, freshForMs)) {
-      return { ...cached, staleBecause: null };
-    }
-    try {
-      return { ...(await refreshOnce(url)), staleBecause: null };
-    } catch (error) {
-      if (cached === undefined || !isYoungerThan(cached, staleForMs) || !isOutage(error)) {
-        throw error;
-      }
-      return { ...cached, staleBecause: error instanceof Error ? error : new Error(String(error)) };
-    }
+    const usable = cached !== undefined && Date.now() < cached.servedUntil;
+    const { data, fetchedAt, staleBecause } = usable ? cached : await refreshOnce(url);
+    return { data, fetchedAt, staleBecause };
   };
 }

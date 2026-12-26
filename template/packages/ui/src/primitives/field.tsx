@@ -11,7 +11,7 @@ export interface FieldProps {
   readonly hint?: ReactNode;
   /** Only for fields outside a `Form`; a `Form` shows its schema's messages by itself. */
   readonly error?: string | undefined;
-  /** One `Input` or `Textarea`. */
+  /** One `Input`, `Textarea` or `Select`. */
   readonly children: ReactNode;
   readonly className?: string;
 }

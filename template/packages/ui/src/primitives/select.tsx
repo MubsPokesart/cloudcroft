@@ -10,13 +10,11 @@ export interface SelectOption<V extends string> {
 
 export interface SelectProps<V extends string> {
   readonly options: readonly SelectOption<V>[];
-  readonly label?: string;
   readonly placeholder?: string;
   readonly value?: V | null;
   readonly defaultValue?: V | null;
   readonly onValueChange?: (value: V | null) => void;
   readonly disabled?: boolean;
-  readonly name?: string;
   readonly className?: string;
 }
 
@@ -28,15 +26,14 @@ function ChevronIcon() {
   );
 }
 
+/** Goes inside a `Field`, which gives it its label and its name in a `Form`. Empty is `""`. */
 export function Select<V extends string>({
   options,
-  label,
   placeholder = "Select…",
   value,
   defaultValue,
   onValueChange,
   disabled,
-  name,
   className,
 }: SelectProps<V>) {
   return (
@@ -46,24 +43,22 @@ export function Select<V extends string>({
       {...(defaultValue === undefined ? {} : { defaultValue })}
       {...(onValueChange ? { onValueChange: (next: V | null) => onValueChange(next) } : {})}
       disabled={disabled}
-      name={name}
     >
-      <div data-slot="select" className={cn("flex flex-col gap-1.5", className)}>
-        {label === undefined ? null : (
-          <BaseSelect.Label className="text-sm font-medium text-content-primary">
-            {label}
-          </BaseSelect.Label>
+      <BaseSelect.Trigger
+        data-slot="select"
+        className={cn(
+          "pressable flex h-10 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-border-danger",
+          className,
         )}
-        <BaseSelect.Trigger className="pressable flex h-10 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50">
-          <BaseSelect.Value
-            className="truncate data-placeholder:text-content-tertiary"
-            placeholder={placeholder}
-          />
-          <BaseSelect.Icon className="text-content-secondary">
-            <ChevronIcon />
-          </BaseSelect.Icon>
-        </BaseSelect.Trigger>
-      </div>
+      >
+        <BaseSelect.Value
+          className="truncate data-placeholder:text-content-secondary"
+          placeholder={placeholder}
+        />
+        <BaseSelect.Icon className="text-content-secondary">
+          <ChevronIcon />
+        </BaseSelect.Icon>
+      </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner className="z-50 outline-none select-none" sideOffset={6}>
           <BaseSelect.Popup className="popup-motion min-w-(--anchor-width) rounded-lg border border-border-subtle bg-surface-elevated p-1 text-content-primary shadow-elevated outline-none">

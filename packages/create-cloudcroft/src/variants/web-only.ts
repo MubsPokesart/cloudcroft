@@ -58,8 +58,8 @@ const DOC_EDITS: readonly TextEdit[] = [
   },
   {
     file: "docs/feature-map.md",
-    find: /^\| saved list missing .*\n/mu,
-    replace: "",
+    find: "`GET /api/saved-stories` fails",
+    replace: "storage is blocked or unreadable",
   },
   {
     file: "docs/feature-map.md",
@@ -69,7 +69,7 @@ const DOC_EDITS: readonly TextEdit[] = [
   {
     file: "docs/feature-map.md",
     find: "save or remove is rejected",
-    replace: "the browser blocks storage",
+    replace: "the browser is out of storage",
   },
   {
     file: "docs/feature-map.md",
@@ -92,14 +92,14 @@ const DOC_EDITS: readonly TextEdit[] = [
   { file: "docs/testing.md", find: /^- API routes come from .*\n/mu, replace: "" },
   {
     file: "docs/testing.md",
-    find: " on `:4173`,\nand starts the API on `:8787` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for\nHacker News. Import `test` from `apps/web/e2e/journey.ts`: it fails a journey on any console\nerror/warning or uncaught page error. Journeys share one running API, so each saves its own story.\n",
+    find: " on `:4173`,\nand starts the API on `:8788` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for\nHacker News. Import `test` from `apps/web/e2e/journey.ts`: it fails a journey on any console\nerror/warning or uncaught page error. Journeys share one running API, so each saves its own story.\n",
     replace:
       " on `:4173`.\nImport `test` from `apps/web/e2e/journey.ts`: it answers for Hacker News and fails a journey on any\nconsole error/warning or uncaught page error.\n",
   },
   {
-    file: "docs/testing.md",
-    find: "already-running servers on those ports are reused",
-    replace: "an already-running server on that port is reused",
+    file: "docs/feature-map.md",
+    find: /^\| `apps\/web\/src\/api\/query\.test\.ts` .*\n/mu,
+    replace: "",
   },
   {
     file: VERIFY_SKILL,
@@ -134,8 +134,24 @@ const CONFIG_EDITS: readonly TextEdit[] = [
   },
   {
     file: "apps/web/playwright.config.ts",
-    find: /^const HACKER_NEWS_URL = .*\n/mu,
+    find: /^const HACKER_NEWS_URL = .*\nconst API_URL = .*\n/mu,
     replace: "",
+  },
+  {
+    file: "apps/web/playwright.config.ts",
+    find: "      env: { API_TARGET: API_URL },\n",
+    replace: "",
+  },
+  {
+    file: "apps/web/src/api/query.ts",
+    find: /^\/\*\* Asks again when the connection dropped[\s\S]*?^\}\n\n/mu,
+    replace: "",
+  },
+  {
+    file: "apps/web/src/api/query.ts",
+    find: "      queries: { staleTime: 30_000, retry: shouldRetry, refetchOnWindowFocus: false },",
+    replace:
+      "      // `createOutsideSource` already retries.\n      queries: { staleTime: 30_000, retry: false, refetchOnWindowFocus: false },",
   },
   {
     file: "apps/web/playwright.config.ts",
@@ -187,7 +203,7 @@ export const WEB_ONLY: Variant = {
     from: `apps/api/src/stories/${name}`,
     to: `apps/web/src/features/stories/${name}`,
   })),
-  removes: ["apps/api", "apps/web/src/api/client.ts"],
+  removes: ["apps/api", "apps/web/src/api/client.ts", "apps/web/src/api/query.test.ts"],
   edits: [...AGENTS_EDITS, ...DOC_EDITS, ...CONFIG_EDITS],
   overlay: "web-only",
 };

@@ -17,11 +17,21 @@ function changeFromAnotherTab(text: string): void {
   dispatchEvent(new StorageEvent("storage", { key: KEY }));
 }
 
+function refuse(): never {
+  throw new DOMException("denied", "SecurityError");
+}
+
 function blockStorage(): void {
-  const refuse = (): never => {
-    throw new DOMException("denied", "SecurityError");
-  };
   vi.stubGlobal("localStorage", { getItem: refuse, setItem: refuse });
+}
+
+/** What a full browser does: reads work, writes fail. */
+function refuseWrites(): void {
+  const { localStorage: storage } = globalThis;
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.getItem(key),
+    setItem: refuse,
+  });
 }
 
 afterEach(() => {
@@ -76,6 +86,24 @@ describe("useSavedSetting", () => {
 });
 
 describe("createSavedSetting", () => {
+  it("cleans a value the same way whether or not it could be stored", () => {
+    const name = createSavedSetting({ key: KEY, schema: z.string().trim(), fallback: " me " });
+    expect(name.read()).toBe("me");
+    blockStorage();
+    name.write(" Ada ");
+    expect(name.read()).toBe("Ada");
+  });
+
+  it("drops a value that could not be stored once another tab stores one", () => {
+    const layout = createLayout();
+    refuseWrites();
+    expect(layout.write({ columns: 2 })).toBe(false);
+    expect(layout.read()).toEqual({ columns: 2 });
+    vi.unstubAllGlobals();
+    localStorage.setItem(KEY, '{"columns":3}');
+    expect(layout.read()).toEqual({ columns: 3 });
+  });
+
   it("rejects a fallback that would not survive being stored", () => {
     expect(() => createSavedSetting({ key: KEY, schema: z.date(), fallback: new Date(0) })).toThrow(
       'Invalid saved setting "layout"',

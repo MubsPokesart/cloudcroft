@@ -1,4 +1,4 @@
-import { Button, Link, Tooltip } from "@croft/ui";
+import { Button, Link } from "@croft/ui";
 import type { QueryClient } from "@tanstack/react-query";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { AppLink } from "../shared/app-link.tsx";
@@ -14,11 +14,9 @@ function ThemeToggle() {
   const [theme, toggle] = useTheme();
   const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
   return (
-    <Tooltip content={label}>
-      <Button variant="ghost" size="sm" aria-label={label} onClick={toggle}>
-        {theme === "dark" ? "Light" : "Dark"}
-      </Button>
-    </Tooltip>
+    <Button variant="ghost" size="sm" aria-label={label} onClick={toggle}>
+      {theme === "dark" ? "Light" : "Dark"}
+    </Button>
   );
 }
 
@@ -27,7 +25,7 @@ function RootLayout() {
   return (
     <div className="flex min-h-screen-safe flex-col bg-surface-canvas text-content-primary">
       <header className="flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-3">
-        <nav aria-label="Primary" className="flex items-center gap-4 text-sm">
+        <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
           <AppLink to="/" tone="plain" className="font-semibold">
             croft
           </AppLink>

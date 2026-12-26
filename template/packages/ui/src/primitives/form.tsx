@@ -1,14 +1,13 @@
 import { Form as BaseForm } from "@base-ui/react/form";
 import { parseBoundary } from "@croft/core/schema";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { $ZodType, output } from "zod/v4/core";
 import { cn } from "../lib/cn.ts";
+import { FormPending, HoldDialogOpen } from "../lib/pending.ts";
 import { useAttempt } from "../lib/use-attempt.ts";
 import { Button, type ButtonProps } from "./button.tsx";
 import { fieldErrorClassName } from "./field.tsx";
-
-const FormPending = createContext(false);
 
 /**
  * What a server turned down, by field name: `{ errors: { email: "This email is taken." } }`. A name
@@ -32,13 +31,14 @@ export interface FormProps<S extends $ZodType> {
 }
 
 /**
- * A form checked by a flat object schema. An invalid submit shows each message on its field and
+ * A form checked by a flat object schema. Inputs give text, so a number is `z.coerce.number()`. An invalid submit shows each message on its field and
  * moves focus to the first one; a valid submit can only run once at a time.
  */
 export function Form<S extends $ZodType>({ schema, onSubmit, children, className }: FormProps<S>) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const { status, run, reset } = useAttempt();
+  const holdDialogOpen = useContext(HoldDialogOpen);
 
   const submit = (values: BaseForm.Values): void => {
     const show = (messages: readonly (readonly [name: string, message: string])[]): void => {
@@ -53,10 +53,11 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
       return;
     }
     setFormError(null);
+    holdDialogOpen(true);
     void run(async () => {
       const refusal = await onSubmit(parsed.value);
       if (refusal) show(Object.entries(refusal.errors));
-    });
+    }).finally(() => holdDialogOpen(false));
   };
 
   return (

@@ -25,10 +25,12 @@ export interface ToggleFieldProps {
 export function ToggleField({ control, children, className }: ToggleFieldProps) {
   return (
     <BaseField.Root className={cn("flex flex-col gap-1.5", className)}>
-      <div className="flex min-h-6 items-center text-sm text-content-primary has-data-disabled:opacity-50">
+      <div className="flex min-h-6 items-center text-sm pointer-coarse:min-h-11 text-content-primary has-data-disabled:opacity-50">
         {control}
         {/* Beside the control, not around it: the test DOM clicks twice through a wrapping label. */}
-        <BaseField.Label className="py-0.5 pl-2.5 select-none">{children}</BaseField.Label>
+        <BaseField.Label className="py-0.5 pl-2.5 select-none pointer-coarse:py-3">
+          {children}
+        </BaseField.Label>
       </div>
       <BaseField.Error className={fieldErrorClassName} />
     </BaseField.Root>

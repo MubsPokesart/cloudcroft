@@ -30,7 +30,7 @@ Search (`/`):
 | loading            | `?q=` set                                    | skeleton rows and a `status` reading "Loading"                                                    |
 | ready              | `GET /api/stories?q=` succeeds               | "Results" list: title link, points, comments, age, "Save" button                                  |
 | nothing found      | no matches                                   | "No stories found for “…”"                                                                        |
-| stale              | Hacker News is down but was read before      | "Hacker News is not answering. These results are from …" above the list                           |
+| stale              | Hacker News is down but was read before      | "Hacker News is not answering. These results are from …" above the results                        |
 | failed             | Hacker News is down and nothing was read yet | alert "Could not search Hacker News." with "Try again"                                            |
 | saved              | dialog "Save story" submitted                | toast "Story saved"; the row says "Saved" and its button becomes "Edit"                           |
 | saved list missing | `GET /api/saved-stories` fails               | alert "Could not load your saved stories, so saving is off for now."; "Save" buttons are disabled |
@@ -72,6 +72,7 @@ Prototypes live in `apps/web/src/dev/prototypes/<slug>/index.tsx` (starter: `dem
 | `apps/web/e2e/accessibility.spec.ts`             | axe in both themes on the search, dialogs, menu and saved list; visible focus outlines                            |
 | `apps/web/src/features/stories/stories.test.tsx` | form errors, save then edit, saving switched off, stale notice, remove, new-tab setting, via an injected fake API |
 | `apps/web/src/api/query-view.test.tsx`           | every `QueryView` state                                                                                           |
+| `apps/web/src/api/query.test.ts`                 | which failures are asked again                                                                                    |
 | `apps/api/src/routes/stories.test.ts`            | API contract via in-memory `routes.request()`                                                                     |
 | `apps/api/src/stories/hacker-news.test.ts`       | reading a real saved Hacker News response; stale results                                                          |
 | `bun run verify --url <url>`                     | live evidence: vitals, console, page errors, before/after screenshots                                             |

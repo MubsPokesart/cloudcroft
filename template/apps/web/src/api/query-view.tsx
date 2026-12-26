@@ -1,6 +1,6 @@
 import { Button } from "@croft/ui";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 export interface QueryViewProps<T> {
   readonly query: UseQueryResult<T>;
@@ -18,17 +18,24 @@ export interface QueryViewProps<T> {
  * a retry, and data that is already on screen stays there when a refresh fails.
  */
 export function QueryView<T>({ query, loading, renderEmpty, error, children }: QueryViewProps<T>) {
-  const { data, isError, isFetching, refetch } = query;
-  if (data === undefined && !isError) {
-    return isFetching || query.fetchStatus === "paused" ? (
-      <>
-        <output className="sr-only">Loading</output>
-        {loading}
-      </>
-    ) : null;
-  }
+  const { data, isError, isPending, isFetching, fetchStatus, refetch } = query;
+  const region = useRef<HTMLDivElement>(null);
+  if (isPending && fetchStatus === "idle") return null;
+
+  const tryAgain = (): void => {
+    // The button goes away as soon as loading starts, and focus must not go with it.
+    region.current?.focus({ preventScroll: true });
+    void refetch();
+  };
+
   return (
-    <>
+    <div ref={region} tabIndex={-1} className="flex flex-col gap-6 outline-none">
+      {isPending ? (
+        <>
+          <output className="sr-only">Loading</output>
+          {loading}
+        </>
+      ) : null}
       {isError ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
           <p className="text-content-danger">
@@ -40,13 +47,13 @@ export function QueryView<T>({ query, loading, renderEmpty, error, children }: Q
             size="sm"
             disabled={isFetching}
             focusableWhenDisabled
-            onClick={() => void refetch()}
+            onClick={tryAgain}
           >
             Try again
           </Button>
         </div>
       ) : null}
       {data === undefined ? null : renderEmpty(data) || children(data)}
-    </>
+    </div>
   );
 }

@@ -35,7 +35,8 @@ function migrate(database: DatabaseSync, migrations: readonly string[]): void {
  * gives a database that is gone once closed.
  */
 export function openDatabase(file: string, migrations = MIGRATIONS): DatabaseSync {
-  if (file !== ":memory:") mkdirSync(path.dirname(file), { recursive: true });
+  // Resolved first: Bun on Windows cannot create ".", the folder of a bare file name.
+  if (file !== ":memory:") mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   // Foreign keys stay off while migrating: rebuilding a table would delete the rows that point at it.
   const database = new DatabaseSync(file, { timeout: 5000, enableForeignKeyConstraints: false });
   try {

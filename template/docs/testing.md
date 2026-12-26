@@ -43,12 +43,13 @@ named regression `it(...)`.
 ## Playwright
 
 `apps/web/playwright.config.ts` builds the web app, serves it with `vite preview` on `:4173`,
-and starts the API on `:8787` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for
+and starts the API on `:8788` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for
 Hacker News. Import `test` from `apps/web/e2e/journey.ts`: it fails a journey on any console
 error/warning or uncaught page error. Journeys share one running API, so each saves its own story.
 `accessibility.spec.ts` runs axe in both themes and checks that keyboard focus is visible;
 add new routes and states to it. Install the browser once with `bunx playwright install chromium` (CI adds
-`--with-deps`). Locally, already-running servers on those ports are reused.
+`--with-deps`). Its ports are not the ones `bun run dev` uses, so both can run
+at once, and no running server is reused.
 
 ## Live verification
 

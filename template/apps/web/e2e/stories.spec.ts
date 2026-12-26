@@ -24,8 +24,9 @@ test("explains an outage and recovers", async ({ page, problems }) => {
   await expect(page.getByRole("alert")).toHaveText(/Could not search Hacker News\./u, {
     timeout: 15_000,
   });
-  expect(problems.join("\n")).toMatch(/status of 50[23]/u);
-  problems.length = 0;
+  const expected = problems.splice(0);
+  expect(expected).not.toHaveLength(0);
+  problems.push(...expected.filter((problem) => !/status of 50[23]/u.test(problem)));
 
   const topic = page.getByRole("textbox", { name: "Topic" });
   await topic.fill("typescript");
@@ -74,6 +75,17 @@ test("saves, edits and removes a story with only the keyboard", async ({ page })
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Saved stories" })).toBeFocused();
   await expect(page.getByText(title)).toBeHidden();
+});
+
+test("saves once when Enter is pressed again while the dialog closes", async ({ page }) => {
+  await page.goto("/?q=typescript");
+  await page.addStyleTag({ content: ".modal-motion { transition-duration: 1s !important }" });
+  await page.getByRole("button", { name: /^Save story: Ask HN: My software/u }).click();
+  await page.getByRole("textbox", { name: "Title" }).press("Enter");
+  await expect(page.locator("[data-slot=dialog][data-ending-style]")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-slot=dialog]")).toHaveCount(0);
+  await expect(page.getByText("Story saved")).toHaveCount(1);
 });
 
 test("toggles a setting once per key press or label click", async ({ page }) => {

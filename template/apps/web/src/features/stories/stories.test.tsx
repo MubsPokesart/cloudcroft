@@ -71,6 +71,11 @@ function renderPage(page: ReactElement) {
 
 const ignore = () => undefined;
 
+async function openSaveDialog() {
+  await userEvent.click(await screen.findByRole("button", { name: "Save story: Bun 1.0" }));
+  return within(await screen.findByRole("dialog", { name: "Save story" }));
+}
+
 describe("StorySearch", () => {
   it("reports a trimmed search and explains an empty one", async () => {
     const onSearch = vi.fn<(query: string) => void>();
@@ -84,8 +89,7 @@ describe("StorySearch", () => {
 
   it("saves a story with a note, then offers to edit that note", async () => {
     renderPage(<StorySearch query="bun" onSearch={ignore} api={createFakeApi()} />);
-    await userEvent.click(await screen.findByRole("button", { name: "Save story: Bun 1.0" }));
-    const dialog = within(await screen.findByRole("dialog", { name: "Save story" }));
+    const dialog = await openSaveDialog();
     await userEvent.type(dialog.getByRole("textbox", { name: "Note" }), "Try it");
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
 
@@ -107,11 +111,29 @@ describe("StorySearch", () => {
     ).toBe(true);
   });
 
-  it("says so when the results are old", async () => {
+  it("blocks saving when a refresh of the saved list fails after a save", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
+      .mockRejectedValue(new Error("down"));
+    renderPage(
+      <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
+    );
+    const dialog = await openSaveDialog();
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("saving is off");
+    const save = await screen.findByRole("button", { name: "Save story: Bun 1.0" });
+    expect(save.hasAttribute("disabled")).toBe(true);
+  });
+
+  it.each([
+    ["results are", [FOUND]],
+    ["empty result is", []],
+  ])("says so when the %s old", async (_name, stories) => {
     const fetchedAt = new Date(Date.now() - 3_600_000).toISOString();
     const api: StoriesApi = {
       ...createFakeApi(),
-      search: () => Promise.resolve({ stories: [FOUND], fetchedAt, isStale: true }),
+      search: () => Promise.resolve({ stories, fetchedAt, isStale: true }),
     };
     renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />);
     expect(await screen.findByText(/These results are from 1 hour ago/u)).toBeDefined();

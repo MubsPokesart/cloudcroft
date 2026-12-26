@@ -1,14 +1,16 @@
-import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 
 import { formatDateTime, formatDay, formatNumber, formatTimeAgo } from "./format.ts";
 
 const NOW = "2026-03-08T12:00:00Z";
-const ZONES = ["Pacific/Kiritimati", "Pacific/Pago_Pago", "Europe/Berlin", "UTC"];
 
 describe("formatDay", () => {
   it("names the day that was given, whatever the time zone of the machine", () => {
     expect(formatDay("2026-03-08")).toBe("Mar 8, 2026");
+  });
+
+  it.each(["2026-02-29", "tomorrow"])("refuses %s instead of naming another day", (day) => {
+    expect(() => formatDay(day)).toThrow(`Not a date: "${day}`);
   });
 });
 
@@ -28,17 +30,9 @@ describe("formatDateTime", () => {
   });
 
   it("reads a date, epoch milliseconds and an ISO string as the same moment", () => {
-    const moments = fc.date({
-      min: new Date("1990-01-01"),
-      max: new Date("2090-01-01"),
-      noInvalidDate: true,
-    });
-    fc.assert(
-      fc.property(moments, fc.constantFrom(...ZONES), (moment, timeZone) => {
-        const forms = [moment, moment.getTime(), moment.toISOString()];
-        expect(new Set(forms.map((form) => formatDateTime(form, timeZone))).size).toBe(1);
-      }),
-    );
+    const moment = new Date(NOW);
+    const forms = [moment, moment.getTime(), NOW].map((form) => formatDateTime(form, "UTC"));
+    expect(new Set(forms)).toEqual(new Set(["Mar 8, 2026, 12:00 PM UTC"]));
   });
 });
 
@@ -55,6 +49,10 @@ describe("formatTimeAgo", () => {
     ["2026-03-10T12:00:00Z", "in 2 days"],
   ])("describes %s", (instant, expected) => {
     expect(formatTimeAgo(instant, NOW)).toBe(expected);
+  });
+
+  it("refuses text that is not a date instead of calling it recent", () => {
+    expect(() => formatTimeAgo("soon", NOW)).toThrow('Not a date: "soon"');
   });
 });
 

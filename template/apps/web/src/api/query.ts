@@ -1,9 +1,14 @@
 import { QueryClient, useQuery, type QueryKey, type UseQueryResult } from "@tanstack/react-query";
 
+/** Asks again when the connection dropped (`TypeError`), never when the API answered or timed out. */
+function shouldRetry(failureCount: number, error: Error): boolean {
+  return failureCount === 0 && error instanceof TypeError;
+}
+
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false },
+      queries: { staleTime: 30_000, retry: shouldRetry, refetchOnWindowFocus: false },
     },
   });
 }

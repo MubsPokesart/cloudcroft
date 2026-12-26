@@ -55,6 +55,7 @@ describe("QueryView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Ada")).toBeDefined();
     expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.activeElement?.textContent).toBe("Ada");
   });
 
   it("keeps showing earlier data when a refresh fails", async () => {

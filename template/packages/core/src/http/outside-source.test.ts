@@ -152,6 +152,23 @@ describe("createOutsideSource stale answers", () => {
     expect(second.staleBecause?.message).toContain(reason);
   });
 
+  it("leaves a failing API alone for a while, then asks it again", async () => {
+    const fetchStub = stubFetch(answer(1), status(429), answer(2));
+    const read = createRates();
+    await read(URL);
+    vi.advanceTimersByTime(MINUTE);
+    await read(URL);
+    vi.advanceTimersByTime(29_999);
+    await expect(read(URL)).resolves.toMatchObject({
+      data: { rate: 1 },
+      staleBecause: { status: 429 },
+    });
+    expect(fetchStub).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(1);
+    await expect(read(URL)).resolves.toMatchObject({ data: { rate: 2 }, staleBecause: null });
+  });
+
   it.each([
     ["the answer is too old", 61, status(503)],
     ["the API says the request itself is wrong", 5, status(401)],

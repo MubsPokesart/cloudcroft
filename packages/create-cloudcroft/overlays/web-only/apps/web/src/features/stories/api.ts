@@ -1,5 +1,5 @@
 import { savedStorySchema, type SavedStory, type SaveStory } from "@croft/contracts";
-import { createSavedSetting } from "@croft/core/react";
+import { parseJson } from "@croft/core/schema";
 import { z } from "zod/mini";
 import { createStorySearch, type StoryResults } from "./hacker-news.ts";
 
@@ -13,36 +13,41 @@ export interface StoriesApi {
   readonly remove: (id: string) => Promise<void>;
 }
 
+const KEY = "saved-stories";
+const savedStoriesSchema = z.array(savedStorySchema);
+
 const searchStories = createStorySearch("https://hn.algolia.com/api/v1");
 
-const savedStories = createSavedSetting({
-  key: "saved-stories",
-  schema: z.array(savedStorySchema),
-  fallback: [],
-});
-
-/** Keeps the old list and rejects when the browser refuses, so the page never claims a lost save. */
-function store(stories: SavedStory[]): Promise<void> {
-  const before = savedStories.read();
-  if (savedStories.write(stories)) return Promise.resolve();
-  savedStories.write(before);
-  return Promise.reject(new Error("The browser refused to store the saved stories."));
+/** Throws on a list it cannot read. Treating that list as empty would let the next save erase it. */
+function read(): SavedStory[] {
+  const text = localStorage.getItem(KEY);
+  if (text === null) return [];
+  const stories = parseJson(`localStorage["${KEY}"]`, savedStoriesSchema, text);
+  if (!stories.ok) throw stories.error;
+  return stories.value;
 }
 
-/** Reads Hacker News from the browser and keeps saved stories in this browser, newest first. */
+function write(stories: readonly SavedStory[]): void {
+  localStorage.setItem(KEY, JSON.stringify(stories));
+}
+
+/**
+ * Reads Hacker News from the browser and keeps saved stories in this browser, newest first. Rejects
+ * when the browser blocks storage or is out of room, so the page never claims a save it lost.
+ */
 export const storiesApi: StoriesApi = {
   search: (query) => searchStories(query),
-  listSaved: () => Promise.resolve(savedStories.read()),
+  listSaved: async () => read(),
   save: async (id, story) => {
-    const stories = savedStories.read();
+    const stories = read();
     const existing = stories.find((saved) => saved.id === id);
     const next = { ...story, id, savedAt: existing?.savedAt ?? new Date().toISOString() };
-    await store(
+    write(
       existing === undefined
         ? [next, ...stories]
         : stories.map((saved) => (saved.id === id ? next : saved)),
     );
     return next;
   },
-  remove: (id) => store(savedStories.read().filter((saved) => saved.id !== id)),
+  remove: async (id) => write(read().filter((saved) => saved.id !== id)),
 };

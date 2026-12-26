@@ -9,6 +9,7 @@ import {
   ConfirmDialog,
   CopyButton,
   Dialog,
+  DialogClose,
   DialogContent,
   DialogTrigger,
   EmptyState,
@@ -20,6 +21,7 @@ import {
   MenuItem,
   MenuTrigger,
   type Refusal,
+  Select,
   SubmitButton,
   Switch,
   Textarea,
@@ -65,6 +67,35 @@ describe("Dialog", () => {
     );
     await user.click(screen.getByRole("button", { name: "Open settings" }));
     expect(await screen.findByRole("dialog", { name: "Settings" })).toBeDefined();
+  });
+
+  it("stays open while its form is saving, and keeps the input when saving fails", async () => {
+    const user = userEvent.setup();
+    const saving = deferred();
+    render(
+      <Dialog>
+        <DialogTrigger>Rename</DialogTrigger>
+        <DialogContent title="Rename project">
+          <Form schema={z.object({ name: z.string() })} onSubmit={() => saving.promise}>
+            <Field name="name" label="Name">
+              <Input />
+            </Field>
+            <DialogClose>Cancel</DialogClose>
+          </Form>
+        </DialogContent>
+      </Dialog>,
+    );
+    await user.click(screen.getByRole("button", { name: "Rename" }));
+    const name = await screen.findByRole("textbox", { name: "Name" });
+    await user.type(name, "Croft{Enter}");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.keyboard("{Escape}");
+    saving.reject(new Error("offline"));
+    expect(await screen.findByRole("alert")).toBeDefined();
+    expect(screen.getByDisplayValue("Croft")).toBe(name);
+
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 });
 
@@ -151,6 +182,36 @@ describe("Form", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("alert").textContent).toBe("Choose a plan.");
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("submits the choice of a labelled select", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn<(values: { readonly plan: "free" | "pro" }) => void>();
+    render(
+      <Form
+        schema={z.object({ plan: z.enum(["free", "pro"], "Choose a plan.") })}
+        onSubmit={onSubmit}
+      >
+        <Field name="plan" label="Plan">
+          <Select
+            options={[
+              { label: "Free", value: "free" },
+              { label: "Pro", value: "pro" },
+            ]}
+          />
+        </Field>
+        <SubmitButton>Save</SubmitButton>
+      </Form>,
+    );
+    const select = screen.getByRole("combobox", { name: "Plan" });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText("Choose a plan.")).toBeDefined();
+    expect(select.getAttribute("aria-invalid")).toBe("true");
+
+    await user.click(select);
+    await user.click(await screen.findByRole("option", { name: "Pro" }));
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ plan: "pro" });
   });
 
   it("clears an error that another field fixed", async () => {

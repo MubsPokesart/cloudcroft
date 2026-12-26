@@ -30,8 +30,8 @@ const CODE_EDITS: readonly TextEdit[] = [
   },
   {
     file: "apps/web/playwright.config.ts",
-    find: "env: { HN_API_URL: HACKER_NEWS_URL }",
-    replace: 'env: { HN_API_URL: HACKER_NEWS_URL, DATABASE_PATH: ":memory:" }',
+    find: "HN_API_URL: HACKER_NEWS_URL }",
+    replace: 'HN_API_URL: HACKER_NEWS_URL, DATABASE_PATH: ":memory:" }',
   },
   { file: ".gitignore", find: "node_modules/\n", replace: "node_modules/\n/apps/api/data/\n" },
 ];

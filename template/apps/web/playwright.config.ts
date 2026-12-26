@@ -3,10 +3,12 @@ import { defineConfig, devices } from "@playwright/test";
 const isCi = process.env["CI"] !== undefined;
 const WEB_URL = "http://localhost:4173";
 const HACKER_NEWS_URL = "http://localhost:8790";
+const API_URL = "http://localhost:8788";
 
 /**
  * Smoke journeys run against the production build (`vite preview`) so they prove what ships,
  * including that `src/dev/**` routes are stripped. The API runs alongside via its `start` script.
+ * Its ports differ from those of `bun run dev`, and no running server is reused.
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -24,20 +26,21 @@ export default defineConfig({
     {
       command: "bun ../api/src/stories/hacker-news.stand-in.ts",
       url: HACKER_NEWS_URL,
-      reuseExistingServer: !isCi,
+      reuseExistingServer: false,
       timeout: 30_000,
     },
     {
       command: "bun run --cwd ../api start",
-      env: { HN_API_URL: HACKER_NEWS_URL },
-      url: "http://localhost:8787/api/health",
-      reuseExistingServer: !isCi,
+      env: { PORT: "8788", HN_API_URL: HACKER_NEWS_URL },
+      url: `${API_URL}/api/health`,
+      reuseExistingServer: false,
       timeout: 30_000,
     },
     {
       command: "bun run build && bun run preview",
+      env: { API_TARGET: API_URL },
       url: WEB_URL,
-      reuseExistingServer: !isCi,
+      reuseExistingServer: false,
       timeout: 120_000,
     },
   ],

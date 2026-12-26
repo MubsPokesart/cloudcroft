@@ -93,8 +93,12 @@ function FieldsSection({ label }: { readonly label: Label }) {
       </div>
       <div className="flex w-72 flex-col gap-3">
         <Textarea aria-label="Notes" placeholder={label("Write a note…")} />
-        <Select label={label("Plan")} options={PLAN_OPTIONS} defaultValue="pro" />
-        <Select label="Empty select" options={PLAN_OPTIONS} />
+        <Field name="plan" label={label("Plan")}>
+          <Select options={PLAN_OPTIONS} defaultValue="pro" />
+        </Field>
+        <Field name="empty-plan" label="Empty select" error="Choose a plan.">
+          <Select options={PLAN_OPTIONS} />
+        </Field>
       </div>
     </Section>
   );
