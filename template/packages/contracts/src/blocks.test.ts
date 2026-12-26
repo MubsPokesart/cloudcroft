@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod/mini";
 
-import { formNumber, longText, shortText, webUrl } from "./blocks.ts";
+import { formNumber, longText, optionalField, shortText, webUrl } from "./blocks.ts";
 
 function messages(schema: z.ZodMiniType, input: unknown): string[] {
   return schema.safeParse(input).error?.issues.map((issue) => issue.message) ?? [];
@@ -38,6 +38,7 @@ describe("formNumber", () => {
   it.each([
     [" 4.50 ", 4.5],
     ["0", 0],
+    [".5", 0.5],
     [12, 12],
   ])("reads %j", (input, expected) => {
     expect(price.parse(input)).toBe(expected);
@@ -47,10 +48,28 @@ describe("formNumber", () => {
     ["", "Price must be a number."],
     [" ", "Price must be a number."],
     ["ten", "Price must be a number."],
+    ["0x10", "Price must be a number."],
     [null, "Price must be a number."],
     ["-1", "Price cannot be negative."],
   ])("explains %j in words a form can show", (input, message) => {
     expect(messages(price, input)).toEqual([message]);
+  });
+});
+
+describe("optionalField", () => {
+  const profile = z.object({
+    age: optionalField(formNumber("Age")),
+    site: optionalField(webUrl),
+  });
+
+  it("lets a field be blank or missing, and still checks an answer", () => {
+    expect(profile.parse({ age: "", site: "  " })).toEqual({});
+    expect(profile.parse({})).toEqual({});
+    expect(profile.parse({ age: "41", site: "https://a.test/" })).toEqual({
+      age: 41,
+      site: "https://a.test/",
+    });
+    expect(messages(profile, { age: "old", site: "" })).toEqual(["Age must be a number."]);
   });
 });
 

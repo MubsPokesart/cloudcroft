@@ -15,10 +15,7 @@ import type { StoriesApi } from "./api.ts";
 import { SavedStories } from "./saved-stories.tsx";
 import { StorySearch } from "./story-search.tsx";
 
-afterEach(() => {
-  cleanup();
-  localStorage.clear();
-});
+afterEach(cleanup);
 
 const FOUND = {
   id: "7",
@@ -117,7 +114,7 @@ describe("StorySearch", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
-  it("starts from what another tab saved since the list was read", async () => {
+  it("starts from what another tab saved once the reader is back on this one", async () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
       .mockResolvedValueOnce([])
@@ -125,27 +122,24 @@ describe("StorySearch", () => {
     renderPage(
       <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
     );
-    const dialog = await openSaveDialog();
-    expect(dialog.getByRole("textbox", { name: "Note" })).toHaveProperty("value", "Benchmarks");
+    await screen.findByRole("button", { name: "Save story: Bun 1.0" });
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    await userEvent.click(await screen.findByRole("button", { name: "Edit saved story: Bun 1.0" }));
+    const note = await screen.findByRole("textbox", { name: "Note" });
+    expect(note).toHaveProperty("value", "Benchmarks");
   });
 
-  it("does not open the dialog when the saved list cannot be read again", async () => {
-    const listSaved = vi
-      .fn<StoriesApi["listSaved"]>()
-      .mockResolvedValueOnce([])
-      .mockRejectedValue(new Error("down"));
-    renderPage(
-      <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
-    );
-    await userEvent.click(await screen.findByRole("button", { name: "Save story: Bun 1.0" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("saving is off");
-    expect(screen.queryByRole("dialog")).toBeNull();
+  it("asks again when the reader repeats the same search", async () => {
+    const search = vi.fn<StoriesApi["search"]>(createFakeApi().search);
+    renderPage(<StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), search }} />);
+    await screen.findByRole("list", { name: "Results" });
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    await vi.waitFor(() => expect(search).toHaveBeenCalledTimes(2));
   });
 
   it("finishes a save while the list is still being read, and holds edits until it is", async () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
-      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
       .mockReturnValue(new Promise(ignore));
     renderPage(
@@ -162,7 +156,6 @@ describe("StorySearch", () => {
   it("blocks saving when a refresh of the saved list fails after a save", async () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
-      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
       .mockRejectedValue(new Error("down"));
     renderPage(
@@ -194,7 +187,6 @@ describe("SavedStories", () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
       .mockResolvedValueOnce([SAVED])
-      .mockResolvedValueOnce([SAVED])
       .mockRejectedValue(new Error("down"));
     renderPage(<SavedStories api={{ ...createFakeApi([SAVED]), listSaved }} />);
     const more = await screen.findByRole("button", { name: "More actions: Bun 1.0" });
@@ -211,21 +203,6 @@ describe("SavedStories", () => {
     expect(items.map((item) => item.getAttribute("aria-disabled"))).toStrictEqual(["true", "true"]);
   });
 
-  it("leaves a story alone that another tab removed, and keeps focus on the page", async () => {
-    const listSaved = vi
-      .fn<StoriesApi["listSaved"]>()
-      .mockResolvedValueOnce([SAVED])
-      .mockResolvedValue([]);
-    renderPage(<SavedStories api={{ ...createFakeApi(), listSaved }} />);
-    await userEvent.click(await screen.findByRole("button", { name: "More actions: Bun 1.0" }));
-    await userEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
-    expect(await screen.findByText("Nothing saved yet")).toBeDefined();
-    await vi.waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Saved stories" })),
-    );
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-  });
-
   it("removes a story after confirmation and moves focus to the heading", async () => {
     renderPage(<SavedStories api={createFakeApi([SAVED])} />);
     await userEvent.click(await screen.findByRole("button", { name: "More actions: Bun 1.0" }));
@@ -234,13 +211,5 @@ describe("SavedStories", () => {
 
     expect(await screen.findByText("Nothing saved yet")).toBeDefined();
     expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Saved stories" }));
-  });
-
-  it("opens stories in a new tab once the reader asks for that", async () => {
-    renderPage(<SavedStories api={createFakeApi([SAVED])} />);
-    const link = await screen.findByRole("link", { name: "Bun 1.0" });
-    expect(link.getAttribute("target")).toBeNull();
-    await userEvent.click(screen.getByRole("switch", { name: "Open stories in a new tab" }));
-    expect(link.getAttribute("target")).toBe("_blank");
   });
 });

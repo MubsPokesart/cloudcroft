@@ -1,15 +1,22 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { storiesApi } from "./api.ts";
 
 const STORY = { title: "Bun 1.0", note: "", url: "https://bun.sh/" };
 const signal = AbortSignal.timeout(10_000);
 
-afterEach(() => localStorage.clear());
+beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
+afterEach(() => {
+  vi.useRealTimers();
+  localStorage.clear();
+});
 
 describe("storiesApi", () => {
-  it("lists the newest first and updates a story in place", async () => {
+  it("lists the newest first, updates a story in place and ignores other settings", async () => {
+    localStorage.setItem("theme", '"dark"');
     await storiesApi.save("1", STORY);
+    vi.advanceTimersByTime(1000);
     await storiesApi.save("2", STORY);
+    vi.advanceTimersByTime(1000);
     await storiesApi.save("1", { ...STORY, note: "Read it" });
     await expect(storiesApi.listSaved(signal)).resolves.toMatchObject([
       { id: "2", note: "" },
@@ -25,11 +32,11 @@ describe("storiesApi", () => {
     await expect(storiesApi.listSaved(signal)).resolves.toHaveLength(1);
   });
 
-  it("refuses to work on a list it cannot read instead of erasing it", async () => {
-    const stored = JSON.stringify([{ id: "1", title: "From an older version" }]);
-    localStorage.setItem("saved-stories", stored);
-    await expect(storiesApi.listSaved(signal)).rejects.toThrow("saved-stories");
-    await expect(storiesApi.save("2", STORY)).rejects.toThrow("saved-stories");
-    expect(localStorage.getItem("saved-stories")).toBe(stored);
+  it("refuses to replace a story it cannot read instead of erasing it", async () => {
+    const stored = JSON.stringify({ id: "1", title: "From an older version" });
+    localStorage.setItem("saved-story:1", stored);
+    await expect(storiesApi.listSaved(signal)).rejects.toThrow("saved-story:1");
+    await expect(storiesApi.save("1", STORY)).rejects.toThrow("saved-story:1");
+    expect(localStorage.getItem("saved-story:1")).toBe(stored);
   });
 });

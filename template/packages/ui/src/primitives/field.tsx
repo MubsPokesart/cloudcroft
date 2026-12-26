@@ -9,22 +9,19 @@ export interface FieldProps {
   readonly name: string;
   readonly label: ReactNode;
   readonly hint?: ReactNode;
-  /** Only for fields outside a `Form`; a `Form` shows its schema's messages by itself. */
-  readonly error?: string | undefined;
   /** One `Input`, `Textarea` or `Select`. */
   readonly children: ReactNode;
   readonly className?: string;
 }
 
 /**
- * A labelled control. The label, hint and error are tied to the control for screen readers.
+ * A labelled control. The label, hint and the `Form`'s message are tied to it for screen readers.
  */
-export function Field({ name, label, hint, error, children, className }: FieldProps) {
+export function Field({ name, label, hint, children, className }: FieldProps) {
   return (
     <BaseField.Root
       data-slot="field"
       name={name}
-      invalid={error !== undefined}
       className={cn("flex flex-col gap-1.5", className)}
     >
       <BaseField.Label className="text-sm font-medium text-content-primary">
@@ -36,13 +33,7 @@ export function Field({ name, label, hint, error, children, className }: FieldPr
           {hint}
         </BaseField.Description>
       )}
-      {error === undefined ? (
-        <BaseField.Error className={fieldErrorClassName} />
-      ) : (
-        <BaseField.Error match className={fieldErrorClassName}>
-          {error}
-        </BaseField.Error>
-      )}
+      <BaseField.Error className={fieldErrorClassName} />
     </BaseField.Root>
   );
 }

@@ -23,13 +23,12 @@ export function MenuTrigger({
 
 export interface MenuContentProps {
   readonly children: ReactNode;
-  readonly align?: "start" | "center" | "end";
 }
 
-export function MenuContent({ children, align = "end" }: MenuContentProps) {
+export function MenuContent({ children }: MenuContentProps) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner className="z-50 outline-none" align={align} sideOffset={6}>
+      <BaseMenu.Positioner className="z-50 outline-none" align="end" sideOffset={6}>
         <BaseMenu.Popup
           data-slot="menu"
           className="popup-motion max-h-(--available-height) min-w-40 overflow-y-auto rounded-lg border border-border-subtle bg-surface-elevated p-1 text-content-primary shadow-elevated outline-none"

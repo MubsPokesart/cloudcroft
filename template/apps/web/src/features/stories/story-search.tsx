@@ -1,13 +1,15 @@
 import { storySearchSchema, type SavedStory } from "@croft/contracts";
 import { formatNumber, formatTimeAgo } from "@croft/core/format";
-import { Button, EmptyState, Field, Form, Input, Skeleton, SubmitButton } from "@croft/ui";
+import { Button, EmptyState, Field, Form, Input, Link, Skeleton, SubmitButton } from "@croft/ui";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { QueryError, QueryView } from "../../api/query-view.tsx";
 import { useApiQuery } from "../../api/query.ts";
 import { storiesApi, type StoriesApi, type Story } from "./api.ts";
-import { isUpToDate, readSavedStories, useSavedStories } from "./queries.ts";
+import { isUpToDate, useSavedStories } from "./queries.ts";
 import { SaveStoryDialog } from "./save-story-dialog.tsx";
-import { NewTabSwitch, StoryLink } from "./story-link.tsx";
+
+const searchKey = (query: string) => ["stories", "search", query] as const;
 
 const SKELETON_ROWS = ["first", "second", "third"] as const;
 
@@ -19,11 +21,16 @@ export interface StorySearchProps {
 }
 
 export function StorySearch({ query, onSearch, api = storiesApi }: StorySearchProps) {
+  const queryClient = useQueryClient();
+  const search = (next: string): void => {
+    // Searching for the same text again asks again, such as after an outage.
+    void queryClient.invalidateQueries({ queryKey: searchKey(next) });
+    onSearch(next);
+  };
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-6 py-10">
       <h1 className="text-2xl font-semibold">Search Hacker News</h1>
-      <SearchForm query={query} onSearch={onSearch} />
-      <NewTabSwitch />
+      <SearchForm query={query} onSearch={search} />
       {query === undefined ? (
         <EmptyState
           title="Find something worth reading"
@@ -59,17 +66,11 @@ function SearchForm({ query, onSearch }: Pick<StorySearchProps, "query" | "onSea
 function Results({ query, api }: { readonly query: string; readonly api: StoriesApi }) {
   const [dialog, setDialog] = useState<{ story: Story | SavedStory; open: boolean } | null>(null);
   const results = useApiQuery({
-    queryKey: ["stories", "search", query],
+    queryKey: searchKey(query),
     queryFn: (signal) => api.search(query, signal),
   });
   const savedStories = useSavedStories(api);
   const region = useRef<HTMLDivElement>(null);
-
-  const openDialog = async (story: Story): Promise<void> => {
-    const stories = await readSavedStories(savedStories);
-    if (stories === undefined) return;
-    setDialog({ story: stories.find(({ id }) => id === story.id) ?? story, open: true });
-  };
 
   return (
     <div ref={region} tabIndex={-1} className="flex flex-col gap-6 outline-none">
@@ -99,15 +100,18 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
       >
         {({ stories }) => (
           <ul aria-label="Results" className="flex flex-col divide-y divide-border-subtle">
-            {stories.map((story) => (
-              <ResultRow
-                key={story.id}
-                story={story}
-                isSaved={savedStories.data?.some(({ id }) => id === story.id) ?? false}
-                canSave={isUpToDate(savedStories)}
-                onOpen={() => void openDialog(story)}
-              />
-            ))}
+            {stories.map((story) => {
+              const saved = savedStories.data?.find(({ id }) => id === story.id);
+              return (
+                <ResultRow
+                  key={story.id}
+                  story={story}
+                  isSaved={saved !== undefined}
+                  canSave={isUpToDate(savedStories)}
+                  onOpen={() => setDialog({ story: saved ?? story, open: true })}
+                />
+              );
+            })}
           </ul>
         )}
       </QueryView>
@@ -135,7 +139,9 @@ function ResultRow({ story, isSaved, canSave, onOpen }: ResultRowProps) {
   return (
     <li className="flex items-center justify-between gap-4 py-3">
       <div className="flex min-w-0 flex-col gap-1">
-        <StoryLink title={story.title} url={story.url} />
+        <Link href={story.url} tone="plain" className="wrap-anywhere">
+          {story.title}
+        </Link>
         <p className="text-sm text-content-secondary">
           {formatNumber(story.points)} points · {formatNumber(story.commentCount)} comments ·{" "}
           {formatTimeAgo(story.postedAt)}

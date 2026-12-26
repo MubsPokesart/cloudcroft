@@ -111,21 +111,6 @@ describe("EmptyState", () => {
   });
 });
 
-describe("Field", () => {
-  it("ties the label, hint and error to the control", () => {
-    render(
-      <Field name="email" label="Email" hint="We only use it for receipts." error="Enter an email.">
-        <Input />
-      </Field>,
-    );
-    const input = screen.getByRole("textbox", {
-      name: "Email",
-      description: "We only use it for receipts. Enter an email.",
-    });
-    expect(input.getAttribute("aria-invalid")).toBe("true");
-  });
-});
-
 describe("Form", () => {
   const schema = z.object({
     title: z.string().check(z.trim(), z.minLength(1, "Enter a title.")),
@@ -137,7 +122,7 @@ describe("Form", () => {
   function renderForm(onSubmit: (values: Values) => void | Promise<void | Refusal>) {
     render(
       <Form schema={schema} onSubmit={onSubmit}>
-        <Field name="title" label="Title">
+        <Field name="title" label="Title" hint="Shown to everyone.">
           <Input />
         </Field>
         <Field name="note" label="Note">
@@ -161,7 +146,9 @@ describe("Form", () => {
 
     await user.type(note, "too long");
     await user.click(save);
-    expect(screen.getByText("Enter a title.")).toBeDefined();
+    const described = { name: "Title", description: "Shown to everyone. Enter a title." };
+    expect(screen.getByRole("textbox", described)).toBe(title);
+    expect(title.getAttribute("aria-invalid")).toBe("true");
     expect(screen.getByText("Keep the note short.")).toBeDefined();
     expect(document.activeElement).toBe(title);
 

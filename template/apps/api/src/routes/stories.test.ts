@@ -3,7 +3,10 @@ import { createRoutes } from "../index.ts";
 import type { SearchStories } from "../stories/hacker-news.ts";
 import { createSavedStories } from "../stories/saved-stories.ts";
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 const nothingFound: SearchStories = () =>
   Promise.resolve({ stories: [], fetchedAt: "2026-01-02T03:04:05.000Z", isStale: false });
@@ -45,17 +48,25 @@ describe("/api/saved-stories", () => {
     });
   }
 
-  it("saves, lists and removes a story, and removing twice is harmless", async () => {
+  it("lists newest first, edits in place, and removes twice without harm", async () => {
+    vi.useFakeTimers({ now: new Date("2026-01-02T03:04:05Z"), toFake: ["Date"] });
     const routes = createTestRoutes();
-    expect((await put(routes, "42", story)).status).toBe(200);
-    const listed = await routes.request("/api/saved-stories");
-    await expect(listed.json()).resolves.toMatchObject([{ ...story, id: "42" }]);
+    expect((await put(routes, "1", story)).status).toBe(200);
+    vi.advanceTimersByTime(60_000);
+    await put(routes, "2", story);
+    vi.advanceTimersByTime(60_000);
+    await put(routes, "1", { ...story, note: "Read the benchmarks" });
 
-    const remove = () => routes.request("/api/saved-stories/42", { method: "DELETE" });
+    const list = async () => (await routes.request("/api/saved-stories")).json();
+    await expect(list()).resolves.toEqual([
+      { ...story, id: "2", savedAt: "2026-01-02T03:05:05.000Z" },
+      { ...story, id: "1", savedAt: "2026-01-02T03:04:05.000Z", note: "Read the benchmarks" },
+    ]);
+
+    const remove = () => routes.request("/api/saved-stories/2", { method: "DELETE" });
     expect((await remove()).status).toBe(204);
     expect((await remove()).status).toBe(204);
-    const emptied = await routes.request("/api/saved-stories");
-    await expect(emptied.json()).resolves.toEqual([]);
+    await expect(list()).resolves.toMatchObject([{ id: "1" }]);
   });
 
   it("rejects unsafe links and ids that are not Hacker News ids", async () => {

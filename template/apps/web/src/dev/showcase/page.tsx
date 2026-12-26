@@ -96,7 +96,7 @@ function FieldsSection({ label }: { readonly label: Label }) {
         <Field name="plan" label={label("Plan")}>
           <Select options={PLAN_OPTIONS} defaultValue="pro" />
         </Field>
-        <Field name="empty-plan" label="Empty select" error="Choose a plan.">
+        <Field name="empty-plan" label="Empty select">
           <Select options={PLAN_OPTIONS} />
         </Field>
       </div>
@@ -131,9 +131,6 @@ function FormSection({ label }: { readonly label: Label }) {
         <SubmitButton>Submit (waits, then fails)</SubmitButton>
       </Form>
       <div className="flex w-80 flex-col gap-4">
-        <Field name="slug" label="Outside a form" error={label("That name is taken.")}>
-          <Input defaultValue="croft" />
-        </Field>
         <Checkbox defaultChecked>Checked</Checkbox>
         <Checkbox disabled>Disabled</Checkbox>
         <Checkbox disabled defaultChecked>

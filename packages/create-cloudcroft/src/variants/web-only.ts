@@ -75,7 +75,7 @@ const DOC_EDITS: readonly TextEdit[] = [
     file: "docs/feature-map.md",
     find: /^API: `apps\/api\/src\/routes\/stories\.ts`[\s\S]*?`apps\/web\/src\/features\/stories\/api\.ts`\.\n/mu,
     replace:
-      'Data: `apps/web/src/features/stories/api.ts` reads Hacker News from the browser and keeps saved stories\nin `localStorage["saved-stories"]`, checked by the schemas in `packages/contracts/src/stories.ts`.\n',
+      "Data: `apps/web/src/features/stories/api.ts` reads Hacker News from the browser and keeps saved stories\nin `localStorage`, one `saved-story:<id>` entry each, checked by the schemas in `packages/contracts/src/stories.ts`.\n",
   },
   {
     file: "docs/feature-map.md",
@@ -98,7 +98,7 @@ const DOC_EDITS: readonly TextEdit[] = [
   },
   {
     file: "docs/feature-map.md",
-    find: /^\| `apps\/web\/src\/api\/query\.test\.ts` .*\n/mu,
+    find: /^\| `apps\/web\/src\/api\/client\.test\.ts` .*\n\| `apps\/web\/src\/api\/query\.test\.ts` .*\n/mu,
     replace: "",
   },
   {
@@ -202,7 +202,12 @@ export const WEB_ONLY: Variant = {
     from: `apps/api/src/stories/${name}`,
     to: `apps/web/src/features/stories/${name}`,
   })),
-  removes: ["apps/api", "apps/web/src/api/client.ts", "apps/web/src/api/query.test.ts"],
+  removes: [
+    "apps/api",
+    "apps/web/src/api/client.ts",
+    "apps/web/src/api/client.test.ts",
+    "apps/web/src/api/query.test.ts",
+  ],
   edits: [...AGENTS_EDITS, ...DOC_EDITS, ...CONFIG_EDITS],
   overlay: "web-only",
 };

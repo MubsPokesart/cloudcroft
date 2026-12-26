@@ -7,7 +7,15 @@ import { env } from "../env.ts";
  * The single typed bridge to apps/api. Only this file may import from `@croft/api`, and only types.
  */
 export const apiClient = hc<AppType>(env.apiBaseUrl, {
-  fetch: (input: RequestInfo | URL, init?: RequestInit) => fetchWithTimeout(input, init),
+  fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+    const response = await fetchWithTimeout(input, init);
+    const isJson = response.headers.get("content-type")?.startsWith("application/json") ?? false;
+    // A host that does not know a path often answers 200 with a web page, which is not success.
+    if (response.ok && response.status !== 204 && !isJson) {
+      throw new Error(`${response.url} did not answer with JSON.`);
+    }
+    return response;
+  },
 });
 
 /**

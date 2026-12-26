@@ -1,6 +1,5 @@
 import { savedStorySchema, type SavedStory, type SaveStory } from "@croft/contracts";
 import { assertBoundary, parseJson } from "@croft/core/schema";
-import { z } from "zod/mini";
 import { createStorySearch, type StoryResults } from "./hacker-news.ts";
 
 export type { Story } from "./hacker-news.ts";
@@ -13,22 +12,18 @@ export interface StoriesApi {
   readonly remove: (id: string) => Promise<void>;
 }
 
-const KEY = "saved-stories";
-const savedStoriesSchema = z.array(savedStorySchema);
+// One entry per story, so two tabs saving at the same moment cannot undo each other.
+const PREFIX = "saved-story:";
 
 const searchStories = createStorySearch("https://hn.algolia.com/api/v1");
 
-/** Throws on a list it cannot read. Treating that list as empty would let the next save erase it. */
-function read(): SavedStory[] {
-  const text = localStorage.getItem(KEY);
-  if (text === null) return [];
-  const stories = parseJson(`localStorage["${KEY}"]`, savedStoriesSchema, text);
-  if (!stories.ok) throw stories.error;
-  return stories.value;
-}
-
-function write(stories: readonly SavedStory[]): void {
-  localStorage.setItem(KEY, JSON.stringify(stories));
+/** Throws on a story it cannot read. Treating it as missing would let the next save erase it. */
+function read(key: string): SavedStory | undefined {
+  const text = localStorage.getItem(key);
+  if (text === null) return undefined;
+  const story = parseJson(`localStorage["${key}"]`, savedStorySchema, text);
+  if (!story.ok) throw story.error;
+  return story.value;
 }
 
 /**
@@ -37,19 +32,18 @@ function write(stories: readonly SavedStory[]): void {
  */
 export const storiesApi: StoriesApi = {
   search: (query) => searchStories(query),
-  listSaved: async () => read(),
+  listSaved: async () =>
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .flatMap((key) => read(key) ?? [])
+      .toSorted((a, b) => b.savedAt.localeCompare(a.savedAt)),
   save: async (id, story) => {
-    const stories = read();
-    const existing = stories.find((saved) => saved.id === id);
-    const savedAt = existing?.savedAt ?? new Date().toISOString();
+    const key = PREFIX + id;
+    const savedAt = read(key)?.savedAt ?? new Date().toISOString();
     // One story that `read` cannot read back would lock the whole list.
-    const next = assertBoundary("saved story", savedStorySchema, { ...story, id, savedAt });
-    write(
-      existing === undefined
-        ? [next, ...stories]
-        : stories.map((saved) => (saved.id === id ? next : saved)),
-    );
-    return next;
+    const saved = assertBoundary("saved story", savedStorySchema, { ...story, id, savedAt });
+    localStorage.setItem(key, JSON.stringify(saved));
+    return saved;
   },
-  remove: async (id) => write(read().filter((saved) => saved.id !== id)),
+  remove: async (id) => localStorage.removeItem(PREFIX + id),
 };

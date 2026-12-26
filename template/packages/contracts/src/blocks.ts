@@ -22,8 +22,19 @@ export function longText(label: string, max = 2000) {
  */
 export function formNumber(label: string) {
   const error = `${label} must be a number.`;
-  const typed = z.string().check(z.trim(), z.minLength(1, error));
+  const typed = z.string().check(z.trim(), z.regex(/^-?(?:\d+\.?\d*|\.\d+)$/u, error));
   return z.pipe(z.pipe(z.union([typed, z.number()], error), z.transform(Number)), z.number(error));
+}
+
+/**
+ * A field that may be left blank, such as `optionalField(formNumber("Age"))`. A blank input submits
+ * `""`, which `z.optional` alone would check as an answer.
+ */
+export function optionalField<S extends z.ZodMiniType>(schema: S) {
+  const blankIsMissing = z.transform<z.input<S> | "" | undefined, unknown>((value) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value,
+  );
+  return z.optional(z.pipe(blankIsMissing, z.optional(schema)));
 }
 
 /** An address that is safe to put in a link; rejects `javascript:` and other schemes. */

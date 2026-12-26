@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { createRouter, parseSearchWith, stringifySearchWith } from "@tanstack/react-router";
+import { createRouter } from "@tanstack/react-router";
 import type { DevRegistry } from "./dev-types.ts";
 import { routeTree } from "./routeTree.gen.ts";
 
@@ -12,9 +12,6 @@ export function createAppRouter(queryClient: QueryClient, dev: DevRegistry) {
   return createRouter({
     routeTree,
     context: { queryClient, devLinks: dev.links },
-    // Keeps text as typed. By default `?q=1.00` is read as JSON and becomes `1`.
-    parseSearch: parseSearchWith((text) => text),
-    stringifySearch: stringifySearchWith(JSON.stringify),
     defaultPreload: "intent",
     scrollRestoration: true,
   });

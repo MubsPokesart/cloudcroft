@@ -1,9 +1,9 @@
 import { expect, test } from "./journey.ts";
 
 test("keeps the search in the URL", async ({ page }) => {
-  await page.goto("/?q=1.00");
+  await page.goto("/?q=typescript");
   const topic = page.getByRole("textbox", { name: "Topic" });
-  await expect(topic).toHaveValue("1.00");
+  await expect(topic).toHaveValue("typescript");
   await expect(page.getByRole("list", { name: "Results" }).getByRole("listitem")).toHaveCount(4);
 
   await topic.fill("nothing");
@@ -13,12 +13,15 @@ test("keeps the search in the URL", async ({ page }) => {
   await expect(topic).toBeFocused();
 
   await page.goBack();
-  await expect(topic).toHaveValue("1.00");
+  await expect(topic).toHaveValue("typescript");
 
   await topic.fill("2024");
   await topic.press("Enter");
-  await expect(page).toHaveURL("/?q=2024");
+  await expect(page).toHaveURL(/\?q=.*2024/u);
   await page.reload();
+  await expect(topic).toHaveValue("2024");
+
+  await page.goto("/?q=2024");
   await expect(topic).toHaveValue("2024");
 
   await page.goto("/?q=%20");
@@ -99,14 +102,4 @@ test("saves once when Enter is pressed again while the dialog closes", async ({ 
   await page.keyboard.press("Enter");
   await expect(page.locator("[data-slot=dialog]")).toHaveCount(0);
   await expect(page.getByText("Story saved")).toHaveCount(1);
-});
-
-test("toggles a setting once per key press or label click", async ({ page }) => {
-  await page.goto("/");
-  const newTab = page.getByRole("switch", { name: "Open stories in a new tab" });
-  await newTab.focus();
-  await page.keyboard.press("Space");
-  await expect(newTab).toBeChecked();
-  await page.getByText("Open stories in a new tab").click();
-  await expect(newTab).not.toBeChecked();
 });

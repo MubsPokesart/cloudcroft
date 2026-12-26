@@ -47,11 +47,8 @@ Saved (`/saved`):
 | failed      | save or remove is rejected                   | the dialog stays open with "That did not go through. Try again."                                   |
 | out of date | reading the list again fails                 | the list stays, with an alert that it may be out of date; "Edit" and "Remove" wait for a good read |
 
-Save, Edit and Remove read the list again on click, so they start from what another tab saved. Once a
-dialog is open, the last save wins.
-
-Both pages have the switch "Open stories in a new tab", stored in
-`localStorage["stories-open-new-tab"]`. If the browser blocks storage, a toast says so.
+Both pages read the saved list again when the reader comes back to the tab, so changes start from what
+another tab saved. With two windows side by side, the last save wins.
 
 API: `apps/api/src/routes/stories.ts` and `apps/api/src/routes/saved-stories.ts`, checked by the
 schemas in `packages/contracts/src/stories.ts`. Saved stories live in memory
@@ -74,8 +71,9 @@ Prototypes live in `apps/web/src/dev/prototypes/<slug>/index.tsx` (starter: `dem
 | `apps/web/e2e/smoke.spec.ts`                     | dark mode persists and syncs across tabs, blocked storage, `/showcase` absent in prod                             |
 | `apps/web/e2e/stories.spec.ts`                   | search in the URL, outage and recovery, saving, editing and removing with only the keyboard                       |
 | `apps/web/e2e/accessibility.spec.ts`             | axe in both themes on the search, dialogs, menu and saved list; visible focus outlines                            |
-| `apps/web/src/features/stories/stories.test.tsx` | form errors, save then edit, saving switched off, stale notice, remove, new-tab setting, via an injected fake API |
+| `apps/web/src/features/stories/stories.test.tsx` | form errors, save then edit, saving switched off, stale notice, repeated search, remove, via an injected fake API |
 | `apps/web/src/api/query-view.test.tsx`           | every `QueryView` state                                                                                           |
+| `apps/web/src/api/client.test.ts`                | a web page is not taken for an answer                                                                             |
 | `apps/web/src/api/query.test.ts`                 | which failures are asked again                                                                                    |
 | `apps/api/src/routes/stories.test.ts`            | API contract via in-memory `routes.request()`                                                                     |
 | `apps/api/src/stories/hacker-news.test.ts`       | reading a real saved Hacker News response; stale results                                                          |

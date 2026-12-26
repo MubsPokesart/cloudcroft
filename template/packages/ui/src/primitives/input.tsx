@@ -7,7 +7,16 @@ import type { SchemaChecked, StringClassName } from "../lib/types.ts";
 export const fieldClassName =
   "w-full rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary placeholder:text-content-tertiary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-border-danger";
 
-export type InputProps = SchemaChecked<StringClassName<ComponentProps<typeof BaseInput>>>;
+export type InputProps = Omit<
+  SchemaChecked<StringClassName<ComponentProps<typeof BaseInput>>>,
+  "type"
+> & {
+  /**
+   * No `number`, `email` or `url`: the browser would answer before the schema, and refuses 4.50.
+   * Set `inputMode` for the phone keyboard.
+   */
+  readonly type?: "text" | "password" | "search" | "tel" | "date" | "time" | "datetime-local";
+};
 
 export function Input({ className, readOnly = false, ...props }: InputProps) {
   const saving = useContext(FormPending);

@@ -32,11 +32,6 @@ test("still works when the browser blocks storage", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/u);
-
-  const newTab = page.getByRole("switch", { name: "Open stories in a new tab" });
-  await newTab.click();
-  await expect(newTab).toBeChecked();
-  await expect(page.getByText("This browser is blocking storage")).toBeVisible();
 });
 
 test("ships without dev-only routes", async ({ page }) => {

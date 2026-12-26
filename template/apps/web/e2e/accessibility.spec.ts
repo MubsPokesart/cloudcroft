@@ -61,7 +61,6 @@ test("shows a visible focus outline on every control reached by keyboard", async
     page.getByRole("button", { name: "Switch to dark theme" }),
     page.getByRole("textbox", { name: "Topic" }),
     page.getByRole("button", { name: "Search" }),
-    page.getByRole("switch", { name: "Open stories in a new tab" }),
   ]) {
     await page.keyboard.press("Tab");
     await expect(control).toBeFocused();

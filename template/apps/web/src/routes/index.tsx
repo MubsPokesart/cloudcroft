@@ -3,9 +3,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/mini";
 import { StorySearch } from "../features/stories/index.ts";
 
-// The router reads `?q=2024` as a number, and a hand-edited URL must not break the page.
+// The router reads a hand-typed `?q=2024` as a number and `?q=true` as a boolean.
+const typedText = z.pipe(z.union([z.string(), z.number(), z.boolean()]), z.transform(String));
+
+// `z.catch`, because a hand-edited URL must not break the page.
 const searchSchema = z.object({
-  q: z.catch(z.optional(z.pipe(z.coerce.string(), storySearchSchema.shape.q)), undefined),
+  q: z.catch(z.optional(z.pipe(typedText, storySearchSchema.shape.q)), undefined),
 });
 
 export const Route = createFileRoute("/")({ validateSearch: searchSchema, component: HomePage });
