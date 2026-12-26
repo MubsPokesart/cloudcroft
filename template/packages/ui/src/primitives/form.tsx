@@ -47,9 +47,11 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
   const submit = (values: BaseForm.Values): void => {
     if (status === "pending") return;
     const show = (messages: readonly (readonly [name: string, message: string])[]): void => {
+      const isField = ([name]: readonly [name: string, message: string]) =>
+        Object.hasOwn(values, name);
       // Reversed, so the first message for a field wins.
-      setErrors(Object.fromEntries(messages.toReversed()));
-      setFormError(messages.find(([name]) => !Object.hasOwn(values, name))?.[1] ?? null);
+      setErrors(Object.fromEntries(messages.filter(isField).toReversed()));
+      setFormError(messages.find((message) => !isField(message))?.[1] ?? null);
     };
     const parsed = parseBoundary("form", schema, values);
     if (!parsed.ok) {
@@ -66,23 +68,27 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
 
   return (
     <FormPending value={status === "pending"}>
-      <BaseForm
-        data-slot="form"
-        errors={errors}
-        // Base UI refuses to submit while an old error shows, even when another field fixed it.
-        onSubmitCapture={(event) => {
-          if (event.target === event.currentTarget) flushSync(() => setErrors({}));
-        }}
-        onFormSubmit={submit}
-        className={cn("flex flex-col gap-4", className)}
-      >
-        {children}
-        {formError === null && status !== "failed" ? null : (
-          <p role="alert" className={cn(fieldErrorClassName, "w-full")}>
-            {formError ?? "That did not go through. Try again."}
-          </p>
-        )}
-      </BaseForm>
+      {/* React passes a submit in a dialog or popover on to the form that renders it. Base UI skips
+          its own `onSubmit` when the browser refuses a value, so this stops it from outside. */}
+      <div className="contents" onSubmit={(event) => event.stopPropagation()}>
+        <BaseForm
+          data-slot="form"
+          errors={errors}
+          // Base UI refuses to submit while an old error shows, even when another field fixed it.
+          onSubmitCapture={(event) => {
+            if (event.target === event.currentTarget) flushSync(() => setErrors({}));
+          }}
+          onFormSubmit={submit}
+          className={cn("flex flex-col gap-4", className)}
+        >
+          {children}
+          {formError === null && status !== "failed" ? null : (
+            <p role="alert" className={cn(fieldErrorClassName, "w-full")}>
+              {formError ?? "That did not go through. Try again."}
+            </p>
+          )}
+        </BaseForm>
+      </div>
     </FormPending>
   );
 }

@@ -20,6 +20,9 @@ import {
   MenuContent,
   MenuItem,
   MenuTrigger,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   type Refusal,
   Select,
   SubmitButton,
@@ -104,7 +107,7 @@ describe("Dialog", () => {
   });
 });
 
-describe("Form inside a Dialog", () => {
+describe("Form in a dialog or popover", () => {
   const named = z.object({ name: z.string().check(z.minLength(1, "Enter a name.")) });
 
   it("leaves the form around the dialog alone", async () => {
@@ -140,11 +143,33 @@ describe("Form inside a Dialog", () => {
     await user.click(screen.getByRole("button", { name: "New owner" }));
     await user.type(await screen.findByRole("textbox", { name: "Owner" }), "{Enter}");
     expect(addOwner).toHaveBeenCalledTimes(2);
+    expect(saveProject).not.toHaveBeenCalled();
+  });
 
-    const owner = screen.getByRole<HTMLInputElement>("textbox", { name: "Owner" });
-    owner.setCustomValidity("The browser refuses this.");
-    await user.type(owner, "{Enter}");
-    expect(addOwner).toHaveBeenCalledTimes(2);
+  it("leaves the form around a popover alone, also when the browser refuses a value", async () => {
+    const user = userEvent.setup();
+    const saveProject = vi.fn<() => void>();
+    const addTag = vi.fn<() => void>();
+    render(
+      <Form schema={z.object({})} onSubmit={saveProject}>
+        <Popover>
+          <PopoverTrigger>New tag</PopoverTrigger>
+          <PopoverContent>
+            <Form schema={named} onSubmit={addTag}>
+              <Field name="name" label="Tag">
+                <Input defaultValue="urgent" />
+              </Field>
+            </Form>
+          </PopoverContent>
+        </Popover>
+      </Form>,
+    );
+    await user.click(screen.getByRole("button", { name: "New tag" }));
+    const tag = await screen.findByRole<HTMLInputElement>("textbox", { name: "Tag" });
+    await user.type(tag, "{Enter}");
+    tag.setCustomValidity("The browser refuses this.");
+    await user.type(tag, "{Enter}");
+    expect(addTag).toHaveBeenCalledOnce();
     expect(saveProject).not.toHaveBeenCalled();
   });
 
@@ -277,6 +302,20 @@ describe("Form", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     expect(screen.getByRole("alert").textContent).toBe("Choose a plan.");
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows a message for a disabled field once", async () => {
+    const user = userEvent.setup();
+    render(
+      <Form schema={z.object({ plan: z.string("Choose a plan.") })} onSubmit={() => {}}>
+        <Field name="plan" label="Plan">
+          <Input disabled />
+        </Field>
+        <SubmitButton>Save</SubmitButton>
+      </Form>,
+    );
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getAllByText("Choose a plan.")).toHaveLength(1);
   });
 
   it("submits the choice of a labelled select", async () => {
@@ -509,6 +548,17 @@ describe("CopyButton", () => {
     expect(screen.getByRole("status").textContent).toBe("");
     rerender(<CopyButton value="first">Copy name</CopyButton>);
     expect(screen.getByRole("status").textContent).toBe("Copied");
+  });
+
+  it("copies once for two clicks that arrive together", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    render(<CopyButton value="croft">Copy name</CopyButton>);
+    const copy = screen.getByRole("button", { name: "Copy name" });
+    await act(async () => {
+      copy.click();
+      copy.click();
+    });
+    expect(writeText).toHaveBeenCalledOnce();
   });
 
   it("does not claim success when the browser refuses", async () => {

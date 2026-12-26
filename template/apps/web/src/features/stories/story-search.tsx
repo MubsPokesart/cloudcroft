@@ -131,6 +131,9 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
   );
 }
 
+const count = (value: number, noun: string) =>
+  `${formatNumber(value)} ${noun}${value === 1 ? "" : "s"}`;
+
 interface ResultRowProps {
   readonly story: Story;
   readonly now: number;
@@ -147,7 +150,7 @@ function ResultRow({ story, now, isSaved, canSave, onOpen }: ResultRowProps) {
           {story.title}
         </Link>
         <p className="text-sm text-content-secondary">
-          {formatNumber(story.points)} points · {formatNumber(story.commentCount)} comments ·{" "}
+          {count(story.points, "point")} · {count(story.commentCount, "comment")} ·{" "}
           {formatTimeAgo(story.postedAt, now)}
           {isSaved ? " · Saved" : null}
         </p>

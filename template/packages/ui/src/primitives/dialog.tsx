@@ -25,7 +25,7 @@ export function Dialog({ onOpenChange, ...props }: DialogProps) {
       <BaseDialog.Root
         {...props}
         onOpenChange={(open, details) => {
-          if (!open && savingForms.current > 0) details.cancel();
+          if (savingForms.current > 0) details.cancel();
           else onOpenChange?.(open, details);
         }}
       />
@@ -57,8 +57,6 @@ export function DialogContent({ title, description, children, className }: Dialo
         <BaseDialog.Popup
           data-slot="dialog"
           render={inertWhileClosing}
-          // React passes a submit from here on to a form that renders this dialog.
-          onSubmit={(event) => event.stopPropagation()}
           className={cn(
             "modal-motion flex w-full max-w-md flex-col gap-4 rounded-xl border border-border-subtle bg-surface-elevated p-6 text-content-primary shadow-elevated outline-none",
             className,

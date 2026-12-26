@@ -1,5 +1,5 @@
 import { useTimeout } from "@croft/core/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button, type ButtonProps } from "./button.tsx";
 
 const RESULT_MS = 2000;
@@ -19,7 +19,7 @@ export function CopyButton({
   variant = "secondary",
   ...props
 }: CopyButtonProps) {
-  const [copying, setCopying] = useState(false);
+  const copying = useRef(false);
   const [result, setResult] = useState<{ readonly value: string; readonly text: string } | null>(
     null,
   );
@@ -28,8 +28,8 @@ export function CopyButton({
   const resultText = result?.value === value ? result.text : null;
 
   const copy = async (): Promise<void> => {
-    if (copying) return;
-    setCopying(true);
+    if (copying.current) return;
+    copying.current = true;
     setResult(null);
     try {
       await navigator.clipboard.writeText(value);
@@ -37,7 +37,7 @@ export function CopyButton({
     } catch {
       setResult({ value, text: "Could not copy" });
     }
-    setCopying(false);
+    copying.current = false;
   };
 
   return (

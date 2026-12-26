@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { DatabaseSync } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { openDatabase } from "../db/database.ts";
 import { createSavedStories } from "./saved-stories.ts";
@@ -29,6 +29,20 @@ it("keeps saved and removed stories across a restart", () => {
   database.close();
   database = openDatabase(path.join(folder, "app.db"));
   expect(createSavedStories(database).list()).toEqual([kept]);
+});
+
+it("fails a save that another program keeps from being stored", () => {
+  database.exec("PRAGMA busy_timeout = 0");
+  const saved = createSavedStories(database);
+  const reader = new DatabaseSync(path.join(folder, "app.db"));
+  try {
+    reader.exec("BEGIN");
+    reader.prepare("SELECT * FROM saved_stories").all();
+    expect(() => saved.save("1", story)).toThrow(/locked/u);
+  } finally {
+    reader.close();
+  }
+  expect(saved.list()).toEqual([]);
 });
 
 it("refuses to hand out a stored row that no longer fits the schema", () => {

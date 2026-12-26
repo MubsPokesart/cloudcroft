@@ -15,11 +15,12 @@ test("keeps the search in the URL", async ({ page }) => {
   await page.goBack();
   await expect(topic).toHaveValue("typescript");
 
-  await topic.fill("2024");
+  // As a number in the URL, this would come back as "1".
+  await topic.fill("1.00");
   await topic.press("Enter");
-  await expect(page).toHaveURL(/\?q=.*2024/u);
+  await expect(page).toHaveURL(/\?q=.*1\.00/u);
   await page.reload();
-  await expect(topic).toHaveValue("2024");
+  await expect(topic).toHaveValue("1.00");
 
   await page.goto("/?q=2024");
   await expect(topic).toHaveValue("2024");
@@ -71,17 +72,20 @@ test("saves, edits and removes a story with only the keyboard", async ({ page })
   await page.keyboard.press("Enter");
   await expect(page.getByText("Read before the upgrade")).toBeVisible();
 
+  const edit = page.getByRole("menuitem", { name: "Edit" });
   const actions = page.getByRole("button", { name: `More actions: ${title}` });
   await actions.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("menuitem", { name: "Edit" })).toBeFocused();
+  await expect(edit).toBeFocused();
+  await expect(edit).toBeEnabled();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("textbox", { name: "Title" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(actions).toBeFocused();
 
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("menuitem", { name: "Edit" })).toBeFocused();
+  await expect(edit).toBeFocused();
+  await expect(edit).toBeEnabled();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Cancel" })).toBeFocused();

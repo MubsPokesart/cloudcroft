@@ -25,7 +25,10 @@ function RootLayout() {
   return (
     <div className="flex min-h-screen-safe flex-col bg-surface-canvas text-content-primary">
       <header className="flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-3">
-        <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <nav
+          aria-label="Primary"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm *:flex *:items-center pointer-coarse:*:min-h-11"
+        >
           <AppLink to="/" tone="plain" className="font-semibold">
             croft
           </AppLink>

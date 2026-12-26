@@ -19,11 +19,12 @@ export function createSavedStories(database: DatabaseSync): SavedStories {
   const remove = database.prepare("DELETE FROM saved_stories WHERE id = ?");
   return {
     list: () => assertBoundary("saved_stories rows", z.array(savedStorySchema), list.all()),
+    // `all`, because `get` in Node returns the row even when the commit fails.
     save: (id, { title, note, url }) =>
       assertBoundary(
         "saved_stories row",
         savedStorySchema,
-        save.get(id, title, note, url, new Date().toISOString()),
+        save.all(id, title, note, url, new Date().toISOString())[0],
       ),
     remove: (id) => {
       remove.run(id);
