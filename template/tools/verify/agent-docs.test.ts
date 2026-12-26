@@ -77,7 +77,7 @@ describe("agent docs", () => {
       "AGENTS.md: runs `bun run nope`, which the root package.json does not define",
       'CLAUDE.md: must contain exactly "@AGENTS.md\\n"',
       "DESIGN.md: cites `--no-such-token`, which packages/ui/src/tokens.css does not mention",
-      "packages/core/AGENTS.md: has 37 lines; keep it under 25",
+      "packages/core/AGENTS.md: has 39 lines; keep it under 25",
     ]);
   });
 });
