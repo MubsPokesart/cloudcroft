@@ -109,7 +109,9 @@ function main(argv: readonly string[]): number {
     write,
   );
   for (const warning of warnings) process.stderr.write(`warning: ${warning}\n`);
-  write(`\nDone. Next:\n  cd ${parsed.appName}\n  bun run dev\n  bun run check\n`);
+  write(
+    `\nDone. Next:\n  cd ${parsed.appName}\n  bun run dev\n  bun run check\n\nThen tell your coding agent, however vague the idea is:\n  Grill me on the design of <your idea>\n`,
+  );
   if (!installSkills) {
     write(
       "External skill packs were skipped; re-run with --skills in a new app or install them with `bunx skills add`.",

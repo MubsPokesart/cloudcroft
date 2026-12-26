@@ -5,8 +5,16 @@ follows it. Tokens are the source of truth: `packages/ui/src/tokens.css`.
 
 ## Direction
 
-- Quiet, precise, fast. Content first; chrome recedes.
-- One accent color, used for the primary action and focus, never for decoration.
+- Default: professional, with a little taste. A few close neutrals with a slight temperature, light
+  or dark; one plain typeface in two or three sizes; panels split by small steps of tone and
+  hairlines; room to breathe; chrome recedes.
+- A brief (`docs/briefs/<slug>.md`) or a learned rule below can choose another feeling.
+- Let one family of things carry nearly all the color and character. It belongs to this subject, is
+  beautifully made, and tells someone something: what is late, who acts next, how much is left.
+  Soften its colors, but keep them alive. Without a brief, a tidy gray list with an accent button is
+  unfinished. A brief may choose no color; then size, weight and spacing must carry the character.
+- One interface accent, for actions, links and focus. Content may have its own meaningful colors
+  through semantic roles; never rely on color alone.
 - Density: comfortable on desktop, generous touch targets (>= 44px) on touch screens.
 
 ## Color
