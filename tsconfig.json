@@ -15,5 +15,5 @@
     "noEmit": true
   },
   "include": ["packages/**/*.ts"],
-  "exclude": ["node_modules", "dist", "template"]
+  "exclude": ["node_modules", "dist", "template", "**/overlays"]
 }

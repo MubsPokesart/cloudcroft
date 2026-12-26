@@ -9,7 +9,7 @@ An agentic TypeScript + React web-app scaffolder inspired by Lauren Tan's **Dune
 | Branch                                     | Locked Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **1. Audience & Form Factor**              | Greenfield-only v1, personal-first with OSS-ready architecture. CLI scaffolder (`create-cloudcroft`) wrapping a live, CI-tested `template/` monorepo. Vendored frontier lint rules in `tools/oxlint/` so agents can inspect rule source and add app-local rules.                                                                                                                                                                                                                                                                                                                                                                                                      |
-| **2. Stack & Runtime**                     | Monorepo (`apps/web` Vite + React 19 w/ React Compiler + TanStack Router & Query, `apps/api` Hono, `packages/core`, `packages/ui`) + `--web-only` CLI flag for pure SPAs. **Bun (`linker = "isolated"` in `bunfig.toml`) + Turborepo + Vitest + `tsc`**.                                                                                                                                                                                                                                                                                                                                                                                                              |
+| **2. Stack & Runtime**                     | Monorepo (`apps/web` Vite + React 19 w/ React Compiler + TanStack Router & Query, `apps/api` Hono, `packages/contracts`, `packages/core`, `packages/ui`) + `--web-only` CLI flag for pure SPAs + opt-in `--sqlite` for the API's data (off by default, `node:sqlite`, no ORM; rejected with `--web-only` because it belongs to the API). **Bun (`linker = "isolated"` in `bunfig.toml`) + Turborepo + Vitest + `tsc`**.                                                                                                                                                                                                                                               |
 | **3. Layer 1 (Wrappers & Walls)**          | **Core 5 wrapper+ban pairs** (effects, `fetch`, raw HTML interactive elements, timers, `env`/`console`) exempt only in `packages/core` & `packages/ui`. Full package + feature isolation walls, zero cycles, prod-cannot-import-`dev`, and **single-bridge `import type { AppType }`** in `apps/web/src/api/client.ts` for Hono RPC.                                                                                                                                                                                                                                                                                                                                  |
 | **4. Layer 2 (Static Analysis & Budgets)** | **Pure `oxlint`** (bug-focused rules, type-aware in `bun run lint`/CI + `--deny-warnings` + `reportUnusedDisableDirectives: "error"`) + `oxfmt` + vendored `jsPlugins` (`anti-slop`, `dune` / `t3code`-style rules, `@shadcn/lint`, `local/`) + `dependency-cruiser` (`tsPreCompilationDeps: true`) + pinned `react-doctor` (`--no-telemetry`). **Strict Dune Governance (closes Gap #6):** ban `as` casts (except `as const`), strict `no-low-value-comments`, expiring + human-approved suppressions (`reason` + `expires: YYYY-MM-DD` + `approved-by: @handle`). Blocking Brotli budgets (`<=150 kB` cold JS, `<=50 kB` route JS, `<=20 kB` CSS).                  |
 | **Self-Enforcement (Dogfooding)**          | `cloudcroft` itself enforces its own non-React guardrail subset (`oxlint` bug-focused rules + `anti-slop` + `dune/no-as-casts` + `dune/no-low-value-comments` + `dune/strict-suppression-format` + `dune/no-unvalidated-json-parse` + `oxfmt` + strict `tsconfig` + `<3s` `lefthook` + root `AGENTS.md` / `CLAUDE.md`) on `packages/create-cloudcroft/**` and root scripts — avoiding `anti-slop`'s mistake of not running its own rules.                                                                                                                                                                                                                             |
@@ -28,14 +28,16 @@ An agentic TypeScript + React web-app scaffolder inspired by Lauren Tan's **Dune
 ```text
 cloudcroft/
 ├── packages/
-│   └── create-cloudcroft/          # Published CLI (`bunx create-cloudcroft <app> [--web-only] [--skip-skills]`)
+│   └── create-cloudcroft/          # Published CLI (`bunx create-cloudcroft <app> [--web-only | --sqlite] [--skip-skills]`)
 │       ├── src/
 │       │   ├── cli.ts              # Arg parsing, interactive prompts, Windows-safe paths
-│       │   ├── scaffold.ts         # Copy template/, prune apps/api on --web-only, substitute tokens
+│       │   ├── scaffold.ts         # Copy template/, apply the chosen variant, substitute tokens
+│       │   ├── variants/           # Text edits, moves and removals behind --web-only and --sqlite
 │       │   ├── skills.ts           # Optional external skill-pack installer (emil, jakub, mwg, agent-browser, pstack)
 │       │   └── verify-env.ts       # Check Bun / agent-browser / lefthook availability
+│       ├── overlays/               # Files each variant adds or replaces
 │       └── test/
-│           └── scaffold.e2e.test.ts # Stamps full + --web-only in temp dir, runs full gate suite
+│           └── scaffold.e2e.test.ts # Stamps full + --sqlite + --web-only in temp dir, runs full gate suite
 ├── template/                       # LIVE, RUNNABLE, CI-TESTED reference monorepo (copied by CLI)
 ├── .oxlintrc.json                  # Self-enforced oxlint config loading template's anti-slop + dune rules on CLI code
 ├── .oxfmtrc.json                   # Shared oxfmt formatting config
@@ -60,8 +62,9 @@ cloudcroft/
 │   │   │   ├── env.ts              # Single Zod-validated import.meta.env module
 │   │   │   ├── api/
 │   │   │   │   ├── client.ts       # SINGLE allowed `import type { AppType }` bridge for Hono RPC
-│   │   │   │   └── query.ts        # Approved TanStack Query client + typed query helpers
-│   │   │   ├── routes/             # Thin TanStack Router routes (loaders, search schemas)
+│   │   │   │   ├── query.ts        # Approved TanStack Query client + typed query helpers
+│   │   │   │   └── query-view.tsx  # Loading, empty, error and ready states of a query, all required
+│   │   │   ├── routes/             # File-based TanStack Router pages, code split, typed URL state
 │   │   │   ├── features/
 │   │   │   │   └── <feature>/      # Self-contained vertical slice with public index.ts
 │   │   │   ├── shared/             # App-local cross-feature utilities
@@ -76,12 +79,14 @@ cloudcroft/
 │           ├── index.ts            # Hono app export + `export type AppType = typeof routes`
 │           └── routes/             # Schema-validated Hono routes + in-memory `app.request()` tests
 ├── packages/
+│   ├── contracts/                  # Zod schemas the API and the web forms both check
 │   ├── core/                       # Approved non-UI wrappers (EXEMPT from raw primitive bans)
 │   │   ├── AGENTS.md
 │   │   └── src/
-│   │       ├── react/              # useMountEffect, useExternalSyncEffect
+│   │       ├── react/              # useMountEffect, useExternalSyncEffect, saved settings
+│   │       ├── format/             # Dates, relative time and numbers
 │   │       ├── timers/             # useTimeout, useInterval, useDebouncedValue, sleep(ms, signal)
-│   │       ├── http/               # Typed fetch wrapper w/ timeout, AbortSignal, Zod parse
+│   │       ├── http/               # Typed fetch wrapper w/ timeout, AbortSignal, Zod parse; outside APIs w/ retry + stale fallback
 │   │       ├── schema/             # parseBoundary / Result helpers + exhaustive(never)
 │   │       └── logger/             # Structured logger (replaces console.log)
 │   └── ui/                         # Base UI + shadcn/ui + Tokens (EXEMPT from raw HTML/token bans)
@@ -89,7 +94,7 @@ cloudcroft/
 │       ├── components.json         # shadcn monorepo config targeting Base UI
 │       └── src/
 │           ├── tokens.css          # Two-layer raw -> semantic light/dark tokens + Emil motion defaults
-│           ├── primitives/         # Button, Input, Select, Textarea, Link, Dialog, Popover, Tooltip, Card, Skeleton, EmptyState, Toast
+│           ├── primitives/         # Button, Input, Select, Textarea, Link, Dialog, Popover, Tooltip, Card, Skeleton, EmptyState, Toast, Form, Field, Checkbox, Switch, ConfirmDialog, Menu, CopyButton
 │           └── index.ts
 ├── tools/
 │   ├── oxlint/
@@ -232,9 +237,9 @@ cloudcroft/
 ### Phase 4: `create-cloudcroft` CLI & End-to-End Smoke Suite
 
 1. Implement `packages/create-cloudcroft` (copy `template/`, substitute app/package names & `verify-<app>`, `--web-only` pruning of `apps/api` + Hono bridge + `AGENTS.md` update, git + `lefthook install`, optional external skill-pack installer).
-2. Write `packages/create-cloudcroft/test/scaffold.e2e.test.ts`: runs CLI for both full-stack and `--web-only` into temp dirs, executes `bun install` and the full CI gate suite.
+2. Write `packages/create-cloudcroft/test/scaffold.e2e.test.ts`: runs CLI for full-stack, `--sqlite` and `--web-only` into temp dirs, executes `bun install` and the full CI gate suite.
 
-- **Exit Criteria:** Both full-stack and `--web-only` generated repos pass every single check green on Windows and Linux CI with zero manual edits.
+- **Exit Criteria:** Full-stack, `--sqlite` and `--web-only` generated repos pass every single check green on Windows and Linux CI with zero manual edits.
 
 ### Phase 5: Proof of Correctness — Real Agentic Bake-Off
 
@@ -248,4 +253,4 @@ cloudcroft/
 
 - Brownfield / legacy M6 adoption mode (ESLint bulk suppressions / git-baseline fences).
 - `cloudcroft sync` upstream rule-updater CLI.
-- Optional DB/Auth/`gdp-ts` presets, SSR (TanStack Start) preset, `@e2e-inc/e2e` WSL preset, and optional visual packs (`hairline`, `motion-design-skill`, `dream-loop`, `arena`).
+- Sign-in and `gdp-ts` presets, databases other than SQLite, SSR (TanStack Start) preset, `@e2e-inc/e2e` WSL preset, and optional visual packs (`hairline`, `motion-design-skill`, `dream-loop`, `arena`).

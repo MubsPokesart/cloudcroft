@@ -9,7 +9,9 @@ import {
 } from "node:fs";
 import path from "node:path";
 
-import { applyWebOnly } from "./web-only.ts";
+import { applyVariant } from "./variant.ts";
+import { SQLITE } from "./variants/sqlite.ts";
+import { WEB_ONLY } from "./variants/web-only.ts";
 
 /** The placeholder app name used throughout `template/` (`@croft/web`, `verify-croft`, ...). */
 export const TEMPLATE_NAME = "croft";
@@ -18,10 +20,13 @@ const TEMPLATE_TOKEN = new RegExp(String.raw`\b${TEMPLATE_NAME}\b`, "gu");
 export const PACKED_GITIGNORE = "gitignore";
 const PACKAGE_DIR = path.resolve(import.meta.dirname, "..");
 
+/** SQLite belongs to the API, so a web-only app cannot have it. */
+export type Stack = "full-stack" | "full-stack-sqlite" | "web-only";
+
 export interface ScaffoldOptions {
   readonly appName: string;
   readonly targetDir: string;
-  readonly webOnly: boolean;
+  readonly stack: Stack;
 }
 
 /** Directory names and basename globs from a `.gitignore`; enough for the template's own file. */
@@ -103,15 +108,16 @@ export function substituteName(dir: string, appName: string): void {
   }
 }
 
-/** Stamps a new app from the template: copy, optional web-only pruning, then renaming. */
+/** Stamps a new app from the template: copy, the chosen stack's changes, then renaming. */
 export function scaffold(options: ScaffoldOptions, templateDir = findTemplateDir()): void {
-  const { appName, targetDir, webOnly } = options;
+  const { appName, targetDir, stack } = options;
   if (existsSync(targetDir) && readdirSync(targetDir).length > 0) {
     throw new Error(`${targetDir} already exists and is not empty. Pick a new app name.`);
   }
   copyTree(templateDir, targetDir, readIgnoreRules(templateDir));
   const packedGitignore = path.join(targetDir, PACKED_GITIGNORE);
   if (existsSync(packedGitignore)) renameSync(packedGitignore, path.join(targetDir, ".gitignore"));
-  if (webOnly) applyWebOnly(targetDir);
+  if (stack === "web-only") applyVariant(targetDir, WEB_ONLY);
+  if (stack === "full-stack-sqlite") applyVariant(targetDir, SQLITE);
   substituteName(targetDir, appName);
 }

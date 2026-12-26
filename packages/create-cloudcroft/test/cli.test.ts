@@ -8,18 +8,22 @@ import { parseIgnoreRules, substituteName } from "../src/scaffold.ts";
 import { runSetup, type SetupStep } from "../src/setup.ts";
 
 describe("parseCli", () => {
-  test("defaults to a full-stack scaffold that asks about skills", () => {
+  test("asks about SQLite and skills when no flag decides", () => {
     expect(parseCli(["my-app"])).toEqual({
       kind: "scaffold",
-      options: { appName: "my-app", webOnly: false, skills: "ask" },
+      options: { appName: "my-app", stack: "ask", skills: "ask" },
     });
   });
 
-  test("reads --web-only and the skill flags", () => {
+  test("reads the stack and skill flags", () => {
     expect(parseCli(["my-app", "--web-only", "--skip-skills"])).toEqual({
       kind: "scaffold",
-      options: { appName: "my-app", webOnly: true, skills: "skip" },
+      options: { appName: "my-app", stack: "web-only", skills: "skip" },
     });
+    expect(parseCli(["my-app", "--sqlite"])).toMatchObject({
+      options: { stack: "full-stack-sqlite" },
+    });
+    expect(parseCli(["my-app", "--no-sqlite"])).toMatchObject({ options: { stack: "full-stack" } });
     expect(parseCli(["my-app", "--skills"])).toMatchObject({ options: { skills: "install" } });
   });
 
@@ -32,6 +36,8 @@ describe("parseCli", () => {
 
   test("rejects conflicting flags, unknown options and extra names", () => {
     expect(parseCli(["a", "--skills", "--skip-skills"])).toMatchObject({ kind: "exit", code: 1 });
+    expect(parseCli(["a", "--sqlite", "--no-sqlite"])).toMatchObject({ kind: "exit", code: 1 });
+    expect(parseCli(["a", "--web-only", "--sqlite"])).toMatchObject({ kind: "exit", code: 1 });
     expect(parseCli(["a", "--bogus"])).toMatchObject({ kind: "exit", code: 1 });
     expect(parseCli(["a", "b"])).toMatchObject({ kind: "exit", code: 1 });
     expect(parseCli([])).toMatchObject({ kind: "exit", code: 1 });

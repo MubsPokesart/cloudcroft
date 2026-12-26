@@ -1,29 +1,19 @@
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import path from "node:path";
+import type { TextEdit, Variant } from "../variant.ts";
 
-/** One required change to a template file; `find` must match or the scaffold fails loudly. */
-interface TextEdit {
-  readonly file: string;
-  readonly find: string | RegExp;
-  readonly replace: string;
-}
-
-const OVERLAY_DIR = path.resolve(import.meta.dirname, "../overlays/web-only");
-const REMOVED_PATHS = ["apps/api", "apps/web/src/api/client.ts"];
 const VERIFY_SKILL = ".agents/skills/verify-croft/SKILL.md";
+const HACKER_NEWS = "apps/web/src/features/stories/hacker-news.ts";
 
 const AGENTS_EDITS: readonly TextEdit[] = [
   {
     file: "AGENTS.md",
-    find: "Vite SPA (`apps/web`), Hono API on Bun (`apps/api`), approved\nwrappers (`packages/core`), design system (`packages/ui`).",
-    replace:
-      "Vite SPA (`apps/web`, no backend yet), approved\nwrappers (`packages/core`), design system (`packages/ui`).",
+    find: "Hono API on Bun (`apps/api`), shared schemas (`packages/contracts`),\napproved",
+    replace: "no backend yet, shared schemas (`packages/contracts`),\napproved",
   },
   { file: "AGENTS.md", find: "Dev: web `:5173`, API `:8787`", replace: "Dev: web `:5173`" },
   {
     file: "AGENTS.md",
-    find: "`apiClient` + `useApiQuery` (`apps/web/src/api`), `@croft/core/http`",
-    replace: "`useApiQuery` (`apps/web/src/api`) + `requestJson` from `@croft/core/http`",
+    find: "`apiClient` + `useApiQuery` + `QueryView` (`apps/web/src/api`), `@croft/core/http`",
+    replace: "`useApiQuery` + `QueryView` (`apps/web/src/api`), `@croft/core/http`",
   },
   {
     file: "AGENTS.md",
@@ -48,42 +38,63 @@ const AGENTS_EDITS: readonly TextEdit[] = [
   },
   {
     file: "apps/web/AGENTS.md",
-    find: /^- `src\/api\/client\.ts` is the only file[\s\S]*?`src\/api\/query\.ts`\.\n/mu,
+    find: "- `src/api/client.ts` is the only file that may `import type` from the API; read data with\n  `useApiQuery`",
     replace:
-      "- `src/api/`: data flows through `useApiQuery` in `src/api/query.ts`; put a typed client here\n  (built on `requestJson` from `@croft/core/http`) when a backend appears.\n",
+      "- Read APIs you do not control through `createOutsideSource`\n  (`src/features/stories/hacker-news.ts`); read data with `useApiQuery`",
+  },
+  {
+    file: "packages/contracts/AGENTS.md",
+    find: "Zod schemas that the API and the web app both check, so a form and its endpoint cannot disagree.",
+    replace:
+      "Zod schemas for what forms collect and the browser stores. An API you add later checks the same ones,\nso a form and its endpoint cannot disagree.",
   },
 ];
 
 const DOC_EDITS: readonly TextEdit[] = [
   {
     file: "docs/feature-map.md",
-    find: "`GET /api/greetings?name=` succeeds",
-    replace: "lookup resolves",
+    find: "`GET /api/stories?q=` succeeds",
+    replace: "Hacker News answers",
   },
   {
     file: "docs/feature-map.md",
-    find: "submit → `POST /api/greetings` 201",
-    replace: "submit resolves",
-  },
-  { file: "docs/feature-map.md", find: "| POST rejects ", replace: "| save rejects " },
-  {
-    file: "docs/feature-map.md",
-    find: /^API contract: [\s\S]*?`apps\/web\/src\/features\/greeting\/api\.ts`\.\n/mu,
-    replace:
-      "Data source: `apps/web/src/features/greeting/api.ts` computes greetings in the browser; swap in a\ntyped client from `apps/web/src/api/` when a backend exists.\n",
-  },
-  {
-    file: "docs/feature-map.md",
-    find: /^\| `apps\/api\/src\/routes\/greetings\.test\.ts` .*\n/mu,
+    find: /^\| saved list missing .*\n/mu,
     replace: "",
+  },
+  {
+    file: "docs/feature-map.md",
+    find: "`GET /api/saved-stories` succeeds",
+    replace: "something saved",
+  },
+  {
+    file: "docs/feature-map.md",
+    find: "save or remove is rejected",
+    replace: "the browser blocks storage",
+  },
+  {
+    file: "docs/feature-map.md",
+    find: /^API: `apps\/api\/src\/routes\/stories\.ts`[\s\S]*?`apps\/web\/src\/features\/stories\/api\.ts`\.\n/mu,
+    replace:
+      'Data: `apps/web/src/features/stories/api.ts` reads Hacker News from the browser and keeps saved stories\nin `localStorage["saved-stories"]`, checked by the schemas in `packages/contracts/src/stories.ts`.\n',
+  },
+  {
+    file: "docs/feature-map.md",
+    find: /^\| `apps\/api\/src\/routes\/stories\.test\.ts` .*\n/mu,
+    replace: "",
+  },
+  {
+    file: "docs/feature-map.md",
+    find: "`apps/api/src/stories/hacker-news.test.ts`",
+    replace: "`apps/web/src/features/stories/hacker-news.test.ts`",
   },
   { file: "docs/testing.md", find: /^\| API route .*\n/mu, replace: "" },
   { file: "docs/testing.md", find: "User journey across web + API", replace: "User journey" },
-  { file: "docs/testing.md", find: /^- API routes are exported Hono apps.*\n/mu, replace: "" },
+  { file: "docs/testing.md", find: /^- API routes come from .*\n/mu, replace: "" },
   {
     file: "docs/testing.md",
-    find: " on `:4173`,\nand starts the API on `:8787`. Every journey",
-    replace: " on `:4173`.\nEvery journey",
+    find: " on `:4173`,\nand starts the API on `:8787` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for\nHacker News. Import `test` from `apps/web/e2e/journey.ts`: it fails a journey on any console\nerror/warning or uncaught page error. Journeys share one running API, so each saves its own story.\n",
+    replace:
+      " on `:4173`.\nImport `test` from `apps/web/e2e/journey.ts`: it answers for Hacker News and fails a journey on any\nconsole error/warning or uncaught page error.\n",
   },
   {
     file: "docs/testing.md",
@@ -123,42 +134,60 @@ const CONFIG_EDITS: readonly TextEdit[] = [
   },
   {
     file: "apps/web/playwright.config.ts",
+    find: /^const HACKER_NEWS_URL = .*\n/mu,
+    replace: "",
+  },
+  {
+    file: "apps/web/playwright.config.ts",
     find: " The API runs alongside via its `start` script.",
     replace: "",
   },
   {
     file: "apps/web/playwright.config.ts",
-    find: /^ {4}\{\n {6}command: "bun run --cwd \.\.\/api start",[\s\S]*?^ {4}\},\n/mu,
+    find: /^ {4}\{\n {6}command: "bun \.\.\/api\/src\/stories\/hacker-news\.stand-in\.ts",[\s\S]*?^ {4}\},\n {4}\{\n {6}command: "bun run --cwd \.\.\/api start",[\s\S]*?^ {4}\},\n/mu,
     replace: "",
+  },
+  {
+    file: "apps/web/e2e/journey.ts",
+    find: 'import { expect, test as base } from "@playwright/test";\n',
+    replace:
+      'import { expect, test as base } from "@playwright/test";\nimport savedResponse from "../src/features/stories/hacker-news.fixture.json" with { type: "json" };\n',
+  },
+  {
+    file: "apps/web/e2e/journey.ts",
+    find: "/** Fails every journey on a console error, console warning or uncaught page error. */\nexport const test = base.extend<{ problems: string[] }>({\n",
+    replace: `/**
+ * Fails every journey on a console error, console warning or uncaught page error. Hacker News is
+ * answered here, so journeys never touch the network: "outage" fails and "nothing" finds nothing.
+ */
+export const test = base.extend<{ problems: string[] }>({
+  context: async ({ context }, runJourney) => {
+    await context.route("https://hn.algolia.com/**", (route) => {
+      const query = new URL(route.request().url()).searchParams.get("query");
+      return route.fulfill({
+        status: query === "outage" ? 503 : 200,
+        json: query === "nothing" ? { hits: [] } : savedResponse,
+      });
+    });
+    await runJourney(context);
+  },
+`,
+  },
+  {
+    file: HACKER_NEWS,
+    find: "/** Searches Hacker News stories. `baseUrl` lets the Playwright journeys use a local stand-in. */",
+    replace: "/** Searches Hacker News stories. */",
   },
 ];
 
-/** Every edit that turns the full-stack template into a web-only app, anchored on template text. */
-export const WEB_ONLY_EDITS: readonly TextEdit[] = [...AGENTS_EDITS, ...DOC_EDITS, ...CONFIG_EDITS];
-
-function matches(text: string, find: string | RegExp): boolean {
-  return find instanceof RegExp ? text.search(find) !== -1 : text.includes(find);
-}
-
-function applyEdit(root: string, edit: TextEdit): void {
-  const file = path.join(root, edit.file);
-  const text = readFileSync(file, "utf8");
-  if (!matches(text, edit.find)) {
-    throw new Error(
-      `--web-only: ${edit.file} no longer contains ${String(edit.find)}. Update packages/create-cloudcroft/src/web-only.ts to match the template.`,
-    );
-  }
-  writeFileSync(file, text.replace(edit.find, edit.replace));
-}
-
-/** Prunes `apps/api` and the Hono bridge from a freshly copied template and rewrites the docs. */
-export function applyWebOnly(root: string): void {
-  for (const removed of REMOVED_PATHS) {
-    if (!existsSync(path.join(root, removed))) {
-      throw new Error(`--web-only: template has no ${removed} to remove.`);
-    }
-    rmSync(path.join(root, removed), { recursive: true });
-  }
-  for (const edit of WEB_ONLY_EDITS) applyEdit(root, edit);
-  cpSync(OVERLAY_DIR, root, { recursive: true });
-}
+/** A single-page app without a backend: outside data and saved data both stay in the browser. */
+export const WEB_ONLY: Variant = {
+  flag: "--web-only",
+  moves: ["hacker-news.ts", "hacker-news.test.ts", "hacker-news.fixture.json"].map((name) => ({
+    from: `apps/api/src/stories/${name}`,
+    to: `apps/web/src/features/stories/${name}`,
+  })),
+  removes: ["apps/api", "apps/web/src/api/client.ts"],
+  edits: [...AGENTS_EDITS, ...DOC_EDITS, ...CONFIG_EDITS],
+  overlay: "web-only",
+};

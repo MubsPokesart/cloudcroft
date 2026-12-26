@@ -1,0 +1,50 @@
+import { assertBoundary } from "@croft/core/schema";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
+import { MIGRATIONS } from "./migrations.ts";
+
+const versionSchema = z.object({ user_version: z.number() });
+
+/** Applies the migrations this file has not had yet: all of them, or none if one fails. */
+function migrate(database: DatabaseSync, migrations: readonly string[]): void {
+  // Lock before reading the version, so two processes starting together cannot both migrate.
+  database.exec("BEGIN IMMEDIATE");
+  try {
+    const row = database.prepare("PRAGMA user_version").get();
+    const { user_version: version } = assertBoundary("database version", versionSchema, row);
+    if (version > migrations.length) {
+      throw new Error(`The database is at version ${version}, newer than this code knows about.`);
+    }
+    for (const sql of migrations.slice(version)) database.exec(sql);
+    if (database.prepare("PRAGMA foreign_key_check").all().length > 0) {
+      throw new Error("A migration left rows that point at missing rows.");
+    }
+    database.exec(`PRAGMA user_version = ${migrations.length}`);
+    database.exec("COMMIT");
+  } catch (error) {
+    // SQLite has already rolled back after some failures, such as a full disk.
+    if (database.isTransaction) database.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+/**
+ * Opens the SQLite file at `file`, creating it if needed, and brings it up to date. `":memory:"`
+ * gives a database that is gone once closed.
+ */
+export function openDatabase(file: string, migrations = MIGRATIONS): DatabaseSync {
+  if (file !== ":memory:") mkdirSync(path.dirname(file), { recursive: true });
+  // Foreign keys stay off while migrating: rebuilding a table would delete the rows that point at it.
+  const database = new DatabaseSync(file, { timeout: 5000, enableForeignKeyConstraints: false });
+  try {
+    database.exec("PRAGMA journal_mode = WAL");
+    migrate(database, migrations);
+    database.exec("PRAGMA foreign_keys = ON");
+    return database;
+  } catch (error) {
+    database.close();
+    throw error;
+  }
+}
