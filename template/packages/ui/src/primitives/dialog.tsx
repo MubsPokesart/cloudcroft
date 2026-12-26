@@ -1,8 +1,8 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { useContext, useState, type ComponentProps, type ReactNode } from "react";
+import { useContext, useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { inertWhileClosing } from "../lib/inert-while-closing.tsx";
-import { FormPending, SetSavingForms } from "../lib/pending.ts";
+import { FormPending, HoldDialogOpen } from "../lib/pending.ts";
 import type { StringClassName } from "../lib/types.ts";
 import { buttonVariants, type ButtonVariantProps } from "./button.tsx";
 
@@ -13,17 +13,23 @@ export type DialogProps = BaseDialog.Root.Props;
  * set it to `false` in `onSubmit`.
  */
 export function Dialog({ onOpenChange, ...props }: DialogProps) {
-  const [savingForms, setSavingForms] = useState(0);
+  const savingForms = useRef(0);
+  const holdOpen = () => {
+    savingForms.current += 1;
+    return () => {
+      savingForms.current -= 1;
+    };
+  };
   return (
-    <SetSavingForms value={setSavingForms}>
+    <HoldDialogOpen value={holdOpen}>
       <BaseDialog.Root
         {...props}
         onOpenChange={(open, details) => {
-          if (savingForms > 0) details.cancel();
+          if (!open && savingForms.current > 0) details.cancel();
           else onOpenChange?.(open, details);
         }}
       />
-    </SetSavingForms>
+    </HoldDialogOpen>
   );
 }
 
@@ -51,6 +57,8 @@ export function DialogContent({ title, description, children, className }: Dialo
         <BaseDialog.Popup
           data-slot="dialog"
           render={inertWhileClosing}
+          // React passes a submit from here on to a form that renders this dialog.
+          onSubmit={(event) => event.stopPropagation()}
           className={cn(
             "modal-motion flex w-full max-w-md flex-col gap-4 rounded-xl border border-border-subtle bg-surface-elevated p-6 text-content-primary shadow-elevated outline-none",
             className,

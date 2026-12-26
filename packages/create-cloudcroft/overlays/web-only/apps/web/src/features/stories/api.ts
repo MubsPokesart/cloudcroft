@@ -20,38 +20,27 @@ const logger = createLogger("stories");
 
 const searchStories = createStorySearch("https://hn.algolia.com/api/v1");
 
-/** Throws on an entry it cannot read. Treating it as missing would let a save erase it. */
+/** Counts an entry it cannot read as missing, so saving that story again replaces it. */
 function read(key: string): SavedStory | undefined {
   const text = localStorage.getItem(key);
   if (text === null) return undefined;
   const story = parseJson(`localStorage["${key}"]`, savedStorySchema, text);
-  if (!story.ok) throw story.error;
-  if (PREFIX + story.value.id !== key) throw new Error(`Another story is stored under "${key}".`);
-  return story.value;
-}
-
-/** Leaves out an entry it cannot read, so one bad entry does not hide the others. */
-function readForList(key: string): readonly SavedStory[] {
-  try {
-    const story = read(key);
-    return story === undefined ? [] : [story];
-  } catch (error) {
-    logger.warn("Left out a saved story", { key, message: String(error) });
-    return [];
-  }
+  if (story.ok && PREFIX + story.value.id === key) return story.value;
+  logger.warn("Ignored a saved story it cannot read", { key });
+  return undefined;
 }
 
 /**
  * Reads Hacker News from the browser and keeps saved stories in this browser, newest first. Rejects
- * when the browser blocks storage or is out of room, so the page never claims a save it lost. An
- * entry it cannot read is left out of the list and never replaced.
+ * when the browser blocks storage or is out of room, so the page never claims a save it lost.
  */
 export const storiesApi: StoriesApi = {
   search: (query) => searchStories(query),
   listSaved: async () =>
     Object.keys(localStorage)
       .filter((key) => key.startsWith(PREFIX))
-      .flatMap(readForList)
+      .map(read)
+      .filter((story) => story !== undefined)
       .toSorted((a, b) => b.savedAt.localeCompare(a.savedAt)),
   save: async (id, story) => {
     const key = PREFIX + id;

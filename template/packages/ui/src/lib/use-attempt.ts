@@ -1,5 +1,5 @@
 import { createLogger } from "@croft/core/logger";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const logger = createLogger("ui");
 
@@ -13,10 +13,13 @@ export interface Attempt {
 /** One action at a time, with the outcome of the last one. Failures are logged, not thrown. */
 export function useAttempt(): Attempt {
   const [status, setStatus] = useState<Attempt["status"]>("idle");
+  // A second click can arrive before React has rendered the first.
+  const running = useRef(false);
   return {
     status,
     run: async (action) => {
-      if (status === "pending") return false;
+      if (running.current) return false;
+      running.current = true;
       setStatus("pending");
       try {
         await action();
@@ -28,6 +31,8 @@ export function useAttempt(): Attempt {
         });
         setStatus("failed");
         return false;
+      } finally {
+        running.current = false;
       }
     },
     reset: () => setStatus("idle"),

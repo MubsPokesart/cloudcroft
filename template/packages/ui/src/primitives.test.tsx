@@ -140,6 +140,11 @@ describe("Form inside a Dialog", () => {
     await user.click(screen.getByRole("button", { name: "New owner" }));
     await user.type(await screen.findByRole("textbox", { name: "Owner" }), "{Enter}");
     expect(addOwner).toHaveBeenCalledTimes(2);
+
+    const owner = screen.getByRole<HTMLInputElement>("textbox", { name: "Owner" });
+    owner.setCustomValidity("The browser refuses this.");
+    await user.type(owner, "{Enter}");
+    expect(addOwner).toHaveBeenCalledTimes(2);
     expect(saveProject).not.toHaveBeenCalled();
   });
 
@@ -165,6 +170,40 @@ describe("Form inside a Dialog", () => {
     await act(async () => saving.resolve());
     await user.keyboard("{Escape}");
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("Dialog closed before its form has saved", () => {
+  function QuickAdd({ onSave }: { readonly onSave: () => Promise<void> }) {
+    const [open, setOpen] = useState(false);
+    const save = (): Promise<void> => {
+      setOpen(false);
+      return onSave();
+    };
+    return (
+      <Dialog open={open} onOpenChange={(next) => setOpen(next)}>
+        <DialogTrigger>Add</DialogTrigger>
+        <DialogContent title="Add a task">
+          <Form schema={z.object({})} onSubmit={save}>
+            <SubmitButton>Save</SubmitButton>
+          </Form>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  it("opens again and can be dismissed while that save is still running", async () => {
+    const user = userEvent.setup();
+    const saving = deferred();
+    render(<QuickAdd onSave={() => saving.promise} />);
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(await screen.findByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByRole("dialog", { name: "Add a task" })).toBeDefined();
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await act(async () => saving.resolve());
   });
 });
 
@@ -401,7 +440,12 @@ describe("ConfirmDialog", () => {
       expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })),
     );
 
-    await user.dblClick(screen.getByRole("button", { name: "Delete project" }));
+    const confirm = screen.getByRole("button", { name: "Delete project" });
+    act(() => {
+      confirm.click();
+      confirm.click();
+    });
+    await user.click(confirm);
     await user.keyboard("{Escape}");
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(dialog.isConnected).toBe(true);

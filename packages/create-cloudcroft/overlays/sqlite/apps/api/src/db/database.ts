@@ -43,8 +43,6 @@ export function openDatabase(file: string, migrations = MIGRATIONS): DatabaseSyn
   const database = new DatabaseSync(file, { timeout: 5000, enableForeignKeyConstraints: false });
   try {
     migrate(database, migrations);
-    // After migrating: on a new file, this fails at once if another process holds the lock.
-    database.exec("PRAGMA journal_mode = WAL");
     database.exec("PRAGMA foreign_keys = ON");
     return database;
   } catch (error) {

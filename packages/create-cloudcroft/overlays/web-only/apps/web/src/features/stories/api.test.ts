@@ -7,6 +7,7 @@ const signal = AbortSignal.timeout(10_000);
 beforeEach(() => vi.useFakeTimers({ toFake: ["Date"] }));
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   localStorage.clear();
 });
 
@@ -35,12 +36,19 @@ describe("storiesApi", () => {
   it.each([
     { id: "1", title: "From an older version" },
     { ...STORY, id: "2", savedAt: "2026-01-02T03:04:05Z" },
-  ])("leaves out an entry it cannot trust, and refuses to replace it: %j", async (entry) => {
-    const stored = JSON.stringify(entry);
-    localStorage.setItem("saved-story:1", stored);
+  ])("leaves out an entry it cannot trust until the story is saved again: %j", async (entry) => {
+    localStorage.setItem("saved-story:1", JSON.stringify(entry));
     await storiesApi.save("3", STORY);
     await expect(storiesApi.listSaved(signal)).resolves.toMatchObject([{ id: "3" }]);
-    await expect(storiesApi.save("1", STORY)).rejects.toThrow("saved-story:1");
-    expect(localStorage.getItem("saved-story:1")).toBe(stored);
+    await storiesApi.save("1", STORY);
+    await expect(storiesApi.listSaved(signal)).resolves.toHaveLength(2);
+  });
+
+  it("rejects when the browser blocks reading, instead of listing nothing", async () => {
+    const getItem = (): string => {
+      throw new Error("Blocked");
+    };
+    vi.stubGlobal("localStorage", { "saved-story:1": "", getItem });
+    await expect(storiesApi.listSaved(signal)).rejects.toThrow("Blocked");
   });
 });

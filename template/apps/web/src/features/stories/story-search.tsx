@@ -108,6 +108,7 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
                 <ResultRow
                   key={story.id}
                   story={story}
+                  now={now}
                   isSaved={saved !== undefined}
                   canSave={isUpToDate(savedStories)}
                   onOpen={() => setDialog({ story: saved ?? story, open: true })}
@@ -132,13 +133,13 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
 
 interface ResultRowProps {
   readonly story: Story;
+  readonly now: number;
   readonly isSaved: boolean;
   readonly canSave: boolean;
   readonly onOpen: () => void;
 }
 
-function ResultRow({ story, isSaved, canSave, onOpen }: ResultRowProps) {
-  const now = useNow();
+function ResultRow({ story, now, isSaved, canSave, onOpen }: ResultRowProps) {
   return (
     <li className="flex items-center justify-between gap-4 py-3">
       <div className="flex min-w-0 flex-col gap-1">

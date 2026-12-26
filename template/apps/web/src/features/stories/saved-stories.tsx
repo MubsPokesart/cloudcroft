@@ -23,6 +23,7 @@ import { SaveStoryDialog } from "./save-story-dialog.tsx";
 export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const savedStories = useSavedStories(api);
+  const now = useNow();
   const [chosen, setChosen] = useState<SavedStory | null>(null);
   const [open, setOpen] = useState<"edit" | "remove" | null>(null);
   const queryClient = useQueryClient();
@@ -62,6 +63,7 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
               <SavedRow
                 key={story.id}
                 story={story}
+                now={now}
                 canChange={isUpToDate(savedStories)}
                 onChoose={(action) => choose(story, action)}
               />
@@ -95,12 +97,12 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
 
 interface SavedRowProps {
   readonly story: SavedStory;
+  readonly now: number;
   readonly canChange: boolean;
   readonly onChoose: (action: "edit" | "remove") => void;
 }
 
-function SavedRow({ story, canChange, onChoose }: SavedRowProps) {
-  const now = useNow();
+function SavedRow({ story, now, canChange, onChoose }: SavedRowProps) {
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">

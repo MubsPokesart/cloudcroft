@@ -1,10 +1,11 @@
 import { Form as BaseForm } from "@base-ui/react/form";
+import { useExternalSyncEffect } from "@croft/core/react";
 import { parseBoundary } from "@croft/core/schema";
 import { useContext, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { $ZodType, output } from "zod/v4/core";
 import { cn } from "../lib/cn.ts";
-import { FormPending, SetSavingForms } from "../lib/pending.ts";
+import { FormPending, HoldDialogOpen } from "../lib/pending.ts";
 import { useAttempt } from "../lib/use-attempt.ts";
 import { Button, type ButtonProps } from "./button.tsx";
 import { fieldErrorClassName } from "./field.tsx";
@@ -40,7 +41,8 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const { status, run, reset } = useAttempt();
-  const setSavingForms = useContext(SetSavingForms);
+  const holdDialogOpen = useContext(HoldDialogOpen);
+  useExternalSyncEffect(status === "pending" ? holdDialogOpen : null, (hold) => hold?.());
 
   const submit = (values: BaseForm.Values): void => {
     if (status === "pending") return;
@@ -56,11 +58,10 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
       return;
     }
     setFormError(null);
-    setSavingForms((count) => count + 1);
     void run(async () => {
       const refusal = await onSubmit(parsed.value);
       if (refusal) show(Object.entries(refusal.errors));
-    }).finally(() => setSavingForms((count) => count - 1));
+    });
   };
 
   return (
@@ -72,8 +73,6 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
         onSubmitCapture={(event) => {
           if (event.target === event.currentTarget) flushSync(() => setErrors({}));
         }}
-        // React passes a submit from a dialog on to the form that renders the dialog.
-        onSubmit={(event) => event.stopPropagation()}
         onFormSubmit={submit}
         className={cn("flex flex-col gap-4", className)}
       >
