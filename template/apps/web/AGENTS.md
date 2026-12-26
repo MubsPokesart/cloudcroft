@@ -11,6 +11,8 @@ Vite + React 19 (React Compiler) SPA with TanStack Router and Query. Rules in `.
   `useApiQuery` (`src/api/query.ts`) and show it with `QueryView` (`src/api/query-view.tsx`).
 - `src/dev/`: dev-only `/showcase` and `/prototypes/$slug`, stripped from production builds.
 - `src/env.ts` is the only reader of `import.meta.env`.
+- `sideEffects` in `package.json` drops unused modules from the build. List any file imported only
+  for its effect (`import "./instrument.ts"`), or it runs in dev and is missing in production.
 - Memoization is the compiler's job: skip `useMemo`/`useCallback` unless a profile proves need.
 
 Commands (from this folder): `bun run dev`, `bun run test`, `bun run typecheck`, `bun run e2e`.

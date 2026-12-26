@@ -1,6 +1,8 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { useContext } from "react";
 import { CheckIcon } from "../lib/check-icon.tsx";
 import { cn } from "../lib/cn.ts";
+import { FormPending } from "../lib/pending.ts";
 
 export interface SelectOption<V extends string> {
   readonly label: string;
@@ -36,6 +38,7 @@ export function Select<V extends string>({
   disabled,
   className,
 }: SelectProps<V>) {
+  const saving = useContext(FormPending);
   return (
     <BaseSelect.Root<V>
       items={options}
@@ -43,11 +46,12 @@ export function Select<V extends string>({
       {...(defaultValue === undefined ? {} : { defaultValue })}
       {...(onValueChange ? { onValueChange: (next: V | null) => onValueChange(next) } : {})}
       disabled={disabled}
+      readOnly={saving}
     >
       <BaseSelect.Trigger
         data-slot="select"
         className={cn(
-          "pressable flex h-10 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-border-danger",
+          "pressable flex h-10 pointer-coarse:min-h-11 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-border-danger",
           className,
         )}
       >
@@ -68,7 +72,7 @@ export function Select<V extends string>({
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 rounded-md py-1.5 pr-4 pl-2 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-muted"
+                  className="grid cursor-default pointer-coarse:min-h-11 grid-cols-[1rem_1fr] items-center gap-2 rounded-md py-1.5 pr-4 pl-2 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-muted"
                 >
                   <BaseSelect.ItemIndicator className="col-start-1 text-content-accent">
                     <CheckIcon />

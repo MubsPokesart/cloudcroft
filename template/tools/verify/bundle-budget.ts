@@ -123,6 +123,12 @@ export function formatReport(report: BudgetReport): string {
     const size = `${line.kB.toFixed(2)} kB`.padStart(10);
     return `  ${status} ${line.label.padEnd(8)} ${size} / ${line.limitKb} kB  (${line.detail})`;
   });
+  if (report.lines.some((line) => line.kB > line.limitKb && line.label.endsWith("JS"))) {
+    rows.push(
+      "  fix  load code a page does not need at first with `lazyRouteComponent`, as",
+      "       apps/web/src/features/stories/story-search.tsx does with its save dialog",
+    );
+  }
   const leaks =
     report.devLeaks.length === 0
       ? ["  ok   no src/dev/** modules in the production manifest"]

@@ -1,4 +1,4 @@
-import { webUrl } from "@croft/contracts";
+import { storyParamsSchema, webUrl } from "@croft/contracts";
 import { createOutsideSource } from "@croft/core/http";
 import { createLogger } from "@croft/core/logger";
 import { z } from "zod/mini";
@@ -9,7 +9,7 @@ const FIVE_MINUTES_MS = 300_000;
 const searchResponseSchema = z.object({
   hits: z.array(
     z.object({
-      objectID: z.string(),
+      objectID: storyParamsSchema.shape.id,
       title: z.string(),
       // Text posts such as "Ask HN" have no link of their own.
       url: z.nullish(z.string()),

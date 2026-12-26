@@ -1,3 +1,5 @@
+import { z } from "zod/mini";
+
 /** The one place that decides how this app writes dates and numbers. */
 const LOCALE = "en-US";
 
@@ -14,12 +16,19 @@ const AGO_UNITS = [
   { unit: "minute", ms: MINUTE_MS },
 ] as const;
 
+const daySchema = z.iso.date();
+const momentSchema = z.iso.datetime({ offset: true });
+
 /** A point in time: a `Date`, epoch milliseconds, or an ISO string with an offset. */
 export type Instant = Date | number | string;
 
 function toDate(instant: Instant): Date {
   const date = new Date(instant);
-  if (Number.isNaN(date.getTime())) throw new RangeError(`Not a date: "${String(instant)}".`);
+  // `Date` reads February 30 as March 2 and guesses a missing offset, so text is checked first.
+  const isMoment = typeof instant !== "string" || momentSchema.safeParse(instant).success;
+  if (!isMoment || Number.isNaN(date.getTime())) {
+    throw new RangeError(`Not a date: "${String(instant)}".`);
+  }
   return date;
 }
 
@@ -33,10 +42,9 @@ function plainSpaces(text: string): string {
  * same day in every time zone. Use `formatDateTime` for moments. Throws for a day that does not exist.
  */
 export function formatDay(day: string): string {
-  const date = toDate(`${day}T00:00:00Z`);
-  // JavaScript reads February 30 as March 2.
-  if (!date.toISOString().startsWith(day)) throw new RangeError(`Not a date: "${day}".`);
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "UTC" }).format(date);
+  if (!daySchema.safeParse(day).success) throw new RangeError(`Not a date: "${day}".`);
+  const format = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeZone: "UTC" });
+  return format.format(new Date(day));
 }
 
 /**

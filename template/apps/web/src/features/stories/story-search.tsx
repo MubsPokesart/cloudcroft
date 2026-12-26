@@ -9,7 +9,7 @@ import { storiesApi, type StoriesApi, type Story } from "./api.ts";
 import { useSavedStories } from "./queries.ts";
 import { NewTabSwitch, StoryLink } from "./story-link.tsx";
 
-// Downloaded when first opened, which keeps the first visit small.
+// Downloaded with the first results, which keeps the first visit small.
 const SaveStoryDialog = lazyRouteComponent(
   () => import("./save-story-dialog.tsx"),
   "SaveStoryDialog",
@@ -63,11 +63,22 @@ function SearchForm({ query, onSearch }: Pick<StorySearchProps, "query" | "onSea
 }
 
 function Results({ query, api }: { readonly query: string; readonly api: StoriesApi }) {
+  const [dialog, setDialog] = useState<{ story: Story | SavedStory; open: boolean } | null>(null);
   const results = useApiQuery({
     queryKey: ["stories", "search", query],
-    queryFn: (signal) => api.search(query, signal),
+    queryFn: (signal) => {
+      void SaveStoryDialog.preload?.();
+      return api.search(query, signal);
+    },
   });
   const savedStories = useSavedStories(api);
+
+  const openDialog = async (story: Story | SavedStory): Promise<void> => {
+    // Waiting here, not while rendering, avoids a React error that `lazyRouteComponent` logs.
+    await SaveStoryDialog.preload?.();
+    setDialog({ story, open: true });
+  };
+
   return (
     <>
       {savedStories.isError ? (
@@ -101,35 +112,36 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
             {stories.map((story) => (
               <ResultRow
                 key={story.id}
-                api={api}
                 story={story}
                 saved={savedStories.data?.find(({ id }) => id === story.id)}
                 canSave={savedStories.isSuccess}
+                onOpen={(shown) => void openDialog(shown)}
               />
             ))}
           </ul>
         )}
       </QueryView>
+      {dialog === null ? null : (
+        <SaveStoryDialog
+          key={dialog.story.id}
+          api={api}
+          story={dialog.story}
+          open={dialog.open}
+          onOpenChange={(open: boolean) => setDialog({ ...dialog, open })}
+        />
+      )}
     </>
   );
 }
 
 interface ResultRowProps {
-  readonly api: StoriesApi;
   readonly story: Story;
   readonly saved: SavedStory | undefined;
   readonly canSave: boolean;
+  readonly onOpen: (story: Story | SavedStory) => void;
 }
 
-function ResultRow({ api, story, saved, canSave }: ResultRowProps) {
-  const [dialog, setDialog] = useState<"never opened" | "open" | "closed">("never opened");
-
-  const openDialog = async (): Promise<void> => {
-    // Waiting here, not while rendering, avoids a React error that `lazyRouteComponent` logs.
-    await SaveStoryDialog.preload?.();
-    setDialog("open");
-  };
-
+function ResultRow({ story, saved, canSave, onOpen }: ResultRowProps) {
   return (
     <li className="flex items-center justify-between gap-4 py-3">
       <div className="flex min-w-0 flex-col gap-1">
@@ -146,19 +158,10 @@ function ResultRow({ api, story, saved, canSave }: ResultRowProps) {
         disabled={!canSave}
         aria-haspopup="dialog"
         aria-label={`${saved === undefined ? "Save" : "Edit saved"} story: ${story.title}`}
-        onClick={() => void openDialog()}
+        onClick={() => onOpen(saved ?? story)}
       >
         {saved === undefined ? "Save" : "Edit"}
       </Button>
-      {dialog === "never opened" ? null : (
-        <SaveStoryDialog
-          api={api}
-          story={saved ?? story}
-          note={saved?.note ?? ""}
-          open={dialog === "open"}
-          onOpenChange={(next: boolean) => setDialog(next ? "open" : "closed")}
-        />
-      )}
     </li>
   );
 }

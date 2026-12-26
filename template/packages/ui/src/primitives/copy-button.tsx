@@ -20,25 +20,27 @@ export function CopyButton({
   variant = "secondary",
   ...props
 }: CopyButtonProps) {
-  const [result, setResult] = useState<keyof typeof RESULT_TEXT | null>(null);
-  useTimeout(() => setResult(null), result === null ? null : RESULT_MS);
+  const [status, setStatus] = useState<"idle" | "copying" | keyof typeof RESULT_TEXT>("idle");
+  const resultText = status === "idle" || status === "copying" ? null : RESULT_TEXT[status];
+  useTimeout(() => setStatus("idle"), resultText === null ? null : RESULT_MS);
 
   const copy = async (): Promise<void> => {
-    setResult(null);
+    if (status === "copying") return;
+    setStatus("copying");
     try {
       await navigator.clipboard.writeText(value);
-      setResult("copied");
+      setStatus("copied");
     } catch {
-      setResult("failed");
+      setStatus("failed");
     }
   };
 
   return (
     <>
       <Button variant={variant} onClick={() => void copy()} {...props}>
-        {result === null ? children : RESULT_TEXT[result]}
+        {resultText ?? children}
       </Button>
-      <output className="sr-only">{result === null ? "" : RESULT_TEXT[result]}</output>
+      <output className="sr-only">{resultText}</output>
     </>
   );
 }

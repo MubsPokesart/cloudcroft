@@ -1,4 +1,4 @@
-export { longText, shortText, webUrl } from "./blocks.ts";
+export { formNumber, longText, shortText, webUrl } from "./blocks.ts";
 export {
   savedStorySchema,
   saveStorySchema,

@@ -122,8 +122,8 @@ describe("StorySearch", () => {
     const dialog = await openSaveDialog();
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     expect((await screen.findByRole("alert")).textContent).toContain("saving is off");
-    const save = await screen.findByRole("button", { name: "Save story: Bun 1.0" });
-    expect(save.hasAttribute("disabled")).toBe(true);
+    const edit = await screen.findByRole("button", { name: "Edit saved story: Bun 1.0" });
+    expect(edit.hasAttribute("disabled")).toBe(true);
   });
 
   it.each([
@@ -141,6 +141,26 @@ describe("StorySearch", () => {
 });
 
 describe("SavedStories", () => {
+  it("shows an edited note when reading the list again fails, and blocks further edits", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([SAVED])
+      .mockRejectedValue(new Error("down"));
+    renderPage(<SavedStories api={{ ...createFakeApi([SAVED]), listSaved }} />);
+    const more = await screen.findByRole("button", { name: "More actions: Bun 1.0" });
+    await userEvent.click(more);
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Edit" }));
+    await userEvent.type(await screen.findByRole("textbox", { name: "Note" }), " to read");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Benchmarks to read")).toBeDefined();
+    expect((await screen.findByRole("alert")).textContent).toContain("may be out of date");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await userEvent.click(more);
+    const edit = await screen.findByRole("menuitem", { name: "Edit" });
+    expect(edit.getAttribute("aria-disabled")).toBe("true");
+  });
+
   it("removes a story after confirmation and moves focus to the heading", async () => {
     renderPage(<SavedStories api={createFakeApi([SAVED])} />);
     await userEvent.click(await screen.findByRole("button", { name: "More actions: Bun 1.0" }));

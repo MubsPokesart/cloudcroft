@@ -1,5 +1,5 @@
 import { savedStorySchema, type SavedStory, type SaveStory } from "@croft/contracts";
-import { parseJson } from "@croft/core/schema";
+import { assertBoundary, parseJson } from "@croft/core/schema";
 import { z } from "zod/mini";
 import { createStorySearch, type StoryResults } from "./hacker-news.ts";
 
@@ -41,7 +41,9 @@ export const storiesApi: StoriesApi = {
   save: async (id, story) => {
     const stories = read();
     const existing = stories.find((saved) => saved.id === id);
-    const next = { ...story, id, savedAt: existing?.savedAt ?? new Date().toISOString() };
+    const savedAt = existing?.savedAt ?? new Date().toISOString();
+    // One story that `read` cannot read back would lock the whole list.
+    const next = assertBoundary("saved story", savedStorySchema, { ...story, id, savedAt });
     write(
       existing === undefined
         ? [next, ...stories]

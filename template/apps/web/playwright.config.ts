@@ -38,7 +38,7 @@ export default defineConfig({
     },
     {
       command: "bun run build && bun run preview",
-      env: { API_TARGET: API_URL },
+      env: { API_TARGET: API_URL, VITE_API_URL: WEB_URL },
       url: WEB_URL,
       reuseExistingServer: false,
       timeout: 120_000,

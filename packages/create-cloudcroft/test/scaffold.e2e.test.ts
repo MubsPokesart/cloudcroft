@@ -167,6 +167,14 @@ for (const variant of VARIANTS) {
       10 * MINUTE,
     );
 
+    // The app's own tests run on Node, which never had trouble with a file name without a folder.
+    test.if(variant.database)("opens a bare database file name under Bun", () => {
+      const module = path.join(appDirOf(variant), "apps/api/src/db/database.ts");
+      const script = `const { openDatabase } = await import(${JSON.stringify(module)}); openDatabase("bare.db").close();`;
+      expectSuccess(workDir, [process.execPath, "-e", script]);
+      expect(existsSync(path.join(workDir, "bare.db"))).toBe(true);
+    });
+
     test("keeps the working tree clean after every gate", () => {
       expect(expectSuccess(appDirOf(variant), ["git", "status", "--porcelain"])).toBe("");
     });

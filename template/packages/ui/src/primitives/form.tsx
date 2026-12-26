@@ -31,8 +31,9 @@ export interface FormProps<S extends $ZodType> {
 }
 
 /**
- * A form checked by a flat object schema. Inputs give text, so a number is `z.coerce.number()`. An invalid submit shows each message on its field and
- * moves focus to the first one; a valid submit can only run once at a time.
+ * A form checked by a flat object schema. An invalid submit shows each message on its field and
+ * moves focus to the first one. A valid submit runs once at a time, with the fields read-only until
+ * it ends. Inputs give text, so check a number with `formNumber` from `@croft/contracts`.
  */
 export function Form<S extends $ZodType>({ schema, onSubmit, children, className }: FormProps<S>) {
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -41,6 +42,7 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
   const holdDialogOpen = useContext(HoldDialogOpen);
 
   const submit = (values: BaseForm.Values): void => {
+    if (status === "pending") return;
     const show = (messages: readonly (readonly [name: string, message: string])[]): void => {
       // Reversed, so the first message for a field wins.
       setErrors(Object.fromEntries(messages.toReversed()));

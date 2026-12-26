@@ -139,7 +139,7 @@ const CONFIG_EDITS: readonly TextEdit[] = [
   },
   {
     file: "apps/web/playwright.config.ts",
-    find: "      env: { API_TARGET: API_URL },\n",
+    find: "      env: { API_TARGET: API_URL, VITE_API_URL: WEB_URL },\n",
     replace: "",
   },
   {
@@ -149,9 +149,8 @@ const CONFIG_EDITS: readonly TextEdit[] = [
   },
   {
     file: "apps/web/src/api/query.ts",
-    find: "      queries: { staleTime: 30_000, retry: shouldRetry, refetchOnWindowFocus: false },",
-    replace:
-      "      // `createOutsideSource` already retries.\n      queries: { staleTime: 30_000, retry: false, refetchOnWindowFocus: false },",
+    find: "        retry: shouldRetry,\n",
+    replace: "        // `createOutsideSource` already retries.\n        retry: false,\n",
   },
   {
     file: "apps/web/playwright.config.ts",

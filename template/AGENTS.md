@@ -49,7 +49,7 @@ Each error names its fix. Use the approved replacement instead of suppressing.
 | Features stay separate     | share via `apps/web/src/shared` or `packages/core`                                     | `depcruise/features-stay-separate`                                                                          |
 | Prod never imports dev     | register in `apps/web/src/dev-registry.ts`                                             | `depcruise/no-prod-import-dev`                                                                              |
 | No cycles                  | extract shared types (`apps/web/src/dev-types.ts`)                                     | `depcruise/no-circular`                                                                                     |
-| Small bundles              | lazy routes, lean deps                                                                 | `tools/verify/bundle-budget.ts`                                                                             |
+| Small bundles              | lazy routes (50 kB each on top of the first visit), lean deps                          | `tools/verify/bundle-budget.ts`                                                                             |
 
 Suppression format (unused or expired ones fail the lint):
 `// oxlint-disable-next-line <rule> -- reason: <why> | expires: YYYY-MM-DD | approved-by: @handle`

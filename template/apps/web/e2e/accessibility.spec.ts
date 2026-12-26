@@ -29,7 +29,7 @@ for (const { colorScheme, title } of THEMES) {
 
     await page.goto("/?q=typescript");
     const row = page.getByRole("listitem").filter({ hasText: title });
-    await row.getByRole("button", { name: /^Save story/u }).click();
+    await row.getByRole("button", { name: /^(?:Save|Edit saved) story/u }).click();
     const dialog = page.getByRole("dialog", { name: "Save story" });
     await expect(dialog).toBeVisible();
     expect(await violations(page)).toStrictEqual([]);

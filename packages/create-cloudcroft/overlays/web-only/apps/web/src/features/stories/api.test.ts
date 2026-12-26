@@ -19,6 +19,12 @@ describe("storiesApi", () => {
     await expect(storiesApi.listSaved(signal)).resolves.toMatchObject([{ id: "1" }]);
   });
 
+  it("refuses a story it could not read back", async () => {
+    await storiesApi.save("1", STORY);
+    await expect(storiesApi.save("not-a-number", STORY)).rejects.toThrow("Unknown story.");
+    await expect(storiesApi.listSaved(signal)).resolves.toHaveLength(1);
+  });
+
   it("refuses to work on a list it cannot read instead of erasing it", async () => {
     const stored = JSON.stringify([{ id: "1", title: "From an older version" }]);
     localStorage.setItem("saved-stories", stored);

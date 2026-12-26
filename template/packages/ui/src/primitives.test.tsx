@@ -80,6 +80,7 @@ describe("Dialog", () => {
             <Field name="name" label="Name">
               <Input />
             </Field>
+            <Checkbox name="pinned">Pin it</Checkbox>
             <DialogClose>Cancel</DialogClose>
           </Form>
         </DialogContent>
@@ -87,12 +88,16 @@ describe("Dialog", () => {
     );
     await user.click(screen.getByRole("button", { name: "Rename" }));
     const name = await screen.findByRole("textbox", { name: "Name" });
-    await user.type(name, "Croft{Enter}");
+    await user.type(name, "Croft{Enter}{Enter}");
+    await user.type(name, " typed too late");
+    await user.click(screen.getByRole("checkbox", { name: "Pin it" }));
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     await user.keyboard("{Escape}");
     saving.reject(new Error("offline"));
     expect(await screen.findByRole("alert")).toBeDefined();
     expect(screen.getByDisplayValue("Croft")).toBe(name);
+    const pinned = screen.getByRole("checkbox", { name: "Pin it" });
+    expect(pinned.getAttribute("aria-checked")).toBe("false");
 
     await user.keyboard("{Escape}");
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

@@ -55,7 +55,7 @@ export function MenuItem({ children, onClick, tone = "plain", disabled = false }
       disabled={disabled}
       onClick={() => onClick()}
       className={cn(
-        "flex cursor-default items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-muted",
+        "flex cursor-default pointer-coarse:min-h-11 items-center gap-2 rounded-md px-2.5 py-1.5 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-muted",
         tone === "danger" && "text-content-danger",
       )}
     >

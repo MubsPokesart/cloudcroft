@@ -1,6 +1,7 @@
 import { Input as BaseInput } from "@base-ui/react/input";
-import type { ComponentProps } from "react";
+import { useContext, type ComponentProps } from "react";
 import { cn } from "../lib/cn.ts";
+import { FormPending } from "../lib/pending.ts";
 import type { StringClassName } from "../lib/types.ts";
 
 export const fieldClassName =
@@ -8,8 +9,14 @@ export const fieldClassName =
 
 export type InputProps = StringClassName<ComponentProps<typeof BaseInput>>;
 
-export function Input({ className, ...props }: InputProps) {
+export function Input({ className, readOnly = false, ...props }: InputProps) {
+  const saving = useContext(FormPending);
   return (
-    <BaseInput data-slot="input" className={cn(fieldClassName, "h-10", className)} {...props} />
+    <BaseInput
+      data-slot="input"
+      className={cn(fieldClassName, "h-10 pointer-coarse:min-h-11", className)}
+      readOnly={readOnly || saving}
+      {...props}
+    />
   );
 }

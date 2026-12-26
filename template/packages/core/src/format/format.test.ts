@@ -9,9 +9,12 @@ describe("formatDay", () => {
     expect(formatDay("2026-03-08")).toBe("Mar 8, 2026");
   });
 
-  it.each(["2026-02-29", "tomorrow"])("refuses %s instead of naming another day", (day) => {
-    expect(() => formatDay(day)).toThrow(`Not a date: "${day}`);
-  });
+  it.each(["2026-02-29", "2026-03", "tomorrow"])(
+    "refuses %s instead of naming another day",
+    (day) => {
+      expect(() => formatDay(day)).toThrow(`Not a date: "${day}`);
+    },
+  );
 });
 
 describe("formatDateTime", () => {
@@ -51,9 +54,12 @@ describe("formatTimeAgo", () => {
     expect(formatTimeAgo(instant, NOW)).toBe(expected);
   });
 
-  it("refuses text that is not a date instead of calling it recent", () => {
-    expect(() => formatTimeAgo("soon", NOW)).toThrow('Not a date: "soon"');
-  });
+  it.each(["soon", "2026-02-30T12:00:00Z", "2026-03-08T12:00:00"])(
+    "refuses %s instead of guessing a moment",
+    (text) => {
+      expect(() => formatTimeAgo(text, NOW)).toThrow(`Not a date: "${text}"`);
+    },
+  );
 });
 
 describe("formatNumber", () => {

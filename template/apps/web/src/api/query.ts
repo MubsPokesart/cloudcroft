@@ -8,7 +8,14 @@ function shouldRetry(failureCount: number, error: Error): boolean {
 export function createQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
-      queries: { staleTime: 30_000, retry: shouldRetry, refetchOnWindowFocus: false },
+      queries: {
+        staleTime: 30_000,
+        retry: shouldRetry,
+        refetchOnWindowFocus: false,
+        // The default waits for a connection without a word. This fails, so the page can say so.
+        networkMode: "always",
+        refetchOnReconnect: true,
+      },
     },
   });
 }

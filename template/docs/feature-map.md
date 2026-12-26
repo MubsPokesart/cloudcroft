@@ -23,28 +23,29 @@ An example feature that uses the shared pieces end to end. Replace it with your 
 
 Search (`/`):
 
-| State              | Trigger                                      | Visible result                                                                                    |
-| ------------------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| no search          | no `?q=`                                     | "Find something worth reading"                                                                    |
-| invalid            | submit an empty "Topic"                      | "Search is required." on the field, which gets focus                                              |
-| loading            | `?q=` set                                    | skeleton rows and a `status` reading "Loading"                                                    |
-| ready              | `GET /api/stories?q=` succeeds               | "Results" list: title link, points, comments, age, "Save" button                                  |
-| nothing found      | no matches                                   | "No stories found for “…”"                                                                        |
-| stale              | Hacker News is down but was read before      | "Hacker News is not answering. These results are from …" above the results                        |
-| failed             | Hacker News is down and nothing was read yet | alert "Could not search Hacker News." with "Try again"                                            |
-| saved              | dialog "Save story" submitted                | toast "Story saved"; the row says "Saved" and its button becomes "Edit"                           |
-| saved list missing | `GET /api/saved-stories` fails               | alert "Could not load your saved stories, so saving is off for now."; "Save" buttons are disabled |
+| State              | Trigger                                                        | Visible result                                                                                    |
+| ------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| no search          | no `?q=`                                                       | "Find something worth reading"                                                                    |
+| invalid            | submit an empty "Topic"                                        | "Search is required." on the field, which gets focus                                              |
+| loading            | `?q=` set                                                      | skeleton rows and a `status` reading "Loading"                                                    |
+| ready              | `GET /api/stories?q=` succeeds                                 | "Results" list: title link, points, comments, age, "Save" button                                  |
+| nothing found      | no matches                                                     | "No stories found for “…”"                                                                        |
+| stale              | Hacker News is down but was read before                        | "Hacker News is not answering. These results are from …" above the results                        |
+| failed             | Hacker News is down and nothing was read yet, or no connection | alert "Could not search Hacker News." with "Try again"                                            |
+| saved              | dialog "Save story" submitted                                  | toast "Story saved"; the row says "Saved" and its button becomes "Edit"                           |
+| saved list missing | `GET /api/saved-stories` fails                                 | alert "Could not load your saved stories, so saving is off for now."; "Save" buttons are disabled |
 
 Saved (`/saved`):
 
-| State   | Trigger                                      | Visible result                                                          |
-| ------- | -------------------------------------------- | ----------------------------------------------------------------------- |
-| empty   | nothing saved                                | "Nothing saved yet" with a link to the search                           |
-| ready   | `GET /api/saved-stories` succeeds            | "Saved" list: title link, note, "Copy link", "More" menu                |
-| copied  | "Copy link"                                  | the button reads "Copied", or "Could not copy" when the browser refuses |
-| editing | "More" → "Edit"                              | dialog "Save story" with the current title and note                     |
-| removed | "More" → "Remove" → "Remove story" confirmed | the story disappears and focus moves to the page heading                |
-| failed  | save or remove is rejected                   | the dialog stays open with "That did not go through. Try again."        |
+| State       | Trigger                                      | Visible result                                                               |
+| ----------- | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| empty       | nothing saved                                | "Nothing saved yet" with a link to the search                                |
+| ready       | `GET /api/saved-stories` succeeds            | "Saved" list: title link, note, "Copy link", "More" menu                     |
+| copied      | "Copy link"                                  | the button reads "Copied", or "Could not copy" when the browser refuses      |
+| editing     | "More" → "Edit"                              | dialog "Save story" with the current title and note                          |
+| removed     | "More" → "Remove" → "Remove story" confirmed | the story disappears and focus moves to the page heading                     |
+| failed      | save or remove is rejected                   | the dialog stays open with "That did not go through. Try again."             |
+| out of date | reading the list again fails                 | the list stays, with an alert that it may be out of date; "Edit" is disabled |
 
 Both pages have the switch "Open stories in a new tab", stored in
 `localStorage["stories-open-new-tab"]`. If the browser blocks storage, a toast says so.

@@ -32,7 +32,7 @@ function breakDoc(doc: AgentDoc): AgentDoc {
     ],
     ["CLAUDE.md", "See AGENTS.md\n"],
     ["DESIGN.md", `${doc.text}\nUse \`--no-such-token\`.\n`],
-    ["packages/core/AGENTS.md", `${doc.text}${"filler\n".repeat(20)}`],
+    ["packages/core/AGENTS.md", "filler\n".repeat(26)],
     [".agents/skills/garden/SKILL.md", doc.text.replace("disable-model-invocation: true\n", "")],
     [".agents/skills/review-pr/SKILL.md", doc.text.replace("name: review-pr", "name: review")],
   ]);
@@ -77,7 +77,7 @@ describe("agent docs", () => {
       "AGENTS.md: runs `bun run nope`, which the root package.json does not define",
       'CLAUDE.md: must contain exactly "@AGENTS.md\\n"',
       "DESIGN.md: cites `--no-such-token`, which packages/ui/src/tokens.css does not mention",
-      "packages/core/AGENTS.md: has 39 lines; keep it under 25",
+      "packages/core/AGENTS.md: has 26 lines; keep it under 25",
     ]);
   });
 });

@@ -16,6 +16,16 @@ export function longText(label: string, max = 2000) {
   return z.string(`${label} must be text.`).check(z.trim(), atMost(label, max));
 }
 
+/**
+ * A number typed into a form or sent as JSON. Empty text is an error, where `z.coerce.number()`
+ * would read 0. Add limits with `.check(z.minimum(1, "…"))`.
+ */
+export function formNumber(label: string) {
+  const error = `${label} must be a number.`;
+  const typed = z.string().check(z.trim(), z.minLength(1, error));
+  return z.pipe(z.pipe(z.union([typed, z.number()], error), z.transform(Number)), z.number(error));
+}
+
 /** An address that is safe to put in a link; rejects `javascript:` and other schemes. */
 export const webUrl = z.url({
   protocol: /^https?$/u,

@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { measureBudget, type ViteManifest } from "./bundle-budget.ts";
+import { formatReport, measureBudget, type ViteManifest } from "./bundle-budget.ts";
 
 const dirs: string[] = [];
 
@@ -65,6 +65,7 @@ describe("measureBudget", () => {
     const report = measureBudget(dir, HEALTHY);
     expect(report.ok).toBe(false);
     expect(report.lines[0]?.kB).toBeGreaterThan(150);
+    expect(formatReport(report)).toContain("lazyRouteComponent");
   });
 
   it("counts the page at / as part of the first visit", () => {

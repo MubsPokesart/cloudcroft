@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod/mini";
 
-import { longText, shortText, webUrl } from "./blocks.ts";
+import { formNumber, longText, shortText, webUrl } from "./blocks.ts";
 
 function messages(schema: z.ZodMiniType, input: unknown): string[] {
   return schema.safeParse(input).error?.issues.map((issue) => issue.message) ?? [];
@@ -29,6 +29,28 @@ describe("longText", () => {
     expect(note.parse(" ")).toBe("");
     expect(note.parse("a\nb\n")).toBe("a\nb");
     expect(messages(note, "123456")).toEqual(["Note must be 5 characters or fewer."]);
+  });
+});
+
+describe("formNumber", () => {
+  const price = formNumber("Price").check(z.minimum(0, "Price cannot be negative."));
+
+  it.each([
+    [" 4.50 ", 4.5],
+    ["0", 0],
+    [12, 12],
+  ])("reads %j", (input, expected) => {
+    expect(price.parse(input)).toBe(expected);
+  });
+
+  it.each([
+    ["", "Price must be a number."],
+    [" ", "Price must be a number."],
+    ["ten", "Price must be a number."],
+    [null, "Price must be a number."],
+    ["-1", "Price cannot be negative."],
+  ])("explains %j in words a form can show", (input, message) => {
+    expect(messages(price, input)).toEqual([message]);
   });
 });
 

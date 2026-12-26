@@ -1,11 +1,14 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQueryClient, useApiQuery } from "./query.ts";
 import { QueryView } from "./query-view.tsx";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  onlineManager.setOnline(true);
+});
 
 type Load = () => Promise<readonly string[]>;
 
@@ -25,7 +28,8 @@ function Names({ load, enabled = true }: { readonly load: Load; readonly enabled
 
 function renderNames(load: Load, enabled = true) {
   const queryClient = createQueryClient();
-  queryClient.setDefaultOptions({ queries: { retry: false } });
+  const { queries } = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
   render(
     <QueryClientProvider client={queryClient}>
       <Names load={load} enabled={enabled} />
@@ -65,6 +69,12 @@ describe("QueryView", () => {
     await queryClient.refetchQueries();
     expect((await screen.findByRole("alert")).textContent).toContain("may be out of date");
     expect(screen.getByText("Ada")).toBeDefined();
+  });
+
+  it("says so when there is no connection, instead of loading forever", async () => {
+    onlineManager.setOnline(false);
+    renderNames(() => Promise.reject(new TypeError("Failed to fetch")));
+    expect((await screen.findByRole("alert")).textContent).toContain("Could not load names.");
   });
 
   it("shows nothing for a query that is switched off", () => {
