@@ -1,16 +1,13 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
-import type { DevRegistry } from "./routes/dev-types.ts";
-import { indexRoute } from "./routes/index.tsx";
-import { rootRoute } from "./routes/root.tsx";
-
-const routeTree = rootRoute.addChildren([indexRoute]);
+import type { DevRegistry } from "./dev-types.ts";
+import { routeTree } from "./routeTree.gen.ts";
 
 export function createAppRouter(queryClient: QueryClient, dev: DevRegistry) {
   // Dev routes join the same tree at runtime but stay out of the typed tree, so typed `to` only
   // accepts production paths.
   if (dev.routes.length > 0) {
-    rootRoute.addChildren([indexRoute, ...dev.routes]);
+    routeTree.addChildren([...Object.values({ ...routeTree.children }), ...dev.routes]);
   }
   return createRouter({
     routeTree,

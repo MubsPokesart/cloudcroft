@@ -1,6 +1,7 @@
-import { createRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { GreetingCard } from "../features/greeting/index.ts";
-import { rootRoute } from "./root.tsx";
+
+export const Route = createFileRoute("/")({ component: HomePage });
 
 function HomePage() {
   return (
@@ -16,9 +17,3 @@ function HomePage() {
     </section>
   );
 }
-
-export const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/",
-  component: HomePage,
-});

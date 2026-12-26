@@ -1,5 +1,5 @@
 import { createRoute, type AnyRoute } from "@tanstack/react-router";
-import type { DevRegistry } from "../routes/dev-types.ts";
+import type { DevRegistry } from "../dev-types.ts";
 import { PrototypePage } from "./prototypes/page.tsx";
 import { loadPrototype } from "./prototypes/registry.ts";
 import { ShowcasePage } from "./showcase/page.tsx";

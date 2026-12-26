@@ -70,9 +70,9 @@ module.exports = {
       name: "no-prod-import-dev",
       severity: "error",
       comment:
-        "Production code cannot import apps/web/src/dev/**. Register dev pages through routes/dev-registry.ts.",
+        "Production code cannot import apps/web/src/dev/**. Register dev pages through src/dev-registry.ts.",
       from: {
-        pathNot: ["^apps/web/src/dev/", "^apps/web/src/routes/dev-registry\\.ts$"],
+        pathNot: ["^apps/web/src/dev/", "^apps/web/src/dev-registry\\.ts$"],
       },
       to: { path: "^apps/web/src/dev/" },
     },

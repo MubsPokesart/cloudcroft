@@ -1,5 +1,6 @@
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
@@ -31,7 +32,19 @@ function stripDevRoutes(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [stripDevRoutes(), react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
+  plugins: [
+    stripDevRoutes(),
+    // Writes `src/routeTree.gen.ts` from `src/routes/` and loads each page only when visited.
+    tanstackRouter({
+      target: "react",
+      autoCodeSplitting: true,
+      quoteStyle: "double",
+      semicolons: true,
+    }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    tailwindcss(),
+  ],
   build: {
     manifest: true,
     target: "es2023",

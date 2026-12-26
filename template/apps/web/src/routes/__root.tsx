@@ -3,7 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { AppLink } from "../shared/app-link.tsx";
 import { useTheme } from "../shared/theme.ts";
-import type { DevLink } from "./dev-types.ts";
+import type { DevLink } from "../dev-types.ts";
 
 export interface RouterContext {
   readonly queryClient: QueryClient;
@@ -23,7 +23,7 @@ function ThemeToggle() {
 }
 
 function RootLayout() {
-  const { devLinks } = rootRoute.useRouteContext();
+  const { devLinks } = Route.useRouteContext();
   return (
     <div className="flex min-h-screen-safe flex-col bg-surface-canvas text-content-primary">
       <header className="flex items-center justify-between gap-4 border-b border-border-subtle px-6 py-3">
@@ -55,7 +55,7 @@ function NotFound() {
   );
 }
 
-export const rootRoute = createRootRouteWithContext<RouterContext>()({
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
   notFoundComponent: NotFound,
 });

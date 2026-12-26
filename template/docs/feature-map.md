@@ -6,12 +6,12 @@ Update this file in the same change that adds, renames, or removes a route or fe
 
 ## Production routes
 
-| Route         | Source                                      | What the user sees                                               |
-| ------------- | ------------------------------------------- | ---------------------------------------------------------------- |
-| `/`           | `apps/web/src/routes/index.tsx`             | Welcome hero + `GreetingCard` (`apps/web/src/features/greeting`) |
-| `*` (unknown) | `apps/web/src/routes/root.tsx` (`NotFound`) | "Page not found" + link home                                     |
+| Route         | Source                                        | What the user sees                                               |
+| ------------- | --------------------------------------------- | ---------------------------------------------------------------- |
+| `/`           | `apps/web/src/routes/index.tsx`               | Welcome hero + `GreetingCard` (`apps/web/src/features/greeting`) |
+| `*` (unknown) | `apps/web/src/routes/__root.tsx` (`NotFound`) | "Page not found" + link home                                     |
 
-Shell (`apps/web/src/routes/root.tsx`): primary nav (`croft` home link, dev links in dev only) and a theme
+Shell (`apps/web/src/routes/__root.tsx`): primary nav (`croft` home link, dev links in dev only) and a theme
 toggle button labelled "Switch to dark theme" / "Switch to light theme". The theme is stored in
 `localStorage["theme"]` and applied before paint by `index.html`.
 

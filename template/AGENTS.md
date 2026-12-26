@@ -47,8 +47,8 @@ Each error names its fix. Use the approved replacement instead of suppressing.
 | Packages stay layered      | contracts import only zod; core is UI-free; core and ui take app schemas as arguments  | `depcruise/core-no-ui-imports`, `depcruise/contracts-stay-plain`, `depcruise/packages-no-contracts-imports` |
 | One API bridge             | type-only import in `apps/web/src/api/client.ts`                                       | `depcruise/web-api-wall`, `depcruise/web-api-type-only`                                                     |
 | Features stay separate     | share via `apps/web/src/shared` or `packages/core`                                     | `depcruise/features-stay-separate`                                                                          |
-| Prod never imports dev     | register in `apps/web/src/routes/dev-registry.ts`                                      | `depcruise/no-prod-import-dev`                                                                              |
-| No cycles                  | extract shared types (`apps/web/src/routes/dev-types.ts`)                              | `depcruise/no-circular`                                                                                     |
+| Prod never imports dev     | register in `apps/web/src/dev-registry.ts`                                             | `depcruise/no-prod-import-dev`                                                                              |
+| No cycles                  | extract shared types (`apps/web/src/dev-types.ts`)                                     | `depcruise/no-circular`                                                                                     |
 | Small bundles              | lazy routes, lean deps                                                                 | `tools/verify/bundle-budget.ts`                                                                             |
 
 Suppression format (unused or expired ones fail the lint):
