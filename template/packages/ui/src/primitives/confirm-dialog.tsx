@@ -1,5 +1,5 @@
 import { AlertDialog } from "@base-ui/react/alert-dialog";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { useAttempt } from "../lib/use-attempt.ts";
 import { Button, buttonVariants } from "./button.tsx";
 import { fieldErrorClassName } from "./field.tsx";
@@ -14,6 +14,8 @@ export interface ConfirmDialogProps {
   readonly confirmLabel: string;
   /** Return the promise: the dialog waits for it, closes on success and stays open on failure. */
   readonly onConfirm: () => void | Promise<void>;
+  /** Where focus goes on success if confirming removes the button that opened this. */
+  readonly focusAfterConfirm?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -27,18 +29,22 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   onConfirm,
+  focusAfterConfirm,
 }: ConfirmDialogProps) {
   const { status, run, reset } = useAttempt();
+  const confirmed = useRef(false);
   const pending = status === "pending";
 
   const changeOpen = (next: boolean): void => {
     if (pending) return;
     reset();
+    confirmed.current = false;
     onOpenChange(next);
   };
 
   const confirm = async (): Promise<void> => {
-    if (await run(onConfirm)) onOpenChange(false);
+    confirmed.current = await run(onConfirm);
+    if (confirmed.current) onOpenChange(false);
   };
 
   return (
@@ -48,6 +54,7 @@ export function ConfirmDialog({
         <AlertDialog.Viewport className="fixed inset-0 z-50 grid place-items-center p-4">
           <AlertDialog.Popup
             data-slot="confirm-dialog"
+            finalFocus={() => (confirmed.current && focusAfterConfirm?.current) || true}
             className="modal-motion flex w-full max-w-md flex-col gap-4 rounded-xl border border-border-subtle bg-surface-elevated p-6 text-content-primary shadow-elevated outline-none"
           >
             <div className="flex flex-col gap-1.5">
