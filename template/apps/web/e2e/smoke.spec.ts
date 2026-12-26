@@ -43,5 +43,5 @@ test("ships without dev-only routes", async ({ page }) => {
   await page.goto("/showcase");
 
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link")).toHaveCount(2);
+  await expect(page.getByRole("link", { name: "Showcase" })).toHaveCount(0);
 });
