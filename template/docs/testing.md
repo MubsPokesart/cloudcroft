@@ -37,6 +37,7 @@ named regression `it(...)`.
 
 - Query by accessible role and name (`getByRole("button", { name: "Save" })`); names
   are listed in `docs/feature-map.md`.
+- Tests in `apps/web` run with the React Compiler on, like the build.
 - One behavior per `it`; no conditionals in tests (`vitest/no-conditional-in-test`).
 - Await user-visible outcomes (`findByText`, `expect(locator).toHaveText`), never fixed delays.
 

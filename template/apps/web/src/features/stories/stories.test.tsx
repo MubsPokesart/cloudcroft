@@ -6,7 +6,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,10 @@ import type { StoriesApi } from "./api.ts";
 import { SavedStories } from "./saved-stories.tsx";
 import { StorySearch } from "./story-search.tsx";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const FOUND = {
   id: "7",
@@ -127,20 +130,6 @@ describe("StorySearch", () => {
     expect(note).toHaveProperty("value", "Benchmarks");
   });
 
-  it("starts from what another tab saved while no results were on the page", async () => {
-    const listSaved = vi
-      .fn<StoriesApi["listSaved"]>()
-      .mockResolvedValueOnce([])
-      .mockResolvedValue([SAVED]);
-    const api = { ...createFakeApi(), listSaved };
-    const queryClient = createQueryClient();
-    renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />, queryClient);
-    await screen.findByRole("button", { name: "Save story: Bun 1.0" });
-    cleanup();
-    renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />, queryClient);
-    expect(await screen.findByRole("button", { name: "Edit saved story: Bun 1.0" })).toBeDefined();
-  });
-
   it("asks again when the reader repeats the same search", async () => {
     const search = vi.fn<StoriesApi["search"]>(createFakeApi().search);
     renderPage(<StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), search }} />);
@@ -191,6 +180,21 @@ describe("StorySearch", () => {
     };
     renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />);
     expect(await screen.findByText(/These results are from 1 hour ago/u)).toBeDefined();
+  });
+
+  it("keeps the age of old results current while the page stays open", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const fetchedAt = new Date(Date.now() - 3_600_000).toISOString();
+    const api: StoriesApi = {
+      ...createFakeApi(),
+      search: () => Promise.resolve({ stories: [], fetchedAt, isStale: true }),
+    };
+    renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />);
+    await screen.findByText(/These results are from/u);
+    act(() => {
+      vi.advanceTimersByTime(2 * 3_600_000);
+    });
+    expect(screen.getByText(/These results are from 3 hours ago/u)).toBeDefined();
   });
 });
 

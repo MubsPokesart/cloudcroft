@@ -1,6 +1,7 @@
 import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, renderHook, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQueryClient, useApiQuery } from "./query.ts";
 import { QueryView } from "./query-view.tsx";
@@ -26,16 +27,17 @@ function Names({ load, enabled = true }: { readonly load: Load; readonly enabled
   );
 }
 
-function renderNames(load: Load, enabled = true) {
+function renderNames(load: Load, initiallyEnabled = true) {
   const queryClient = createQueryClient();
   const { queries } = queryClient.getDefaultOptions();
   queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
-  render(
+  const names = (enabled: boolean) => (
     <QueryClientProvider client={queryClient}>
       <Names load={load} enabled={enabled} />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return queryClient;
+  const { rerender } = render(names(initiallyEnabled));
+  return { queryClient, switchOff: () => rerender(names(false)) };
 }
 
 describe("QueryView", () => {
@@ -64,7 +66,7 @@ describe("QueryView", () => {
 
   it("keeps showing earlier data when a refresh fails", async () => {
     const load = vi.fn<Load>().mockResolvedValueOnce(["Ada"]).mockRejectedValue(new Error("down"));
-    const queryClient = renderNames(load);
+    const { queryClient } = renderNames(load);
     await screen.findByText("Ada");
     await queryClient.refetchQueries();
     expect((await screen.findByRole("alert")).textContent).toContain("may be out of date");
@@ -80,5 +82,34 @@ describe("QueryView", () => {
   it("shows nothing for a query that is switched off", () => {
     renderNames(() => Promise.resolve(["Ada"]), false);
     expect(document.body.textContent).toBe("");
+  });
+
+  it("drops the error and its retry when a failed query is switched off", async () => {
+    const { switchOff } = renderNames(() => Promise.reject(new Error("down")));
+    await screen.findByRole("alert");
+    switchOff();
+    expect(document.body.textContent).toBe("");
+  });
+});
+
+describe("useApiQuery", () => {
+  it("reads data that changes elsewhere whenever it is shown or returned to", async () => {
+    const queryFn = vi.fn<Load>().mockResolvedValue([]);
+    const queryClient = createQueryClient();
+    const wrapper = ({ children }: { readonly children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const show = () =>
+      renderHook(() => useApiQuery({ queryKey: ["names"], queryFn, changesElsewhere: true }), {
+        wrapper,
+      });
+    const first = show();
+    await vi.waitFor(() => expect(first.result.current.isSuccess).toBe(true));
+    first.unmount();
+    const second = show();
+    expect(queryFn).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(second.result.current.isFetching).toBe(false));
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    await vi.waitFor(() => expect(queryFn).toHaveBeenCalledTimes(3));
   });
 });

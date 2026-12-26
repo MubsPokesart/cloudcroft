@@ -59,7 +59,7 @@ const DOC_EDITS: readonly TextEdit[] = [
   {
     file: "docs/feature-map.md",
     find: "`GET /api/saved-stories` fails",
-    replace: "storage is blocked or unreadable",
+    replace: "storage is blocked",
   },
   {
     file: "docs/feature-map.md",

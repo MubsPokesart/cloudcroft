@@ -17,6 +17,13 @@ it.each(["text/html", "application/jsonp"])(
   },
 );
 
+it("accepts JSON however its type is written", async () => {
+  answerWith(
+    Response.json([], { headers: { "content-type": "Application/JSON ; charset=utf-8" } }),
+  );
+  await expect(readOk(apiClient.api["saved-stories"].$get())).resolves.toStrictEqual([]);
+});
+
 it("accepts an answer without a body", async () => {
   answerWith(new Response(null, { status: 204 }));
   await expect(remove()).resolves.toBeUndefined();

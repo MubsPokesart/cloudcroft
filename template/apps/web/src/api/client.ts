@@ -9,7 +9,9 @@ import { env } from "../env.ts";
 export const apiClient = hc<AppType>(env.apiBaseUrl, {
   fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
     const response = await fetchWithTimeout(input, init);
-    const isJson = /^application\/json(?:;|$)/iu.test(response.headers.get("content-type") ?? "");
+    const isJson = /^application\/json\s*(?:;|$)/iu.test(
+      response.headers.get("content-type") ?? "",
+    );
     // A host that does not know a path often answers 200 with a web page, which is not success.
     if (response.ok && response.status !== 204 && !isJson) {
       throw new Error(`${response.url} did not answer with JSON.`);

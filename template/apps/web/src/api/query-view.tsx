@@ -11,8 +11,8 @@ export interface QueryErrorProps {
 
 /** What went wrong and a retry, or nothing. `QueryView` includes it; use it alone for a side query. */
 export function QueryError({ query, focusOnRetry, children }: QueryErrorProps) {
-  const { isError, isFetching, refetch } = query;
-  if (!isError) return null;
+  const { isEnabled, isError, isFetching, refetch } = query;
+  if (!isEnabled || !isError) return null;
   const tryAgain = (): void => {
     focusOnRetry.current?.focus({ preventScroll: true });
     void refetch();
@@ -49,9 +49,9 @@ export interface QueryViewProps<T> {
  * a retry, and data that is already on screen stays there when a refresh fails.
  */
 export function QueryView<T>({ query, loading, renderEmpty, error, children }: QueryViewProps<T>) {
-  const { data, isPending, fetchStatus } = query;
+  const { data, isEnabled, isPending } = query;
   const region = useRef<HTMLDivElement>(null);
-  if (isPending && fetchStatus === "idle") return null;
+  if (!isEnabled && data === undefined) return null;
 
   return (
     <div ref={region} tabIndex={-1} className="flex flex-col gap-6 outline-none">

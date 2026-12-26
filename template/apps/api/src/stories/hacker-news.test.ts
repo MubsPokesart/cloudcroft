@@ -13,7 +13,8 @@ describe("createStorySearch", () => {
     vi.stubGlobal("fetch", fetchStub);
     const results = await createStorySearch("https://hn.test")("typescript & ask");
 
-    expect(fetchStub.mock.lastCall?.[0]).toContain("query=typescript+%26+ask&");
+    const requested = new URL(String(fetchStub.mock.lastCall?.[0]));
+    expect(requested.searchParams.get("query")).toBe("typescript & ask");
     expect(results.isStale).toBe(false);
     expect(results.stories).toHaveLength(4);
     expect(results.stories[1]).toEqual({

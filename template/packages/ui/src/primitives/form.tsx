@@ -4,7 +4,7 @@ import { useContext, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { $ZodType, output } from "zod/v4/core";
 import { cn } from "../lib/cn.ts";
-import { FormPending, HoldDialogOpen } from "../lib/pending.ts";
+import { FormPending, SetSavingForms } from "../lib/pending.ts";
 import { useAttempt } from "../lib/use-attempt.ts";
 import { Button, type ButtonProps } from "./button.tsx";
 import { fieldErrorClassName } from "./field.tsx";
@@ -40,7 +40,7 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const { status, run, reset } = useAttempt();
-  const holdDialogOpen = useContext(HoldDialogOpen);
+  const setSavingForms = useContext(SetSavingForms);
 
   const submit = (values: BaseForm.Values): void => {
     if (status === "pending") return;
@@ -56,11 +56,11 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
       return;
     }
     setFormError(null);
-    holdDialogOpen(true);
+    setSavingForms((count) => count + 1);
     void run(async () => {
       const refusal = await onSubmit(parsed.value);
       if (refusal) show(Object.entries(refusal.errors));
-    }).finally(() => holdDialogOpen(false));
+    }).finally(() => setSavingForms((count) => count - 1));
   };
 
   return (
@@ -69,7 +69,11 @@ export function Form<S extends $ZodType>({ schema, onSubmit, children, className
         data-slot="form"
         errors={errors}
         // Base UI refuses to submit while an old error shows, even when another field fixed it.
-        onSubmitCapture={() => flushSync(() => setErrors({}))}
+        onSubmitCapture={(event) => {
+          if (event.target === event.currentTarget) flushSync(() => setErrors({}));
+        }}
+        // React passes a submit from a dialog on to the form that renders the dialog.
+        onSubmit={(event) => event.stopPropagation()}
         onFormSubmit={submit}
         className={cn("flex flex-col gap-4", className)}
       >

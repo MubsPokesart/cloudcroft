@@ -37,3 +37,13 @@ export function useDebouncedValue<T>(value: T, delayMs: number): T {
   useEffect(() => after(delayMs, () => setDebounced(value)), [value, delayMs]);
   return debounced;
 }
+
+/**
+ * The time in epoch milliseconds, updated every minute while the page is open. Use it instead of
+ * `Date.now()` in a component, whose text the React Compiler would keep from the first render.
+ */
+export function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useInterval(() => setNow(Date.now()), 60_000);
+  return now;
+}

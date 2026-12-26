@@ -104,6 +104,70 @@ describe("Dialog", () => {
   });
 });
 
+describe("Form inside a Dialog", () => {
+  const named = z.object({ name: z.string().check(z.minLength(1, "Enter a name.")) });
+
+  it("leaves the form around the dialog alone", async () => {
+    const user = userEvent.setup();
+    const saveProject = vi.fn<() => void>();
+    const addOwner = vi.fn<() => void>();
+    render(
+      <Form schema={named} onSubmit={saveProject}>
+        <Field name="name" label="Project">
+          <Input />
+        </Field>
+        <Dialog>
+          <DialogTrigger>New owner</DialogTrigger>
+          <DialogContent title="New owner">
+            <Form schema={named} onSubmit={addOwner}>
+              <Field name="name" label="Owner">
+                <Input defaultValue="Ada" />
+              </Field>
+            </Form>
+          </DialogContent>
+        </Dialog>
+      </Form>,
+    );
+    const project = screen.getByRole("textbox", { name: "Project" });
+    await user.type(project, "{Enter}");
+    await user.click(screen.getByRole("button", { name: "New owner" }));
+    await user.type(await screen.findByRole("textbox", { name: "Owner" }), "{Enter}");
+    expect(addOwner).toHaveBeenCalledOnce();
+    expect(screen.getByText("Enter a name.")).toBeDefined();
+
+    await user.keyboard("{Escape}");
+    await user.type(project, "Croft");
+    await user.click(screen.getByRole("button", { name: "New owner" }));
+    await user.type(await screen.findByRole("textbox", { name: "Owner" }), "{Enter}");
+    expect(addOwner).toHaveBeenCalledTimes(2);
+    expect(saveProject).not.toHaveBeenCalled();
+  });
+
+  it("holds the dialog open until every form in it has saved", async () => {
+    const user = userEvent.setup();
+    const saving = deferred();
+    render(
+      <Dialog defaultOpen>
+        <DialogContent title="Settings">
+          <Form schema={z.object({})} onSubmit={() => saving.promise}>
+            <SubmitButton>Save slowly</SubmitButton>
+          </Form>
+          <Form schema={z.object({})} onSubmit={() => {}}>
+            <SubmitButton>Save at once</SubmitButton>
+          </Form>
+        </DialogContent>
+      </Dialog>,
+    );
+    await user.click(await screen.findByRole("button", { name: "Save slowly" }));
+    await user.click(screen.getByRole("button", { name: "Save at once" }));
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Settings" })).toBeDefined();
+    await act(async () => saving.resolve());
+    await user.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
 describe("EmptyState", () => {
   it("renders the call to action", () => {
     render(<EmptyState title="No projects yet" action={<Button>Create project</Button>} />);

@@ -35,10 +35,11 @@ describe("storiesApi", () => {
   it.each([
     { id: "1", title: "From an older version" },
     { ...STORY, id: "2", savedAt: "2026-01-02T03:04:05Z" },
-  ])("refuses to replace an entry it cannot trust instead of erasing it: %j", async (entry) => {
+  ])("leaves out an entry it cannot trust, and refuses to replace it: %j", async (entry) => {
     const stored = JSON.stringify(entry);
     localStorage.setItem("saved-story:1", stored);
-    await expect(storiesApi.listSaved(signal)).rejects.toThrow("saved-story:1");
+    await storiesApi.save("3", STORY);
+    await expect(storiesApi.listSaved(signal)).resolves.toMatchObject([{ id: "3" }]);
     await expect(storiesApi.save("1", STORY)).rejects.toThrow("saved-story:1");
     expect(localStorage.getItem("saved-story:1")).toBe(stored);
   });

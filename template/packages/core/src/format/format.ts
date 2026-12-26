@@ -19,7 +19,10 @@ const AGO_UNITS = [
 const daySchema = z.iso.date();
 const momentSchema = z.iso.datetime({ offset: true });
 
-/** A point in time: a `Date`, epoch milliseconds, or an ISO string with an offset. */
+/**
+ * A point in time: a `Date`, epoch milliseconds, or an ISO string with an offset. A `datetime-local`
+ * input has no offset, because it means the reader's own time: pass `new Date(value)`.
+ */
 export type Instant = Date | number | string;
 
 function toDate(instant: Instant): Date {
@@ -65,9 +68,10 @@ export function formatDateTime(instant: Instant, timeZone?: string): string {
 }
 
 /**
- * Time since a moment, rounded down: "just now", "5 minutes ago", "in 2 days".
+ * Time since a moment, rounded down: "just now", "5 minutes ago", "in 2 days". In a component, pass
+ * `useNow()` from `@croft/core/react` as `now`, so the text keeps up.
  */
-export function formatTimeAgo(instant: Instant, now: Instant = Date.now()): string {
+export function formatTimeAgo(instant: Instant, now: Instant): string {
   const elapsedMs = toDate(now).getTime() - toDate(instant).getTime();
   const match = AGO_UNITS.find(({ ms }) => Math.abs(elapsedMs) >= ms);
   if (match === undefined) return "just now";

@@ -1,5 +1,6 @@
 import { storySearchSchema, type SavedStory } from "@croft/contracts";
 import { formatNumber, formatTimeAgo } from "@croft/core/format";
+import { useNow } from "@croft/core/react";
 import { Button, EmptyState, Field, Form, Input, Link, Skeleton, SubmitButton } from "@croft/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -70,6 +71,7 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
     queryFn: (signal) => api.search(query, signal),
   });
   const savedStories = useSavedStories(api);
+  const now = useNow();
   const region = useRef<HTMLDivElement>(null);
 
   return (
@@ -80,7 +82,7 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
       {results.data?.isStale ? (
         <p className="text-sm text-content-secondary">
           Hacker News is not answering. These results are from{" "}
-          {formatTimeAgo(results.data.fetchedAt)}.
+          {formatTimeAgo(results.data.fetchedAt, now)}.
         </p>
       ) : null}
       <QueryView
@@ -136,6 +138,7 @@ interface ResultRowProps {
 }
 
 function ResultRow({ story, isSaved, canSave, onOpen }: ResultRowProps) {
+  const now = useNow();
   return (
     <li className="flex items-center justify-between gap-4 py-3">
       <div className="flex min-w-0 flex-col gap-1">
@@ -144,7 +147,7 @@ function ResultRow({ story, isSaved, canSave, onOpen }: ResultRowProps) {
         </Link>
         <p className="text-sm text-content-secondary">
           {formatNumber(story.points)} points · {formatNumber(story.commentCount)} comments ·{" "}
-          {formatTimeAgo(story.postedAt)}
+          {formatTimeAgo(story.postedAt, now)}
           {isSaved ? " · Saved" : null}
         </p>
       </div>

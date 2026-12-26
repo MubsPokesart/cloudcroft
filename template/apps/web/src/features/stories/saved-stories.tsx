@@ -1,5 +1,6 @@
 import type { SavedStory } from "@croft/contracts";
 import { formatDateTime, formatTimeAgo } from "@croft/core/format";
+import { useNow } from "@croft/core/react";
 import {
   ConfirmDialog,
   CopyButton,
@@ -99,6 +100,7 @@ interface SavedRowProps {
 }
 
 function SavedRow({ story, canChange, onChoose }: SavedRowProps) {
+  const now = useNow();
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
@@ -111,7 +113,7 @@ function SavedRow({ story, canChange, onChoose }: SavedRowProps) {
         <p className="text-sm text-content-secondary">
           Saved{" "}
           <time dateTime={story.savedAt} title={formatDateTime(story.savedAt)}>
-            {formatTimeAgo(story.savedAt)}
+            {formatTimeAgo(story.savedAt, now)}
           </time>
         </p>
       </div>

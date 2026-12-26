@@ -2,7 +2,7 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { useContext, useState, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { inertWhileClosing } from "../lib/inert-while-closing.tsx";
-import { FormPending, HoldDialogOpen } from "../lib/pending.ts";
+import { FormPending, SetSavingForms } from "../lib/pending.ts";
 import type { StringClassName } from "../lib/types.ts";
 import { buttonVariants, type ButtonVariantProps } from "./button.tsx";
 
@@ -13,17 +13,17 @@ export type DialogProps = BaseDialog.Root.Props;
  * set it to `false` in `onSubmit`.
  */
 export function Dialog({ onOpenChange, ...props }: DialogProps) {
-  const [held, setHeld] = useState(false);
+  const [savingForms, setSavingForms] = useState(0);
   return (
-    <HoldDialogOpen value={setHeld}>
+    <SetSavingForms value={setSavingForms}>
       <BaseDialog.Root
         {...props}
         onOpenChange={(open, details) => {
-          if (held) details.cancel();
+          if (savingForms > 0) details.cancel();
           else onOpenChange?.(open, details);
         }}
       />
-    </HoldDialogOpen>
+    </SetSavingForms>
   );
 }
 

@@ -4,7 +4,7 @@ Approved non-UI wrappers. This package is exempt from the raw effect, timer, fet
 console bans because it implements the replacements the rest of the repo must use.
 
 - `src/react/`: `useMountEffect`, `useExternalSyncEffect`, `useTimeout`, `useInterval`,
-  `useDebouncedValue`, and `createSavedSetting` + `useSavedSetting` (schema-checked storage).
+  `useDebouncedValue`, `useNow`, and `createSavedSetting` + `useSavedSetting` (schema-checked storage).
 - `src/timers/`: abort-safe `sleep`, `after`, `every`, `nextFrame`.
 - `src/http/`: `requestJson` and `fetchWithTimeout` with timeout, `AbortSignal`, zod parsing;
   `createOutsideSource` adds retry, caching and a stale answer for APIs you do not control.
