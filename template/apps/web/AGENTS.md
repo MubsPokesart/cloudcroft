@@ -6,8 +6,8 @@ Vite + React 19 (React Compiler) SPA with TanStack Router and Query. Rules in `.
   URL; `bun run dev` and `bun run build` rewrite `src/routeTree.gen.ts`, which you commit.
 - `src/features/<name>/`: one vertical slice per feature; import it only through its `index.ts`.
 - `src/shared/`: app-local helpers used by two or more features.
-- `src/api/client.ts` is the only file that may `import type` from the API; data flows through
-  `apiClient` and `useApiQuery` in `src/api/query.ts`.
+- `src/api/client.ts` is the only file that may `import type` from the API; read data with
+  `useApiQuery` (`src/api/query.ts`) and show it with `QueryView` (`src/api/query-view.tsx`).
 - `src/dev/`: dev-only `/showcase` and `/prototypes/$slug`, stripped from production builds.
 - `src/env.ts` is the only reader of `import.meta.env`.
 - Memoization is the compiler's job: skip `useMemo`/`useCallback` unless a profile proves need.

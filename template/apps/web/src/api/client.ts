@@ -16,4 +16,4 @@ export const apiClient = hc<AppType>(env.apiBaseUrl, {
  */
 export const readOk = parseResponse;
 
-export type { Greeting } from "@croft/api";
+export type { StoryResults } from "@croft/api";

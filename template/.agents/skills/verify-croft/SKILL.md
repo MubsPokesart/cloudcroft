@@ -26,7 +26,7 @@ Follow the five steps in order; do not skip Cleanup.
 
 - Capture evidence for each affected route:
   `bun run verify --url http://localhost:5173/<route> [--expect-text "<text>"] [--click "<css or @ref>"]... [--dark]`
-- `--expect-text` waits for content that proves data arrived (for `/`: `"Hello, world!"`).
+- `--expect-text` waits for content that proves data arrived (for `/?q=typescript`: `"comments"`).
 - `--click` takes CSS selectors (`button[aria-label='Switch to dark theme']`) or `@eN` refs from
   a fresh snapshot; it runs after the "before" screenshot.
 - For multi-step flows, drive agent-browser directly with one session:

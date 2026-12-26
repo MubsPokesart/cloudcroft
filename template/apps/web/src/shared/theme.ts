@@ -1,36 +1,33 @@
+import { createSavedSetting, useExternalSyncEffect, useSavedSetting } from "@croft/core/react";
 import { useSyncExternalStore } from "react";
+import { z } from "zod/mini";
 
-export type Theme = "light" | "dark";
+const themeSchema = z.enum(["light", "dark"]);
+export type Theme = z.output<typeof themeSchema>;
 
-const STORAGE_KEY = "theme";
-const listeners = new Set<() => void>();
+/** `null` follows the system. `index.html` reads the same key before the first paint. */
+const savedTheme = createSavedSetting({
+  key: "theme",
+  schema: z.nullable(themeSchema),
+  fallback: null,
+});
 
-function readTheme(): Theme {
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
+function subscribeToSystem(listener: () => void): () => void {
+  systemDark.addEventListener("change", listener);
+  return () => systemDark.removeEventListener("change", listener);
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export function applyTheme(theme: Theme): void {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    // Storage can be unavailable (private mode); the in-memory class still applies.
-  }
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-/**
- * Current theme (set before paint by index.html) plus a toggle shared by every subscriber.
- */
+/** The current theme, applied to the page, and a toggle that remembers the choice. */
 export function useTheme(): readonly [Theme, () => void] {
-  const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "light");
-  const toggle = (): void => applyTheme(theme === "dark" ? "light" : "dark");
-  return [theme, toggle] as const;
+  const [saved, save] = useSavedSetting(savedTheme);
+  const systemTheme = useSyncExternalStore(subscribeToSystem, () =>
+    systemDark.matches ? "dark" : "light",
+  );
+  const theme = saved ?? systemTheme;
+  useExternalSyncEffect(theme, (current) => {
+    document.documentElement.classList.toggle("dark", current === "dark");
+  });
+  return [theme, () => save(theme === "dark" ? "light" : "dark")];
 }

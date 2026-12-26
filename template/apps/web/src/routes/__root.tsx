@@ -31,6 +31,9 @@ function RootLayout() {
           <AppLink to="/" tone="plain" className="font-semibold">
             croft
           </AppLink>
+          <AppLink to="/saved" tone="muted">
+            Saved
+          </AppLink>
           {devLinks.map((link) => (
             <Link key={link.href} href={link.href} tone="muted">
               {link.label}
