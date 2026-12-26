@@ -29,7 +29,7 @@ function combineSignals(timeoutMs: number, signal: AbortSignal | null | undefine
  * Pass it to SDKs that accept a custom fetch (for example the Hono RPC client).
  */
 export function fetchWithTimeout(
-  input: RequestInfo | URL,
+  input: string | URL | Request,
   init: FetchWithTimeoutInit = {},
 ): Promise<Response> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...rest } = init;

@@ -1,1 +1,2 @@
-export { after, every, nextFrame, sleep } from "./timers.ts";
+export { after, every, sleep } from "./timers.ts";
+export { nextFrame } from "./next-frame.ts";

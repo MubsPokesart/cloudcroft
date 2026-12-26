@@ -16,7 +16,7 @@ export interface OutsideSourceOptions<S extends $ZodType> {
   /** Total time for one read, retries included. */
   readonly timeoutMs?: number;
   /** API keys belong here: errors quote the URL. */
-  readonly headers?: HeadersInit;
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 export interface OutsideData<T> {
