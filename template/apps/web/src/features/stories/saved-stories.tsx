@@ -15,7 +15,7 @@ import { useRef, useState } from "react";
 import { QueryView } from "../../api/query-view.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
 import { storiesApi, type StoriesApi } from "./api.ts";
-import { isUpToDate, updateSavedStories, useSavedStories } from "./queries.ts";
+import { isUpToDate, readSavedStories, updateSavedStories, useSavedStories } from "./queries.ts";
 import { SaveStoryDialog } from "./save-story-dialog.tsx";
 import { NewTabSwitch, StoryLink } from "./story-link.tsx";
 
@@ -26,7 +26,15 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
   const [open, setOpen] = useState<"edit" | "remove" | null>(null);
   const queryClient = useQueryClient();
 
-  const choose = (story: SavedStory, action: "edit" | "remove"): void => {
+  const choose = async (id: string, action: "edit" | "remove"): Promise<void> => {
+    const stories = await readSavedStories(savedStories);
+    if (stories === undefined) return;
+    const story = stories.find((saved) => saved.id === id);
+    if (story === undefined) {
+      // Removed in another tab, so its row and the focused button are gone.
+      heading.current?.focus();
+      return;
+    }
     setChosen(story);
     setOpen(action);
   };
@@ -62,8 +70,8 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
               <SavedRow
                 key={story.id}
                 story={story}
-                canEdit={isUpToDate(savedStories)}
-                onChoose={(action) => choose(story, action)}
+                canChange={isUpToDate(savedStories)}
+                onChoose={(action) => void choose(story.id, action)}
               />
             ))}
           </ul>
@@ -95,11 +103,11 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
 
 interface SavedRowProps {
   readonly story: SavedStory;
-  readonly canEdit: boolean;
+  readonly canChange: boolean;
   readonly onChoose: (action: "edit" | "remove") => void;
 }
 
-function SavedRow({ story, canEdit, onChoose }: SavedRowProps) {
+function SavedRow({ story, canChange, onChoose }: SavedRowProps) {
   return (
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex min-w-0 flex-col gap-1">
@@ -123,10 +131,10 @@ function SavedRow({ story, canEdit, onChoose }: SavedRowProps) {
             More
           </MenuTrigger>
           <MenuContent>
-            <MenuItem disabled={!canEdit} onClick={() => onChoose("edit")}>
+            <MenuItem disabled={!canChange} onClick={() => onChoose("edit")}>
               Edit
             </MenuItem>
-            <MenuItem tone="danger" onClick={() => onChoose("remove")}>
+            <MenuItem tone="danger" disabled={!canChange} onClick={() => onChoose("remove")}>
               Remove
             </MenuItem>
           </MenuContent>

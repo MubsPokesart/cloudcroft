@@ -33,7 +33,8 @@ export interface FormProps<S extends $ZodType> {
 /**
  * A form checked by a flat object schema. An invalid submit shows each message on its field and
  * moves focus to the first one. A valid submit runs once at a time, with the fields read-only until
- * it ends. Inputs give text, so check a number with `formNumber` from `@croft/contracts`.
+ * it ends. Inputs give text, so check a number with `formNumber` from `@croft/contracts`. Fields
+ * that are `disabled` are left out of the values; use `readOnly` for one that is only shown.
  */
 export function Form<S extends $ZodType>({ schema, onSubmit, children, className }: FormProps<S>) {
   const [errors, setErrors] = useState<Record<string, string>>({});

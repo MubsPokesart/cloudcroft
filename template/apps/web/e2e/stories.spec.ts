@@ -1,9 +1,9 @@
 import { expect, test } from "./journey.ts";
 
 test("keeps the search in the URL", async ({ page }) => {
-  await page.goto("/?q=2024");
+  await page.goto("/?q=1.00");
   const topic = page.getByRole("textbox", { name: "Topic" });
-  await expect(topic).toHaveValue("2024");
+  await expect(topic).toHaveValue("1.00");
   await expect(page.getByRole("list", { name: "Results" }).getByRole("listitem")).toHaveCount(4);
 
   await topic.fill("nothing");
@@ -13,6 +13,12 @@ test("keeps the search in the URL", async ({ page }) => {
   await expect(topic).toBeFocused();
 
   await page.goBack();
+  await expect(topic).toHaveValue("1.00");
+
+  await topic.fill("2024");
+  await topic.press("Enter");
+  await expect(page).toHaveURL("/?q=2024");
+  await page.reload();
   await expect(topic).toHaveValue("2024");
 
   await page.goto("/?q=%20");
@@ -43,9 +49,11 @@ test("saves, edits and removes a story with only the keyboard", async ({ page })
   await page.keyboard.press("Enter");
 
   // A CI retry finds the story already saved.
-  await page
-    .getByRole("button", { name: /^(?:Save|Edit saved) story: Ask HN: TypeScript config/u })
-    .focus();
+  const save = page.getByRole("button", {
+    name: /^(?:Save|Edit saved) story: Ask HN: TypeScript config/u,
+  });
+  await expect(save).toBeEnabled();
+  await save.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("textbox", { name: "Title" })).toBeFocused();
   await page.keyboard.press("Tab");

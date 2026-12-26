@@ -9,6 +9,7 @@ export const BUDGETS_KB = { coldJs: 150, routeJs: 50, css: 20 } as const;
 
 /** The page at `/`, split out by the router plugin but downloaded on every first visit there. */
 const LANDING_PAGE = /^src\/routes\/index\.tsx\?/u;
+const PAGE = /^src\/routes\//u;
 const DEV_SOURCE = /(?:^|\/)src\/dev\//u;
 
 const chunkSchema = z.object({
@@ -78,7 +79,13 @@ function cssFiles(manifest: ViteManifest, keys: Iterable<string>): string[] {
 }
 
 export function measureBudget(distDir: string, manifest: ViteManifest): BudgetReport {
-  const firstVisit = Object.keys(manifest).filter(
+  const keys = Object.keys(manifest);
+  if (keys.some((key) => PAGE.test(key)) && !keys.some((key) => LANDING_PAGE.test(key))) {
+    throw new Error(
+      "The build has no src/routes/index.tsx, so the first visit would be under-counted. If the page at / moved, make LANDING_PAGE in tools/verify/bundle-budget.ts match it and its layouts.",
+    );
+  }
+  const firstVisit = keys.filter(
     (key) => manifest[key]?.isEntry === true || LANDING_PAGE.test(key),
   );
   const cold = staticClosure(manifest, firstVisit);

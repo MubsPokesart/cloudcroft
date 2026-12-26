@@ -29,6 +29,7 @@ const HEALTHY: ViteManifest = {
     css: ["assets/index.css"],
   },
   "_vendor.js": { file: "assets/vendor.js" },
+  "src/routes/index.tsx?tsr-split=component": { file: "assets/home.js", isDynamicEntry: true },
   "src/routes/settings.tsx": {
     file: "assets/settings.js",
     isDynamicEntry: true,
@@ -44,6 +45,7 @@ describe("measureBudget", () => {
   it("passes a small app and charges lazy routes only for code the cold path lacks", () => {
     const dir = dist({
       "assets/index.js": incompressible(4000),
+      "assets/home.js": "",
       "assets/vendor.js": incompressible(4000),
       "assets/settings.js": incompressible(2000),
       "assets/index.css": "body{margin:0}",
@@ -58,6 +60,7 @@ describe("measureBudget", () => {
   it("fails when cold JS exceeds 150 kB Brotli", () => {
     const dir = dist({
       "assets/index.js": incompressible(260_000),
+      "assets/home.js": "",
       "assets/vendor.js": "",
       "assets/settings.js": "",
       "assets/index.css": "",
@@ -76,12 +79,17 @@ describe("measureBudget", () => {
       "assets/home.js": incompressible(40_000),
       "assets/index.css": "",
     });
-    const report = measureBudget(dir, {
-      ...HEALTHY,
-      "src/routes/index.tsx?tsr-split=component": { file: "assets/home.js", isDynamicEntry: true },
-    });
+    const report = measureBudget(dir, HEALTHY);
     expect(report.lines[0]?.kB).toBeGreaterThan(130);
     expect(report.lines[1]?.kB).toBeLessThan(1);
+  });
+
+  it("refuses to measure when the page at / has moved", () => {
+    const moved: ViteManifest = {
+      "index.html": { file: "assets/index.js", isEntry: true },
+      "src/routes/_app/index.tsx?tsr-split=component": { file: "assets/home.js" },
+    };
+    expect(() => measureBudget(dist({}), moved)).toThrow(/LANDING_PAGE/u);
   });
 
   it("fails when a src/dev module reaches the production manifest", () => {

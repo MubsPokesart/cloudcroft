@@ -37,7 +37,8 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: "bun run build && bun run preview",
+      // Not `dist`: this build calls localhost and must never be published.
+      command: "bun run build --outDir e2e/dist && bun run preview --outDir e2e/dist",
       env: { API_TARGET: API_URL, VITE_API_URL: WEB_URL },
       url: WEB_URL,
       reuseExistingServer: false,

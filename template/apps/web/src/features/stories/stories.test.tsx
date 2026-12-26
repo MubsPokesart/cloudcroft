@@ -117,9 +117,35 @@ describe("StorySearch", () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
+  it("starts from what another tab saved since the list was read", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
+      .mockResolvedValue([SAVED]);
+    renderPage(
+      <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
+    );
+    const dialog = await openSaveDialog();
+    expect(dialog.getByRole("textbox", { name: "Note" })).toHaveProperty("value", "Benchmarks");
+  });
+
+  it("does not open the dialog when the saved list cannot be read again", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
+      .mockRejectedValue(new Error("down"));
+    renderPage(
+      <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Save story: Bun 1.0" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("saving is off");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("finishes a save while the list is still being read, and holds edits until it is", async () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
       .mockReturnValue(new Promise(ignore));
     renderPage(
@@ -136,6 +162,7 @@ describe("StorySearch", () => {
   it("blocks saving when a refresh of the saved list fails after a save", async () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([])
       .mockRejectedValue(new Error("down"));
     renderPage(
@@ -163,9 +190,10 @@ describe("StorySearch", () => {
 });
 
 describe("SavedStories", () => {
-  it("shows an edited note when reading the list again fails, and blocks further edits", async () => {
+  it("shows an edited note when reading the list again fails, and blocks further changes", async () => {
     const listSaved = vi
       .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([SAVED])
       .mockResolvedValueOnce([SAVED])
       .mockRejectedValue(new Error("down"));
     renderPage(<SavedStories api={{ ...createFakeApi([SAVED]), listSaved }} />);
@@ -179,8 +207,23 @@ describe("SavedStories", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("may be out of date");
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await userEvent.click(more);
-    const edit = await screen.findByRole("menuitem", { name: "Edit" });
-    expect(edit.getAttribute("aria-disabled")).toBe("true");
+    const items = await screen.findAllByRole("menuitem");
+    expect(items.map((item) => item.getAttribute("aria-disabled"))).toStrictEqual(["true", "true"]);
+  });
+
+  it("leaves a story alone that another tab removed, and keeps focus on the page", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([SAVED])
+      .mockResolvedValue([]);
+    renderPage(<SavedStories api={{ ...createFakeApi(), listSaved }} />);
+    await userEvent.click(await screen.findByRole("button", { name: "More actions: Bun 1.0" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
+    expect(await screen.findByText("Nothing saved yet")).toBeDefined();
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Saved stories" })),
+    );
+    expect(screen.queryByRole("alertdialog")).toBeNull();
   });
 
   it("removes a story after confirmation and moves focus to the heading", async () => {

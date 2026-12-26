@@ -14,7 +14,7 @@ export function NewTabSwitch() {
     if (!saveNewTab(next)) {
       toast({
         title: "This browser is blocking storage",
-        description: "Your choice lasts until you close this tab.",
+        description: "Your choice lasts until you reload or close this page.",
       });
     }
   };

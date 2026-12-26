@@ -37,15 +37,18 @@ Search (`/`):
 
 Saved (`/saved`):
 
-| State       | Trigger                                      | Visible result                                                                         |
-| ----------- | -------------------------------------------- | -------------------------------------------------------------------------------------- |
-| empty       | nothing saved                                | "Nothing saved yet" with a link to the search                                          |
-| ready       | `GET /api/saved-stories` succeeds            | "Saved" list: title link, note, "Copy link", "More" menu                               |
-| copied      | "Copy link"                                  | the button reads "Copied", or "Could not copy" when the browser refuses                |
-| editing     | "More" → "Edit"                              | dialog "Save story" with the current title and note                                    |
-| removed     | "More" → "Remove" → "Remove story" confirmed | the story disappears and focus moves to the page heading                               |
-| failed      | save or remove is rejected                   | the dialog stays open with "That did not go through. Try again."                       |
-| out of date | reading the list again fails                 | the list stays, with an alert that it may be out of date; "Edit" waits for a good read |
+| State       | Trigger                                      | Visible result                                                                                     |
+| ----------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| empty       | nothing saved                                | "Nothing saved yet" with a link to the search                                                      |
+| ready       | `GET /api/saved-stories` succeeds            | "Saved" list: title link, note, "Copy link", "More" menu                                           |
+| copied      | "Copy link"                                  | the button reads "Copied", or "Could not copy" when the browser refuses                            |
+| editing     | "More" → "Edit"                              | dialog "Save story" with the current title and note                                                |
+| removed     | "More" → "Remove" → "Remove story" confirmed | the story disappears and focus moves to the page heading                                           |
+| failed      | save or remove is rejected                   | the dialog stays open with "That did not go through. Try again."                                   |
+| out of date | reading the list again fails                 | the list stays, with an alert that it may be out of date; "Edit" and "Remove" wait for a good read |
+
+Save, Edit and Remove read the list again on click, so they start from what another tab saved. Once a
+dialog is open, the last save wins.
 
 Both pages have the switch "Open stories in a new tab", stored in
 `localStorage["stories-open-new-tab"]`. If the browser blocks storage, a toast says so.

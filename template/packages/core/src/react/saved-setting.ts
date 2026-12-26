@@ -11,7 +11,7 @@ export interface SavedSettingOptions<S extends $ZodType> {
 
 export interface SavedSetting<T> {
   readonly read: () => T;
-  /** Returns `false` when the browser refused to store it; the value then lasts until the tab closes. */
+  /** Returns `false` when the browser refused to store it; the value then lasts until the page reloads. */
   readonly write: (value: T) => boolean;
   readonly subscribe: (listener: () => void) => () => void;
 }
@@ -62,7 +62,7 @@ export function createSavedSetting<S extends $ZodType>({
     return parsed.ok ? parsed.value : initial;
   }
 
-  // The value for the text now in storage: read from it, or refused by it and kept for this tab.
+  // The value for the text now in storage: read from it, or refused by it and kept for this page.
   let current: Entry = { text: null, value: initial };
 
   function notify(): void {

@@ -1,6 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { once } from "node:events";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { Worker } from "node:worker_threads";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openDatabase } from "./database.ts";
 
@@ -54,6 +56,23 @@ describe("openDatabase", () => {
     const migrations = [CREATE_AUTHORS, CREATE_BOOKS, rebuildAuthors];
     expect(query(migrations, "SELECT author_id FROM books")).toHaveLength(1);
     expect(() => query(migrations, "INSERT INTO books VALUES (2)")).toThrow(/FOREIGN KEY/u);
+  });
+
+  it("waits while another process sets up the same new file", async () => {
+    mkdirSync(path.dirname(file), { recursive: true });
+    const holdLock = `
+      const { parentPort, workerData } = require("node:worker_threads");
+      const { DatabaseSync } = require("node:sqlite");
+      const database = new DatabaseSync(workerData);
+      database.exec("BEGIN IMMEDIATE");
+      parentPort.postMessage("locked");
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+      database.exec("COMMIT");
+      database.close();`;
+    const other = new Worker(holdLock, { eval: true, workerData: file });
+    await once(other, "message");
+    expect(query([CREATE_AUTHORS], "SELECT name FROM authors")).toStrictEqual([]);
+    await other.terminate();
   });
 
   it("refuses a file written by newer code", () => {

@@ -219,6 +219,29 @@ describe("Form", () => {
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ plan: "pro" });
   });
 
+  it("labels a textarea that has its own id, and leaves a disabled one out", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn<(values: { bio?: string | undefined }) => void>();
+    render(
+      <Form
+        schema={z.object({ bio: z.optional(z.string()), old: z.optional(z.string()) })}
+        onSubmit={onSubmit}
+      >
+        <Field name="bio" label="Bio">
+          <Textarea id="bio-area" />
+        </Field>
+        <Field name="old" label="Old bio">
+          <Textarea disabled defaultValue="Gone" />
+        </Field>
+        <SubmitButton>Save</SubmitButton>
+      </Form>,
+    );
+    await user.click(screen.getByText("Bio"));
+    await user.keyboard("Hi");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ bio: "Hi" });
+  });
+
   it("clears an error that another field fixed", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn<() => void>();

@@ -8,7 +8,10 @@ import { buttonVariants, type ButtonVariantProps } from "./button.tsx";
 
 export type DialogProps = BaseDialog.Root.Props;
 
-/** Cannot be dismissed while a `Form` inside it is saving. Close it from `onSubmit` once saved. */
+/**
+ * Cannot be dismissed while a `Form` inside it is saving. To close it once saved, control `open` and
+ * set it to `false` in `onSubmit`.
+ */
 export function Dialog({ onOpenChange, ...props }: DialogProps) {
   const [held, setHeld] = useState(false);
   return (

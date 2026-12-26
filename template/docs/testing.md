@@ -42,7 +42,7 @@ named regression `it(...)`.
 
 ## Playwright
 
-`apps/web/playwright.config.ts` builds the web app, serves it with `vite preview` on `:4173`,
+`apps/web/playwright.config.ts` builds the web app into `apps/web/e2e/dist`, serves it with `vite preview` on `:4173`,
 and starts the API on `:8788` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for
 Hacker News. Import `test` from `apps/web/e2e/journey.ts`: it fails a journey on any console
 error/warning or uncaught page error. Journeys share one running API, so each saves its own story.

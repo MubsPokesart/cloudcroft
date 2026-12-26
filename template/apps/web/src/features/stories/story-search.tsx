@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { QueryError, QueryView } from "../../api/query-view.tsx";
 import { useApiQuery } from "../../api/query.ts";
 import { storiesApi, type StoriesApi, type Story } from "./api.ts";
-import { isUpToDate, useSavedStories } from "./queries.ts";
+import { isUpToDate, readSavedStories, useSavedStories } from "./queries.ts";
 import { SaveStoryDialog } from "./save-story-dialog.tsx";
 import { NewTabSwitch, StoryLink } from "./story-link.tsx";
 
@@ -65,6 +65,12 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
   const savedStories = useSavedStories(api);
   const region = useRef<HTMLDivElement>(null);
 
+  const openDialog = async (story: Story): Promise<void> => {
+    const stories = await readSavedStories(savedStories);
+    if (stories === undefined) return;
+    setDialog({ story: stories.find(({ id }) => id === story.id) ?? story, open: true });
+  };
+
   return (
     <div ref={region} tabIndex={-1} className="flex flex-col gap-6 outline-none">
       <QueryError query={savedStories} focusOnRetry={region}>
@@ -97,9 +103,9 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
               <ResultRow
                 key={story.id}
                 story={story}
-                saved={savedStories.data?.find(({ id }) => id === story.id)}
+                isSaved={savedStories.data?.some(({ id }) => id === story.id) ?? false}
                 canSave={isUpToDate(savedStories)}
-                onOpen={(shown) => setDialog({ story: shown, open: true })}
+                onOpen={() => void openDialog(story)}
               />
             ))}
           </ul>
@@ -120,12 +126,12 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
 
 interface ResultRowProps {
   readonly story: Story;
-  readonly saved: SavedStory | undefined;
+  readonly isSaved: boolean;
   readonly canSave: boolean;
-  readonly onOpen: (story: Story | SavedStory) => void;
+  readonly onOpen: () => void;
 }
 
-function ResultRow({ story, saved, canSave, onOpen }: ResultRowProps) {
+function ResultRow({ story, isSaved, canSave, onOpen }: ResultRowProps) {
   return (
     <li className="flex items-center justify-between gap-4 py-3">
       <div className="flex min-w-0 flex-col gap-1">
@@ -133,7 +139,7 @@ function ResultRow({ story, saved, canSave, onOpen }: ResultRowProps) {
         <p className="text-sm text-content-secondary">
           {formatNumber(story.points)} points · {formatNumber(story.commentCount)} comments ·{" "}
           {formatTimeAgo(story.postedAt)}
-          {saved === undefined ? null : " · Saved"}
+          {isSaved ? " · Saved" : null}
         </p>
       </div>
       <Button
@@ -142,10 +148,10 @@ function ResultRow({ story, saved, canSave, onOpen }: ResultRowProps) {
         disabled={!canSave}
         focusableWhenDisabled
         aria-haspopup="dialog"
-        aria-label={`${saved === undefined ? "Save" : "Edit saved"} story: ${story.title}`}
-        onClick={() => onOpen(saved ?? story)}
+        aria-label={`${isSaved ? "Edit saved" : "Save"} story: ${story.title}`}
+        onClick={onOpen}
       >
-        {saved === undefined ? "Save" : "Edit"}
+        {isSaved ? "Edit" : "Save"}
       </Button>
     </li>
   );

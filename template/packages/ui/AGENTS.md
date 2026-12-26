@@ -11,7 +11,8 @@ Base UI + shadcn/ui primitives on Tailwind v4. The only place raw `<button>`, `<
 - Feedback: one mounted `<Toaster />`; call `toast()`.
 - Forms: `Form` takes a zod schema; `Field`, `Checkbox` and `Switch` names must match its keys.
   An `Input`, `Textarea` or `Select` goes inside a `Field`. Return `{ errors: { name: message } }`
-  from `onSubmit` for what the server turned down.
+  from `onSubmit` for what the server turned down. Rules live in the schema only: `type="email"` or
+  `type="url"` makes the browser answer first, so use `inputMode` for the phone keyboard.
 - Actions: `ConfirmDialog` before deleting, `Menu` for more than two, `CopyButton` for copying.
 
 New primitive: generate with the shadcn CLI (`components.json` targets Base UI), use semantic

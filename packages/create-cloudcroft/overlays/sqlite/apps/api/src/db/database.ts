@@ -42,8 +42,9 @@ export function openDatabase(file: string, migrations = MIGRATIONS): DatabaseSyn
   // Foreign keys stay off while migrating: rebuilding a table would delete the rows that point at it.
   const database = new DatabaseSync(file, { timeout: 5000, enableForeignKeyConstraints: false });
   try {
-    database.exec("PRAGMA journal_mode = WAL");
     migrate(database, migrations);
+    // After migrating: on a new file, this fails at once if another process holds the lock.
+    database.exec("PRAGMA journal_mode = WAL");
     database.exec("PRAGMA foreign_keys = ON");
     return database;
   } catch (error) {
