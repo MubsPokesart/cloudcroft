@@ -1,19 +1,13 @@
 import { storySearchSchema, type SavedStory } from "@croft/contracts";
 import { formatNumber, formatTimeAgo } from "@croft/core/format";
 import { Button, EmptyState, Field, Form, Input, Skeleton, SubmitButton } from "@croft/ui";
-import { lazyRouteComponent } from "@tanstack/react-router";
-import { useState } from "react";
-import { QueryView } from "../../api/query-view.tsx";
+import { useRef, useState } from "react";
+import { QueryError, QueryView } from "../../api/query-view.tsx";
 import { useApiQuery } from "../../api/query.ts";
 import { storiesApi, type StoriesApi, type Story } from "./api.ts";
-import { useSavedStories } from "./queries.ts";
+import { isUpToDate, useSavedStories } from "./queries.ts";
+import { SaveStoryDialog } from "./save-story-dialog.tsx";
 import { NewTabSwitch, StoryLink } from "./story-link.tsx";
-
-// Downloaded with the first results, which keeps the first visit small.
-const SaveStoryDialog = lazyRouteComponent(
-  () => import("./save-story-dialog.tsx"),
-  "SaveStoryDialog",
-);
 
 const SKELETON_ROWS = ["first", "second", "third"] as const;
 
@@ -66,26 +60,16 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
   const [dialog, setDialog] = useState<{ story: Story | SavedStory; open: boolean } | null>(null);
   const results = useApiQuery({
     queryKey: ["stories", "search", query],
-    queryFn: (signal) => {
-      void SaveStoryDialog.preload?.();
-      return api.search(query, signal);
-    },
+    queryFn: (signal) => api.search(query, signal),
   });
   const savedStories = useSavedStories(api);
-
-  const openDialog = async (story: Story | SavedStory): Promise<void> => {
-    // Waiting here, not while rendering, avoids a React error that `lazyRouteComponent` logs.
-    await SaveStoryDialog.preload?.();
-    setDialog({ story, open: true });
-  };
+  const region = useRef<HTMLDivElement>(null);
 
   return (
-    <>
-      {savedStories.isError ? (
-        <p role="alert" className="text-sm text-content-danger">
-          Could not load your saved stories, so saving is off for now.
-        </p>
-      ) : null}
+    <div ref={region} tabIndex={-1} className="flex flex-col gap-6 outline-none">
+      <QueryError query={savedStories} focusOnRetry={region}>
+        Could not load your saved stories, so saving is off for now.
+      </QueryError>
       {results.data?.isStale ? (
         <p className="text-sm text-content-secondary">
           Hacker News is not answering. These results are from{" "}
@@ -114,8 +98,8 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
                 key={story.id}
                 story={story}
                 saved={savedStories.data?.find(({ id }) => id === story.id)}
-                canSave={savedStories.isSuccess}
-                onOpen={(shown) => void openDialog(shown)}
+                canSave={isUpToDate(savedStories)}
+                onOpen={(shown) => setDialog({ story: shown, open: true })}
               />
             ))}
           </ul>
@@ -127,10 +111,10 @@ function Results({ query, api }: { readonly query: string; readonly api: Stories
           api={api}
           story={dialog.story}
           open={dialog.open}
-          onOpenChange={(open: boolean) => setDialog({ ...dialog, open })}
+          onOpenChange={(open) => setDialog({ ...dialog, open })}
         />
       )}
-    </>
+    </div>
   );
 }
 
@@ -156,6 +140,7 @@ function ResultRow({ story, saved, canSave, onOpen }: ResultRowProps) {
         variant="secondary"
         size="sm"
         disabled={!canSave}
+        focusableWhenDisabled
         aria-haspopup="dialog"
         aria-label={`${saved === undefined ? "Save" : "Edit saved"} story: ${story.title}`}
         onClick={() => onOpen(saved ?? story)}

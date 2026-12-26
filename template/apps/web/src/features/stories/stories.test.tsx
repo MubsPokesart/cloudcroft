@@ -98,17 +98,39 @@ describe("StorySearch", () => {
     expect(note).toHaveProperty("value", "Try it");
   });
 
-  it("keeps results readable but blocks saving when the saved list cannot load", async () => {
-    const api: StoriesApi = {
-      ...createFakeApi(),
-      listSaved: () => Promise.reject(new Error("down")),
-    };
-    renderPage(<StorySearch query="bun" onSearch={ignore} api={api} />);
+  it("keeps results readable but blocks saving until the saved list loads", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockRejectedValueOnce(new Error("down"))
+      .mockResolvedValue([]);
+    renderPage(
+      <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
+    );
     expect((await screen.findByRole("alert")).textContent).toContain("saving is off");
     expect(await screen.findByRole("link", { name: "Bun 1.0" })).toBeDefined();
-    expect(
-      screen.getByRole("button", { name: "Save story: Bun 1.0" }).hasAttribute("disabled"),
-    ).toBe(true);
+    const save = screen.getByRole("button", { name: "Save story: Bun 1.0" });
+    expect(save.getAttribute("aria-disabled")).toBe("true");
+
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await vi.waitFor(() => expect(save.getAttribute("aria-disabled")).not.toBe("true"));
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it("finishes a save while the list is still being read, and holds edits until it is", async () => {
+    const listSaved = vi
+      .fn<StoriesApi["listSaved"]>()
+      .mockResolvedValueOnce([])
+      .mockReturnValue(new Promise(ignore));
+    renderPage(
+      <StorySearch query="bun" onSearch={ignore} api={{ ...createFakeApi(), listSaved }} />,
+    );
+    const dialog = await openSaveDialog();
+    await userEvent.click(dialog.getByRole("button", { name: "Save" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const edit = screen.getByRole("button", { name: "Edit saved story: Bun 1.0" });
+    expect(edit.getAttribute("aria-disabled")).toBe("true");
+    expect(document.activeElement).toBe(edit);
   });
 
   it("blocks saving when a refresh of the saved list fails after a save", async () => {
@@ -123,7 +145,7 @@ describe("StorySearch", () => {
     await userEvent.click(dialog.getByRole("button", { name: "Save" }));
     expect((await screen.findByRole("alert")).textContent).toContain("saving is off");
     const edit = await screen.findByRole("button", { name: "Edit saved story: Bun 1.0" });
-    expect(edit.hasAttribute("disabled")).toBe(true);
+    expect(edit.getAttribute("aria-disabled")).toBe("true");
   });
 
   it.each([

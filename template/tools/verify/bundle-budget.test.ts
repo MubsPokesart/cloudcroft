@@ -65,7 +65,7 @@ describe("measureBudget", () => {
     const report = measureBudget(dir, HEALTHY);
     expect(report.ok).toBe(false);
     expect(report.lines[0]?.kB).toBeGreaterThan(150);
-    expect(formatReport(report)).toContain("lazyRouteComponent");
+    expect(formatReport(report)).toContain("apps/web/src/routes");
   });
 
   it("counts the page at / as part of the first visit", () => {

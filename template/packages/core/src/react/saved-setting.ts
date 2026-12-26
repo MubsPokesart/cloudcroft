@@ -83,7 +83,7 @@ export function createSavedSetting<S extends $ZodType>({
     write: (value) => {
       const next = encode(value);
       const stored = writeStorage(key, next.text);
-      current = { text: readStorage(key), value: next.value };
+      current = stored ? next : { text: readStorage(key), value: next.value };
       notify();
       return stored;
     },

@@ -68,7 +68,7 @@ const DOC_EDITS: readonly TextEdit[] = [
     file: "docs/testing.md",
     find: "- Timers: drive",
     replace:
-      '- Database: open a real file in a temporary folder (`apps/api/src/db/database.test.ts`), or\n  `openDatabase(":memory:")` when the file itself does not matter.\n- Timers: drive',
+      '- Database: open a real file in a temporary folder (`apps/api/src/db/database.test.ts`), or\n  `openDatabase(":memory:")` when the file itself does not matter. These tests need\n  Node 22.13 or newer.\n- Timers: drive',
   },
   {
     file: "docs/testing.md",

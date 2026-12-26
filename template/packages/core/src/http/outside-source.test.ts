@@ -179,4 +179,13 @@ describe("createOutsideSource stale answers", () => {
     vi.advanceTimersByTime(ageMinutes * MINUTE);
     await expect(settle(read(URL))).resolves.toMatchObject({ status: "rejected" });
   });
+
+  it("does not bring an answer back in an outage once the API said it is gone", async () => {
+    stubFetch(answer(1), status(404), status(503));
+    const read = createRates();
+    await read(URL);
+    vi.advanceTimersByTime(MINUTE);
+    await expect(settle(read(URL))).resolves.toMatchObject({ reason: { status: 404 } });
+    await expect(settle(read(URL))).resolves.toMatchObject({ reason: { status: 503 } });
+  });
 });

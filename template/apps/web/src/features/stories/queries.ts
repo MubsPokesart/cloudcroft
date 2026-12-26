@@ -1,5 +1,5 @@
 import type { SavedStory } from "@croft/contracts";
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient, UseQueryResult } from "@tanstack/react-query";
 import { useApiQuery } from "../../api/query.ts";
 import type { StoriesApi } from "./api.ts";
 
@@ -9,14 +9,19 @@ export function useSavedStories(api: StoriesApi) {
   return useApiQuery({ queryKey: SAVED_KEY, queryFn: (signal) => api.listSaved(signal) });
 }
 
+/** Hold edits back until this is true, so one that starts from an old copy cannot undo a newer one. */
+export function isUpToDate({ isSuccess, isFetching }: UseQueryResult): boolean {
+  return isSuccess && !isFetching;
+}
+
 /** Shows a change that went through, then reads the list again. A failed read keeps the change. */
 export function updateSavedStories(
   queryClient: QueryClient,
   change: (stories: readonly SavedStory[]) => readonly SavedStory[],
-): Promise<void> {
+): void {
   queryClient.setQueryData<readonly SavedStory[]>(
     SAVED_KEY,
     (stories) => stories && change(stories),
   );
-  return queryClient.invalidateQueries({ queryKey: SAVED_KEY });
+  void queryClient.invalidateQueries({ queryKey: SAVED_KEY });
 }

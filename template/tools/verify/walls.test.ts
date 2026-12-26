@@ -44,6 +44,7 @@ function cruise(tree: string): string[] {
 describe("dependency-cruiser walls", () => {
   it("rejects every wall breach in the bad tree", () => {
     expect(cruise("bad")).toStrictEqual([
+      "contracts-stay-plain: packages/contracts/src/note.ts -> fs",
       "contracts-stay-plain: packages/contracts/src/note.ts -> packages/core/src/missing.ts",
       "core-no-ui-imports: packages/core/src/format.ts -> packages/ui/src/button.ts",
       "features-stay-separate: apps/web/src/features/billing/total.ts -> apps/web/src/features/checkout/cart.ts",

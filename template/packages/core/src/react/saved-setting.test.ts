@@ -104,6 +104,17 @@ describe("createSavedSetting", () => {
     expect(layout.read()).toEqual({ columns: 3 });
   });
 
+  it("follows another tab that writes at the same moment", () => {
+    const { localStorage: storage } = globalThis;
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.getItem(key),
+      setItem: (key: string) => storage.setItem(key, '{"columns":3}'),
+    });
+    const layout = createLayout();
+    layout.write({ columns: 2 });
+    expect(layout.read()).toEqual({ columns: 3 });
+  });
+
   it("rejects a fallback that would not survive being stored", () => {
     expect(() => createSavedSetting({ key: KEY, schema: z.date(), fallback: new Date(0) })).toThrow(
       'Invalid saved setting "layout"',

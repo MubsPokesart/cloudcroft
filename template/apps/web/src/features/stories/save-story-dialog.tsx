@@ -33,7 +33,7 @@ export function SaveStoryDialog({ api, story, open, onOpenChange }: SaveStoryDia
 
   const save = async (values: StoryNote): Promise<void> => {
     const saved = await api.save(story.id, { ...values, url: story.url });
-    await updateSavedStories(queryClient, (stories) =>
+    updateSavedStories(queryClient, (stories) =>
       stories.some(({ id }) => id === saved.id)
         ? stories.map((other) => (other.id === saved.id ? saved : other))
         : [saved, ...stories],

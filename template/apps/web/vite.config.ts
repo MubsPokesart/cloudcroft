@@ -5,7 +5,7 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
-const API_TARGET = process.env["API_TARGET"] ?? "http://localhost:8787";
+const API_TARGET = process.env["API_TARGET"] ?? `http://localhost:${process.env["PORT"] ?? "8787"}`;
 const DEV_ROUTES = path.resolve(import.meta.dirname, "src/dev/routes.tsx");
 const PLUGIN_NAME = "croft:strip-dev-routes";
 const DEV_ROUTES_STUB = `\0${PLUGIN_NAME}`;

@@ -15,7 +15,7 @@ import { useRef, useState } from "react";
 import { QueryView } from "../../api/query-view.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
 import { storiesApi, type StoriesApi } from "./api.ts";
-import { updateSavedStories, useSavedStories } from "./queries.ts";
+import { isUpToDate, updateSavedStories, useSavedStories } from "./queries.ts";
 import { SaveStoryDialog } from "./save-story-dialog.tsx";
 import { NewTabSwitch, StoryLink } from "./story-link.tsx";
 
@@ -33,7 +33,7 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
 
   const remove = async (id: string): Promise<void> => {
     await api.remove(id);
-    void updateSavedStories(queryClient, (stories) => stories.filter((story) => story.id !== id));
+    updateSavedStories(queryClient, (stories) => stories.filter((story) => story.id !== id));
   };
 
   return (
@@ -62,7 +62,7 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
               <SavedRow
                 key={story.id}
                 story={story}
-                canEdit={savedStories.isSuccess}
+                canEdit={isUpToDate(savedStories)}
                 onChoose={(action) => choose(story, action)}
               />
             ))}
@@ -95,7 +95,6 @@ export function SavedStories({ api = storiesApi }: { readonly api?: StoriesApi }
 
 interface SavedRowProps {
   readonly story: SavedStory;
-  /** Off while the list may be out of date, so an edit cannot undo a newer one. */
   readonly canEdit: boolean;
   readonly onChoose: (action: "edit" | "remove") => void;
 }

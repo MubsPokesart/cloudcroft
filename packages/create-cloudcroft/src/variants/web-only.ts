@@ -126,7 +126,7 @@ const DOC_EDITS: readonly TextEdit[] = [
 const CONFIG_EDITS: readonly TextEdit[] = [
   { file: "apps/web/package.json", find: /^ {4}"hono": "[^"]+",\n/mu, replace: "" },
   { file: "apps/web/package.json", find: /^ {4}"@croft\/api": "workspace:\*",\n/mu, replace: "" },
-  { file: "apps/web/vite.config.ts", find: /^const API_TARGET = .*\n/mu, replace: "" },
+  { file: "apps/web/vite.config.ts", find: /^const API_TARGET =[^;]*;\n/mu, replace: "" },
   {
     file: "apps/web/vite.config.ts",
     find: /^ {4}proxy: \{ "\/api": API_TARGET \},\n/gmu,

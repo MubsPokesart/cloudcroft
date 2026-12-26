@@ -17,8 +17,10 @@ function migrate(database: DatabaseSync, migrations: readonly string[]): void {
     if (version > migrations.length) {
       throw new Error(`The database is at version ${version}, newer than this code knows about.`);
     }
-    for (const sql of migrations.slice(version)) database.exec(sql);
-    if (database.prepare("PRAGMA foreign_key_check").all().length > 0) {
+    const pending = migrations.slice(version);
+    for (const sql of pending) database.exec(sql);
+    // Reads every row that points at another, so only when something changed.
+    if (pending.length > 0 && database.prepare("PRAGMA foreign_key_check").all().length > 0) {
       throw new Error("A migration left rows that point at missing rows.");
     }
     database.exec(`PRAGMA user_version = ${migrations.length}`);

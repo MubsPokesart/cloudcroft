@@ -125,8 +125,8 @@ export function formatReport(report: BudgetReport): string {
   });
   if (report.lines.some((line) => line.kB > line.limitKb && line.label.endsWith("JS"))) {
     rows.push(
-      "  fix  load code a page does not need at first with `lazyRouteComponent`, as",
-      "       apps/web/src/features/stories/story-search.tsx does with its save dialog",
+      "  fix  give what this page does not need at first a page of its own in apps/web/src/routes,",
+      "       which downloads only when visited, or drop a dependency",
     );
   }
   const leaks =

@@ -30,9 +30,9 @@ module.exports = {
       name: "contracts-stay-plain",
       severity: "error",
       comment:
-        "packages/contracts holds schemas only and cannot import core or ui. Move the helper out or inline it.",
-      from: { path: "^packages/contracts/" },
-      to: { path: "^packages/(core|ui)/" },
+        "packages/contracts holds schemas only and imports nothing but zod. Move the helper out or inline it.",
+      from: { path: "^packages/contracts/src/", pathNot: "\\.test\\.ts$" },
+      to: { pathNot: "^packages/contracts/src/|(^|/)node_modules/zod/" },
     },
     {
       name: "packages-no-contracts-imports",
@@ -86,7 +86,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)(dist|\\.turbo|node_modules)/" },
+    exclude: { path: "(^|/)(dist|\\.turbo)/" },
     tsPreCompilationDeps: true,
     combinedDependencies: false,
     enhancedResolveOptions: {

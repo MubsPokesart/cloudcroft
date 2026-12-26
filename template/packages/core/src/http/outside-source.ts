@@ -14,7 +14,7 @@ export interface OutsideSourceOptions<S extends $ZodType> {
   readonly freshForMs: number;
   /**
    * An answer younger than this stands in when the outside API fails, which is then left alone for
-   * 30 seconds. One day by default.
+   * 30 seconds. One day by default. Without one, every read asks the API again.
    */
   readonly staleForMs?: number;
   /** Total time for one read, retries included. */
@@ -43,7 +43,7 @@ function isWorthRetrying(error: unknown): boolean {
 /** GitHub, for one, says "too many requests" with 403. */
 const RATE_LIMITED = new Set([403, 429]);
 
-/** Any other 4xx is a definite answer about our own request, which old data would only hide. */
+/** Any other 4xx is a definite answer about our own request, so the old one no longer counts. */
 function isOutage(error: unknown): boolean {
   return !(error instanceof HttpError) || RATE_LIMITED.has(error.status) || isWorthRetrying(error);
 }
@@ -86,9 +86,10 @@ export function createOutsideSource<S extends $ZodType>({
 
   /** The last good answer, marked stale. Rethrows when there is none that may stand in. */
   function standIn(url: string, error: unknown): CachedAnswer<output<S>> {
+    if (!isOutage(error)) answers.delete(url);
     const last = answers.get(url);
     const usableUntil = last === undefined ? 0 : last.fetchedAt.getTime() + staleForMs;
-    if (last === undefined || Date.now() >= usableUntil || !isOutage(error)) throw error;
+    if (last === undefined || Date.now() >= usableUntil) throw error;
     return {
       ...last,
       staleBecause: error instanceof Error ? error : new Error(String(error)),
