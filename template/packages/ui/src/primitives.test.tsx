@@ -1,9 +1,41 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Button, Dialog, DialogContent, DialogTrigger, EmptyState } from "./index.ts";
+import * as z from "zod/mini";
+import {
+  Button,
+  Checkbox,
+  ConfirmDialog,
+  CopyButton,
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  EmptyState,
+  Field,
+  Form,
+  Input,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
+  SubmitButton,
+  Switch,
+  Textarea,
+} from "./index.ts";
 
 afterEach(cleanup);
+
+/** A promise the test settles by hand, to look at the screen while something is running. */
+function deferred() {
+  let resolve = (): void => {};
+  let reject = (_error: Error): void => {};
+  const promise = new Promise<void>((onResolve, onReject) => {
+    resolve = onResolve;
+    reject = onReject;
+  });
+  return { promise, resolve, reject };
+}
 
 describe("Button", () => {
   it("invokes onClick and ignores presses while disabled", async () => {
@@ -39,5 +71,229 @@ describe("EmptyState", () => {
   it("renders the call to action", () => {
     render(<EmptyState title="No projects yet" action={<Button>Create project</Button>} />);
     expect(screen.getByRole("button", { name: "Create project" })).toBeDefined();
+  });
+});
+
+describe("Field", () => {
+  it("ties the label, hint and error to the control", () => {
+    render(
+      <Field name="email" label="Email" hint="We only use it for receipts." error="Enter an email.">
+        <Input />
+      </Field>,
+    );
+    const input = screen.getByRole("textbox", {
+      name: "Email",
+      description: "We only use it for receipts. Enter an email.",
+    });
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+  });
+});
+
+describe("Form", () => {
+  const schema = z.object({
+    title: z.string().check(z.trim(), z.minLength(1, "Enter a title.")),
+    note: z.string().check(z.maxLength(5, "Keep the note short.")),
+    pinned: z.boolean(),
+  });
+  type Values = z.output<typeof schema>;
+
+  function renderForm(onSubmit: (values: Values) => void | Promise<void>) {
+    render(
+      <Form schema={schema} onSubmit={onSubmit}>
+        <Field name="title" label="Title">
+          <Input />
+        </Field>
+        <Field name="note" label="Note">
+          <Textarea />
+        </Field>
+        <Checkbox name="pinned">Pin it</Checkbox>
+        <SubmitButton>Save</SubmitButton>
+      </Form>,
+    );
+    return {
+      title: screen.getByRole("textbox", { name: "Title" }),
+      note: screen.getByRole("textbox", { name: "Note" }),
+      save: screen.getByRole("button", { name: "Save" }),
+    };
+  }
+
+  it("shows each message on its field, focuses the first, and submits once fixed", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn<(values: Values) => void>();
+    const { title, note, save } = renderForm(onSubmit);
+
+    await user.type(note, "too long");
+    await user.click(save);
+    expect(screen.getByText("Enter a title.")).toBeDefined();
+    expect(screen.getByText("Keep the note short.")).toBeDefined();
+    expect(document.activeElement).toBe(title);
+
+    await user.type(title, "  Hello ");
+    await user.click(save);
+    expect(screen.queryByText("Enter a title.")).toBeNull();
+    expect(document.activeElement).toBe(note);
+
+    await user.clear(note);
+    await user.click(screen.getByRole("checkbox", { name: "Pin it" }));
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({ title: "Hello", note: "", pinned: true });
+  });
+
+  it("shows a message with no matching field once on the form", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn<() => void>();
+    render(
+      <Form schema={z.object({ plan: z.string("Choose a plan.") })} onSubmit={onSubmit}>
+        <SubmitButton>Save</SubmitButton>
+      </Form>,
+    );
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("alert").textContent).toBe("Choose a plan.");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("clears an error that another field fixed", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn<() => void>();
+    const matching = z
+      .object({ password: z.string(), repeat: z.string() })
+      .check(z.refine((v) => v.password === v.repeat, { path: ["repeat"], error: "No match." }));
+    render(
+      <Form schema={matching} onSubmit={onSubmit}>
+        <Field name="password" label="Password">
+          <Input />
+        </Field>
+        <Field name="repeat" label="Repeat">
+          <Input />
+        </Field>
+        <SubmitButton>Save</SubmitButton>
+      </Form>,
+    );
+    await user.type(screen.getByRole("textbox", { name: "Repeat" }), "abc");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(screen.getByText("No match.")).toBeDefined();
+    await user.type(screen.getByRole("textbox", { name: "Password" }), "abc");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
+
+  it("submits once while saving, and says so when saving fails", async () => {
+    const user = userEvent.setup();
+    const saving = deferred();
+    const onSubmit = vi.fn<() => Promise<void>>(() => saving.promise);
+    const { title, save } = renderForm(onSubmit);
+    await user.type(title, "Hello{Enter}{Enter}");
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledOnce();
+
+    saving.reject(new Error("offline"));
+    expect((await screen.findByRole("alert")).textContent).toContain("Try again");
+    await user.click(save);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Switch", () => {
+  it("toggles from its label and from the keyboard", async () => {
+    const user = userEvent.setup();
+    render(<Switch>Compact rows</Switch>);
+    const control = screen.getByRole("switch", { name: "Compact rows", checked: false });
+    await user.click(screen.getByText("Compact rows"));
+    expect(control.getAttribute("aria-checked")).toBe("true");
+    control.focus();
+    await user.keyboard(" ");
+    expect(control.getAttribute("aria-checked")).toBe("false");
+  });
+});
+
+describe("ConfirmDialog", () => {
+  function DeleteProject({ onConfirm }: { readonly onConfirm: () => Promise<void> }) {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Delete</Button>
+        <ConfirmDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Delete project?"
+          description="This cannot be undone."
+          confirmLabel="Delete project"
+          onConfirm={onConfirm}
+        />
+      </>
+    );
+  }
+
+  it("starts on Cancel, runs once, and cannot be dismissed while running", async () => {
+    const user = userEvent.setup();
+    const deleting = deferred();
+    const onConfirm = vi.fn<() => Promise<void>>(() => deleting.promise);
+    render(<DeleteProject onConfirm={onConfirm} />);
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete project?" });
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })),
+    );
+
+    await user.dblClick(screen.getByRole("button", { name: "Delete project" }));
+    await user.keyboard("{Escape}");
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(dialog.isConnected).toBe(true);
+
+    deleting.resolve();
+    await vi.waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Delete" }));
+  });
+
+  it("stays open and says so when the action fails", async () => {
+    const user = userEvent.setup();
+    render(<DeleteProject onConfirm={() => Promise.reject(new Error("offline"))} />);
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    await user.click(await screen.findByRole("button", { name: "Delete project" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("Try again");
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await vi.waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  });
+});
+
+describe("Menu", () => {
+  it("opens, moves and chooses from the keyboard, then returns focus", async () => {
+    const user = userEvent.setup();
+    const onRename = vi.fn<() => void>();
+    render(
+      <Menu>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem onClick={vi.fn<() => void>()}>Open</MenuItem>
+          <MenuItem onClick={onRename}>Rename</MenuItem>
+        </MenuContent>
+      </Menu>,
+    );
+    const trigger = screen.getByRole("button", { name: "Actions" });
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByRole("menu");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onRename).toHaveBeenCalledOnce();
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+});
+
+describe("CopyButton", () => {
+  it("copies the value and says so", async () => {
+    const user = userEvent.setup();
+    render(<CopyButton value="croft">Copy name</CopyButton>);
+    await user.click(screen.getByRole("button", { name: "Copy name" }));
+    expect((await screen.findByRole("status")).textContent).toBe("Copied");
+    expect(await navigator.clipboard.readText()).toBe("croft");
+  });
+
+  it("does not claim success when the browser refuses", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
+    render(<CopyButton value="croft">Copy name</CopyButton>);
+    await user.click(screen.getByRole("button", { name: "Copy name" }));
+    expect((await screen.findByRole("button")).textContent).toBe("Could not copy");
+    expect(screen.queryByText("Copied")).toBeNull();
   });
 });
