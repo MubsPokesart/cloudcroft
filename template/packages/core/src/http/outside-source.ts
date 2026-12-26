@@ -36,9 +36,12 @@ function isWorthRetrying(error: unknown): boolean {
   return !(error instanceof BoundaryError);
 }
 
+/** GitHub, for one, says "too many requests" with 403. */
+const RATE_LIMITED = new Set([403, 429]);
+
 /** Any other 4xx is a definite answer about our own request, which old data would only hide. */
 function isOutage(error: unknown): boolean {
-  return !(error instanceof HttpError) || error.status === 429 || isWorthRetrying(error);
+  return !(error instanceof HttpError) || RATE_LIMITED.has(error.status) || isWorthRetrying(error);
 }
 
 function isYoungerThan(answer: CachedAnswer<unknown>, ageMs: number): boolean {

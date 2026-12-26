@@ -139,6 +139,7 @@ describe("createOutsideSource stale answers", () => {
   it.each([
     ["the API is down", offline, "fetch failed"],
     ["the API is rate limiting", status(429), "HTTP 429"],
+    ["the API is rate limiting the way GitHub does", status(403), "HTTP 403"],
     ["the API changed shape", text("{}"), "Invalid response"],
   ])("serves the last good answer and says why when %s", async (_name, failure, reason) => {
     stubFetch(answer(1), failure);
