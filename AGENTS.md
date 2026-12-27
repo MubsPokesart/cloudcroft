@@ -1,28 +1,36 @@
-# cloudcroft
+# Agent guide
 
-Agentic TypeScript + React web-app scaffolder (`create-cloudcroft`) plus its live, CI-tested `template/` monorepo. Non-goals for v1: brownfield legacy ratchets, sign-in presets, databases other than the opt-in `--sqlite`, and SSR presets.
+A web app people use. The quickest way to add something here should also be the right one.
+The Hacker News pages are an example: copy how they work, then delete them.
 
-You are the owner and long-term maintainer of this codebase, and its design is up to you. Keep changes scoped to the task; avoid drive-by refactors, renames, or cleanups.
+## Where things go
 
-## Commands
+| To add            | Do this                                                                           |
+| ----------------- | --------------------------------------------------------------------------------- |
+| A page            | Add `src/pages/<address>.tsx`. The file is the page; there is nothing to register |
+| An API route      | Add `src/server/<thing>.ts`, then one `.route()` line in `src/server/api.ts`      |
+| A saved field     | Add an entry at the end of `src/server/migrations.ts`. Never edit an old one      |
+| A form or its API | One schema in `src/shared/`, used by both `Form` and `zValidator`                 |
+| Data on a page    | A query in `src/api.ts`, `useQuery` it, show it with `QueryView`                  |
+| Another site      | `fetchJson(url, schema)` on the server. Save one real answer and test with it     |
+| A remembered pick | `createSavedSetting`. Anything a person would miss goes in the database           |
+| A control         | `src/ui/`. See them all at `/showcase`                                            |
 
-Run from repo root (`cloudcroft/`):
+## Done means
 
-- Format: `bunx oxfmt .`
-- Lint CLI code: `bunx oxlint --deny-warnings`
-- Typecheck CLI code: `bunx tsc --noEmit`
-- Test CLI code: `bun run test` (unit) and `bun run test:e2e` (packs, scaffolds full-stack, `--sqlite` and `--web-only`, runs every gate; minutes)
-- Run `template/` checks inside `template/` (it has its own workspace lockfile and full Layer 1–4 gates).
+`bun run check` passes, and you have looked at the pictures it left in `screenshots/`.
+New pages are checked by themselves. For a state that needs an address, add it to `STATES` in
+`e2e/pages.spec.ts`. For a new thing people do, add a test like the ones in `e2e/stories.spec.ts`.
 
-## Architecture Rules
+- Fixing a bug: first write a test that fails because of it.
+- Lint messages say what to use instead. If a rule rejects good code, say so and turn it off; do not
+  bend the code.
+- The same mistake twice: make it impossible by design, then by types, and only then by lint.
+- Read request bodies through `zValidator` and `c.req.valid`, never `c.req.json<Shape>()`.
+- Server code also runs on Node in development, so use `node:` modules and not `Bun`.
+- Prefer removing to adding. No option, cache or wrapper until something needs it.
 
-- `template/` is a standalone runnable monorepo; keep its config and dependencies self-contained so copying `template/` produces a working app.
-- `--web-only` and `--sqlite` are text edits plus overlays (`packages/create-cloudcroft/src/variants/`, `overlays/`). When a template change breaks a pattern, update the variant; `bun run test` stamps all three.
-- `template/` stays free of any mention of a database, so a project without `--sqlite` has no trace of one.
-- Self-enforce non-React `template/tools/oxlint/` rules (`anti-slop` + `dune`) on `packages/create-cloudcroft/` once Phase 2 creates them (wired via root `.oxlintrc.json`).
-- Keep `lefthook.yml` staged-files-only and under 3 seconds; CI owns full-repo checks.
-- Test every custom lint rule and `dependency-cruiser` wall with both failing-bad and passing-good fixtures.
+## Design
 
-## Read When Relevant
-
-- `docs/IMPLEMENTATION_PLAN.md` — full locked architecture, Layer 1–4 specs, and Phases 0–5 roadmap.
+Read `DESIGN.md` before changing how anything looks. If the look is vague, or someone asks to be
+grilled, follow `.agents/skills/design-grill/SKILL.md` before building.

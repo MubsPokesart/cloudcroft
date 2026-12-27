@@ -1,130 +1,23 @@
-name: ci
-
+name: check
 on:
   push:
     branches: [main]
   pull_request:
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
-permissions:
-  contents: read
-
 jobs:
-  self-check:
-    name: cloudcroft self-check (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+  check:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
       - run: bun run check
-
-  template-lint:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: template
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      # Formatting or page files the check had to rewrite were not committed.
+      - run: git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          bun-version-file: template/package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run format:check
-      - run: bun run lint
-      - run: bun run depcruise
-      - run: bun run doctor
-
-  template-typecheck:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: template
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: template/package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run typecheck
-
-  template-test:
-    name: template tests incl. rule + wall fixtures (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: template
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: template/package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run test
-
-  template-build-and-budget:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: template
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: template/package.json
-      - run: bun install --frozen-lockfile
-      - run: bun run build
-      - run: bun run budget
-
-  template-e2e:
-    name: template Playwright smoke (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: template
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: template/package.json
-      - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
-        working-directory: template/apps/web
-      - run: bun run e2e
-
-  scaffold-e2e:
-    name: create-cloudcroft scaffold e2e, full-stack + sqlite + web-only (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-      # Installs the template's pinned Playwright browser so scaffolded apps can run `bun run e2e`.
-      - run: bun install --frozen-lockfile
-        working-directory: template
-      - run: bunx playwright install --with-deps chromium
-        working-directory: template/apps/web
-      - run: bun run test:e2e
+          name: screenshots
+          path: screenshots
