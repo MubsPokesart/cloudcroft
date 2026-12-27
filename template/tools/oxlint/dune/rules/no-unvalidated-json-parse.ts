@@ -15,7 +15,7 @@ export const noUnvalidatedJsonParseRule = defineRule({
     },
     messages: {
       jsonParse:
-        "`JSON.parse` returns unvalidated `any` (AGENTS.md: dune/no-unvalidated-json-parse). Use `parseJson(schema, text)` from `@croft/core` so the result is decoded at the boundary.",
+        "`JSON.parse` returns unvalidated `any` (AGENTS.md: dune/no-unvalidated-json-parse). Use `parseJson(boundary, schema, text)` from `@croft/core/schema` so the result is decoded at the boundary.",
     },
   },
   create(context) {

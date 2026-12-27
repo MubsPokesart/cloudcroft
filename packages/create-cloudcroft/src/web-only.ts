@@ -38,6 +38,11 @@ const AGENTS_EDITS: readonly TextEdit[] = [
   { file: "AGENTS.md", find: /^\| One API bridge .*\n/mu, replace: "" },
   {
     file: "AGENTS.md",
+    find: "| Validate API input ",
+    replace: "| Validate input if you add a Hono API ",
+  },
+  {
+    file: "AGENTS.md",
     find: "`apps/web/AGENTS.md`, `apps/api/AGENTS.md`, ",
     replace: "`apps/web/AGENTS.md`, ",
   },

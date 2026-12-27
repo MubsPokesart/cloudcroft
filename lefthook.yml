@@ -27,7 +27,7 @@ pre-commit:
           - name: template-oxlint
             root: "template/"
             glob: "template/**/*.{ts,tsx,js,jsx,mjs,cjs}"
-            run: bunx oxlint --deny-warnings --no-error-on-unmatched-pattern {staged_files}
+            run: bunx oxlint --deny-warnings --report-unused-disable-directives-severity=off --no-error-on-unmatched-pattern {staged_files}
           - name: template-react-doctor
             root: "template/"
             glob: "template/apps/web/src/**/*.{ts,tsx}"

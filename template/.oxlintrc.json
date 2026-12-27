@@ -20,7 +20,6 @@
   "categories": {
     "correctness": "error",
     "suspicious": "error",
-    "pedantic": "error",
     "perf": "error"
   },
   "options": {
@@ -49,7 +48,41 @@
     "tools/verify/fixtures/**"
   ],
   "rules": {
-    "eslint/no-warning-comments": "off",
+    "eslint/array-callback-return": "error",
+    "eslint/eqeqeq": "error",
+    "eslint/max-lines-per-function": [
+      "error",
+      { "max": 150, "skipBlankLines": true, "skipComments": true }
+    ],
+    "eslint/no-constructor-return": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-fallthrough": "error",
+    "eslint/no-self-compare": "error",
+    "eslint/no-throw-literal": "error",
+    "react/checked-requires-onchange-or-readonly": "error",
+    "react/jsx-no-target-blank": "error",
+    "react/rules-of-hooks": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "vitest/no-conditional-in-test": "error",
+    "jsx-a11y/label-has-associated-control": [
+      "error",
+      { "controlComponents": ["Input", "Select", "Textarea"] }
+    ],
+
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-shadow": "off",
+    "eslint/no-underscore-dangle": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-sort": "off",
+    "vitest/require-mock-type-parameters": "off",
     "react/react-in-jsx-scope": "off",
     "react-perf/jsx-no-new-function-as-prop": "off",
     "react-perf/jsx-no-new-object-as-prop": "off",
@@ -61,14 +94,14 @@
     "anti-slop/no-reduce-accumulator-copy": "error",
     "anti-slop/no-chained-type-assertions": "error",
     "anti-slop/no-conditional-empty-object-spread": "off",
-    "anti-slop/no-known-value-widening": "error",
+    "anti-slop/no-known-value-widening": "off",
     "anti-slop/no-module-mocking": "error",
     "anti-slop/no-object-parameters": "error",
     "anti-slop/no-reflect-apply": "error",
     "anti-slop/no-reflect-get": "error",
-    "anti-slop/no-runtime-typeof": "error",
-    "anti-slop/no-shape-in-symbol-names": "error",
-    "anti-slop/no-unknown-parameters": "error",
+    "anti-slop/no-runtime-typeof": "off",
+    "anti-slop/no-shape-in-symbol-names": "off",
+    "anti-slop/no-unknown-parameters": "off",
     "anti-slop/no-unknown-returns": "error",
     "anti-slop/no-unknown-type-aliases": "error",
     "anti-slop/no-unsafe-dictionary-type": "error",
@@ -87,6 +120,7 @@
     "dune/no-unvalidated-json-parse": "error",
 
     "local/no-hardcoded-api-paths": "error",
+    "local/no-unvalidated-api-input": "error",
 
     "shadcn/no-restyle": ["error", { "allow": ["layout"] }],
     "shadcn/no-raw-colors": "error",
@@ -97,18 +131,9 @@
   },
   "overrides": [
     {
-      "files": ["**/*.tsx"],
+      "files": ["**/*.test.{ts,tsx}", "**/*.spec.ts"],
       "rules": {
-        "eslint/max-lines-per-function": [
-          "error",
-          { "max": 100, "skipBlankLines": true, "skipComments": true }
-        ]
-      }
-    },
-    {
-      "files": ["packages/core/src/schema/**"],
-      "rules": {
-        "anti-slop/no-unknown-parameters": "off"
+        "eslint/max-lines-per-function": "off"
       }
     },
     {
