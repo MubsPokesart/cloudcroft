@@ -13,7 +13,7 @@ installed; otherwise apply the fallback checklist yourself. Fix findings before 
 1. **Platform fit** (`modern-web-guidance`): semantic HTML via `@croft/ui`, native behaviors
    (form submit, `Escape` closes overlays, focus return), no layout shift.
 2. **Interface craft** (`better-interface`): hierarchy, spacing rhythm, alignment, copy that
-   names actions ("Save greeting", not "Submit"), every state from `DESIGN.md` present.
+   names actions ("Save story", not "Submit"), every state from `DESIGN.md` present.
 3. **Motion** (`emil-design-eng`, `review-animations`; `mobile-native` for touch): only the
    tokens in `DESIGN.md`, `transform`/`opacity` only, reduced-motion fallback, nothing over
    300ms, keyboard actions snap.

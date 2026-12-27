@@ -18,9 +18,11 @@ they never restate the implementation.
 
 `anti-slop/no-module-mocking` bans `vi.mock`. Inject the dependency instead:
 
-- Features take their API as a prop with a real default (`GreetingCard({ api = greetingApi })`);
+- Features take their API as a prop with a real default (`StorySearch({ api = storiesApi })`);
   tests pass a fake object implementing the same type.
-- API routes are exported Hono apps; call `routes.request("/api/...")` directly.
+- API routes come from `createRoutes(services)`; pass fakes and call `routes.request("/api/...")`.
+- Outside APIs: save one real response next to the code (`hacker-news.fixture.json`) and stub
+  `fetch` with it. Tests never use the live network.
 - Timers: drive `@croft/core/timers` hooks with `vi.useFakeTimers()`; never sleep in tests.
 - `tools/verify/driver.ts` takes a `Runner`; tests script agent-browser JSON replies.
 
@@ -33,18 +35,22 @@ named regression `it(...)`.
 
 ## Assertions
 
-- Query by accessible role and name (`getByRole("button", { name: "Save greeting" })`); names
+- Query by accessible role and name (`getByRole("button", { name: "Save" })`); names
   are listed in `docs/feature-map.md`.
+- Tests in `apps/web` run with the React Compiler on, like the build.
 - One behavior per `it`; no conditionals in tests (`vitest/no-conditional-in-test`).
 - Await user-visible outcomes (`findByText`, `expect(locator).toHaveText`), never fixed delays.
 
 ## Playwright
 
-`apps/web/playwright.config.ts` builds the web app, serves it with `vite preview` on `:4173`,
-and starts the API on `:8787`. Every journey fails on any console error/warning or uncaught page
-error. `accessibility.spec.ts` runs axe in both themes and checks that keyboard focus is visible;
+`apps/web/playwright.config.ts` builds the web app into `apps/web/e2e/dist`, serves it with `vite preview` on `:4173`,
+and starts the API on `:8788` against `apps/api/src/stories/hacker-news.stand-in.ts`, a local stand-in for
+Hacker News. Import `test` from `apps/web/e2e/journey.ts`: it fails a journey on any console
+error/warning or uncaught page error. Journeys share one running API, so each saves its own story.
+`accessibility.spec.ts` runs axe in both themes and checks that keyboard focus is visible;
 add new routes and states to it. Install the browser once with `bunx playwright install chromium` (CI adds
-`--with-deps`). Locally, already-running servers on those ports are reused.
+`--with-deps`). Its ports are not the ones `bun run dev` uses, so both can run
+at once, and no running server is reused.
 
 ## Live verification
 

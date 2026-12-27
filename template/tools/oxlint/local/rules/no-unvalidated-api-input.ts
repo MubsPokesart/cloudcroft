@@ -32,7 +32,7 @@ export const noUnvalidatedApiInputRule = defineRule({
     },
     messages: {
       rawInput:
-        '`req.{{method}}()` is unvalidated input (AGENTS.md: local/no-unvalidated-api-input). Add `zValidator("json" | "query" | "param" | "form" | "header", Schema)` from `@hono/zod-validator` to the route, then read `c.req.valid(...)`. Copy `apps/api/src/routes/greetings.ts`.',
+        '`req.{{method}}()` is unvalidated input (AGENTS.md: local/no-unvalidated-api-input). Add `zValidator("json" | "query" | "param" | "form" | "header", Schema)` from `@hono/zod-validator` to the route, then read `c.req.valid(...)`. Copy `apps/api/src/routes/saved-stories.ts`.',
     },
   },
   create(context) {

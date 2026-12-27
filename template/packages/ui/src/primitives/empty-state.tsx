@@ -23,9 +23,13 @@ export function EmptyState({ title, description, icon, action, className }: Empt
           {icon}
         </div>
       )}
-      <p className="text-base font-semibold text-content-primary text-balance">{title}</p>
+      <p className="text-base font-semibold text-content-primary text-balance wrap-anywhere">
+        {title}
+      </p>
       {description === undefined ? null : (
-        <p className="prose text-sm text-content-secondary text-pretty">{description}</p>
+        <p className="prose text-sm text-content-secondary text-pretty wrap-anywhere">
+          {description}
+        </p>
       )}
       {action === undefined ? null : <div className="pt-1">{action}</div>}
     </div>

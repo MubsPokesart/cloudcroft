@@ -7,6 +7,9 @@ import { z } from "zod";
 
 export const BUDGETS_KB = { coldJs: 150, routeJs: 50, css: 20 } as const;
 
+/** The page at `/`, split out by the router plugin but downloaded on every first visit there. */
+const LANDING_PAGE = /^src\/routes\/index\.tsx\?/u;
+const PAGE = /^src\/routes\//u;
 const DEV_SOURCE = /(?:^|\/)src\/dev\//u;
 
 const chunkSchema = z.object({
@@ -76,13 +79,21 @@ function cssFiles(manifest: ViteManifest, keys: Iterable<string>): string[] {
 }
 
 export function measureBudget(distDir: string, manifest: ViteManifest): BudgetReport {
-  const entries = Object.keys(manifest).filter((key) => manifest[key]?.isEntry === true);
-  const cold = staticClosure(manifest, entries);
+  const keys = Object.keys(manifest);
+  if (keys.some((key) => PAGE.test(key)) && !keys.some((key) => LANDING_PAGE.test(key))) {
+    throw new Error(
+      "The build has no src/routes/index.tsx, so the first visit would be under-counted. If the page at / moved, make LANDING_PAGE in tools/verify/bundle-budget.ts match it and its layouts.",
+    );
+  }
+  const firstVisit = keys.filter(
+    (key) => manifest[key]?.isEntry === true || LANDING_PAGE.test(key),
+  );
+  const cold = staticClosure(manifest, firstVisit);
 
   let routeKb = 0;
   let routeName = "no lazy routes";
   for (const [key, chunk] of Object.entries(manifest)) {
-    if (chunk.isDynamicEntry !== true) continue;
+    if (chunk.isDynamicEntry !== true || cold.has(key)) continue;
     const own = [...staticClosure(manifest, [key])].filter((member) => !cold.has(member));
     const kB = brotliKb(distDir, chunkFiles(manifest, own));
     if (kB >= routeKb) {
@@ -96,7 +107,7 @@ export function measureBudget(distDir: string, manifest: ViteManifest): BudgetRe
       label: "cold JS",
       kB: brotliKb(distDir, chunkFiles(manifest, cold)),
       limitKb: BUDGETS_KB.coldJs,
-      detail: `${cold.size} chunk(s) from ${entries.join(", ")}`,
+      detail: `${cold.size} chunk(s) from ${firstVisit.join(", ")}`,
     },
     { label: "route JS", kB: routeKb, limitKb: BUDGETS_KB.routeJs, detail: routeName },
     {
@@ -119,6 +130,12 @@ export function formatReport(report: BudgetReport): string {
     const size = `${line.kB.toFixed(2)} kB`.padStart(10);
     return `  ${status} ${line.label.padEnd(8)} ${size} / ${line.limitKb} kB  (${line.detail})`;
   });
+  if (report.lines.some((line) => line.kB > line.limitKb && line.label.endsWith("JS"))) {
+    rows.push(
+      "  fix  give what this page does not need at first a page of its own in apps/web/src/routes,",
+      "       which downloads only when visited, or drop a dependency",
+    );
+  }
   const leaks =
     report.devLeaks.length === 0
       ? ["  ok   no src/dev/** modules in the production manifest"]

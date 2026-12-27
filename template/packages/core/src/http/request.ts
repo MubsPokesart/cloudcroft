@@ -1,5 +1,5 @@
 import type { $ZodType, output } from "zod/v4/core";
-import { assertBoundary } from "../schema/boundary.ts";
+import { parseJson } from "../schema/boundary.ts";
 
 export const DEFAULT_TIMEOUT_MS = 10_000;
 
@@ -29,7 +29,7 @@ function combineSignals(timeoutMs: number, signal: AbortSignal | null | undefine
  * Pass it to SDKs that accept a custom fetch (for example the Hono RPC client).
  */
 export function fetchWithTimeout(
-  input: RequestInfo | URL,
+  input: string | URL | Request,
   init: FetchWithTimeoutInit = {},
 ): Promise<Response> {
   const { timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...rest } = init;
@@ -42,7 +42,8 @@ export interface RequestJsonOptions<S extends $ZodType> extends Omit<FetchWithTi
 }
 
 /**
- * Fetches `url`, rejects non-2xx responses with `HttpError`, and validates the JSON body with `schema`.
+ * Fetches `url` and validates the JSON body with `schema`. Rejects with `HttpError` for a non-2xx
+ * response and `BoundaryError` for a body that is not JSON or does not match.
  */
 export async function requestJson<S extends $ZodType>(
   url: string,
@@ -62,6 +63,7 @@ export async function requestJson<S extends $ZodType>(
   if (!response.ok) {
     throw new HttpError(response.status, url, response.statusText);
   }
-  const json: unknown = await response.json();
-  return assertBoundary(`response from ${url}`, schema, json);
+  const parsed = parseJson(`response from ${url}`, schema, await response.text());
+  if (!parsed.ok) throw parsed.error;
+  return parsed.value;
 }

@@ -1,6 +1,6 @@
 /**
- * Packs create-cloudcroft exactly as npm would publish it, scaffolds a full-stack and a
- * `--web-only` app from the tarball, then runs every gate a scaffolded app ships with.
+ * Packs create-cloudcroft exactly as npm would publish it, scaffolds a full-stack, a
+ * `--sqlite` and a `--web-only` app from the tarball, then runs every gate each one ships with.
  * Slow (installs, builds, Playwright): run with `bun run test:e2e`.
  */
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
@@ -30,12 +30,14 @@ const TEMPLATE_TOKEN = /\bcroft\b/u;
 interface Variant {
   readonly appName: string;
   readonly flags: readonly string[];
-  readonly webOnly: boolean;
+  readonly api: boolean;
+  readonly database: boolean;
 }
 
 const VARIANTS: readonly Variant[] = [
-  { appName: "full-app", flags: [], webOnly: false },
-  { appName: "web-app", flags: ["--web-only"], webOnly: true },
+  { appName: "full-app", flags: [], api: true, database: false },
+  { appName: "sqlite-app", flags: ["--sqlite"], api: true, database: true },
+  { appName: "web-app", flags: ["--web-only"], api: false, database: false },
 ];
 
 /** `bun test` exports NODE_ENV=test, which would turn the apps' production builds into test builds. */
@@ -120,13 +122,15 @@ function expectFreshScaffold(variant: Variant, appDir: string): void {
     verifySkill: exists(`.agents/skills/verify-${variant.appName}/SKILL.md`),
     api: exists("apps/api"),
     rpcBridge: exists("apps/web/src/api/client.ts"),
+    database: exists("apps/api/src/db/database.ts"),
   }).toEqual({
     gitignore: true,
     packedGitignore: false,
     hook: true,
     verifySkill: true,
-    api: !variant.webOnly,
-    rpcBridge: !variant.webOnly,
+    api: variant.api,
+    rpcBridge: variant.api,
+    database: variant.database,
   });
   expect(collectLeftovers(appDir, appDir, [])).toEqual([]);
   const log = expectSuccess(appDir, ["git", "log", "--format=%s"]);
@@ -146,7 +150,7 @@ afterAll(() => {
 });
 
 for (const variant of VARIANTS) {
-  describe(`create-cloudcroft ${variant.appName}${variant.webOnly ? " --web-only" : ""}`, () => {
+  describe(["create-cloudcroft", variant.appName, ...variant.flags].join(" "), () => {
     test(
       "scaffolds from the packed tarball, installs, hooks and commits",
       () => {
@@ -162,6 +166,14 @@ for (const variant of VARIANTS) {
       },
       10 * MINUTE,
     );
+
+    // The app's own tests run on Node, which never had trouble with a file name without a folder.
+    test.if(variant.database)("opens a bare database file name under Bun", () => {
+      const module = path.join(appDirOf(variant), "apps/api/src/db/database.ts");
+      const script = `const { openDatabase } = await import(${JSON.stringify(module)}); openDatabase("bare.db").close();`;
+      expectSuccess(workDir, [process.execPath, "-e", script]);
+      expect(existsSync(path.join(workDir, "bare.db"))).toBe(true);
+    });
 
     test("keeps the working tree clean after every gate", () => {
       expect(expectSuccess(appDirOf(variant), ["git", "status", "--porcelain"])).toBe("");

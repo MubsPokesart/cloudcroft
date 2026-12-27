@@ -10,7 +10,7 @@
     "format:check": "oxfmt --check .",
     "lint": "oxlint --deny-warnings --disable-nested-config",
     "typecheck": "tsc --noEmit",
-    "test": "bun test --path-ignore-patterns='**/*.e2e.test.ts' ./packages",
+    "test": "bun test --path-ignore-patterns='**/*.e2e.test.ts' --path-ignore-patterns='**/overlays/**' ./packages",
     "test:e2e": "bun test --timeout=600000 ./packages/create-cloudcroft/test/scaffold.e2e.test.ts",
     "check": "bun run format:check && bun run lint && bun run typecheck && bun run test"
   },

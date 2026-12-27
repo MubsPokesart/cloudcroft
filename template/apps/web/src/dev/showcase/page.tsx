@@ -1,3 +1,4 @@
+import { sleep } from "@croft/core/timers";
 import {
   Button,
   Card,
@@ -6,23 +7,35 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Checkbox,
+  ConfirmDialog,
+  CopyButton,
   Dialog,
   DialogClose,
   DialogContent,
   DialogTrigger,
   EmptyState,
+  Field,
+  Form,
   Input,
   Link,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuTrigger,
   Popover,
   PopoverContent,
   PopoverTrigger,
   Select,
   Skeleton,
+  SubmitButton,
+  Switch,
   Textarea,
   Tooltip,
   toast,
 } from "@croft/ui";
 import { useState, type ReactNode } from "react";
+import { z } from "zod/mini";
 import { useTheme } from "../../shared/theme.ts";
 
 const LONG_TEXT =
@@ -80,9 +93,84 @@ function FieldsSection({ label }: { readonly label: Label }) {
       </div>
       <div className="flex w-72 flex-col gap-3">
         <Textarea aria-label="Notes" placeholder={label("Write a note…")} />
-        <Select label={label("Plan")} options={PLAN_OPTIONS} defaultValue="pro" />
-        <Select label="Empty select" options={PLAN_OPTIONS} />
+        <Field name="plan" label={label("Plan")}>
+          <Select options={PLAN_OPTIONS} defaultValue="pro" />
+        </Field>
+        <Field name="empty-plan" label="Empty select">
+          <Select options={PLAN_OPTIONS} />
+        </Field>
       </div>
+    </Section>
+  );
+}
+
+const memberSchema = z.object({
+  email: z.email("Enter an email address."),
+  about: z.string(),
+  terms: z.literal(true, "Accept the terms to continue."),
+  updates: z.boolean(),
+});
+
+const failAfterDelay = async (): Promise<void> => {
+  await sleep(1500);
+  throw new Error("Showcase failure");
+};
+
+function FormSection({ label }: { readonly label: Label }) {
+  return (
+    <Section title="Form">
+      <Form schema={memberSchema} onSubmit={failAfterDelay} className="w-80">
+        <Field name="email" label={label("Email")} hint={label("We never share it.")}>
+          <Input />
+        </Field>
+        <Field name="about" label="About you">
+          <Textarea />
+        </Field>
+        <Checkbox name="terms">{label("I accept the terms")}</Checkbox>
+        <Switch name="updates">{label("Send me updates")}</Switch>
+        <SubmitButton>Submit (waits, then fails)</SubmitButton>
+      </Form>
+      <div className="flex w-80 flex-col gap-4">
+        <Checkbox defaultChecked>Checked</Checkbox>
+        <Checkbox disabled>Disabled</Checkbox>
+        <Checkbox disabled defaultChecked>
+          Disabled and checked
+        </Checkbox>
+        <Switch defaultChecked>On</Switch>
+        <Switch disabled>Disabled</Switch>
+        <Switch disabled defaultChecked>
+          Disabled and on
+        </Switch>
+      </div>
+    </Section>
+  );
+}
+
+function ActionsSection({ label }: { readonly label: Label }) {
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <Section title="Actions">
+      <Menu>
+        <MenuTrigger>Open menu</MenuTrigger>
+        <MenuContent>
+          <MenuItem onClick={() => toast({ title: "Renamed" })}>{label("Rename")}</MenuItem>
+          <MenuItem disabled onClick={() => undefined}>
+            Move (disabled)
+          </MenuItem>
+          <MenuItem tone="danger" onClick={() => setConfirming(true)}>
+            Delete (waits, then fails)
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={(open) => setConfirming(open)}
+        title={label("Delete project?")}
+        description={label("This cannot be undone.")}
+        confirmLabel="Delete project"
+        onConfirm={failAfterDelay}
+      />
+      <CopyButton value="https://example.com">{label("Copy link")}</CopyButton>
     </Section>
   );
 }
@@ -214,6 +302,8 @@ export function ShowcasePage() {
       </header>
       <ButtonsSection label={label} />
       <FieldsSection label={label} />
+      <FormSection label={label} />
+      <ActionsSection label={label} />
       <OverlaysSection label={label} />
       <ToastsSection label={label} />
       <ContentSection label={label} worstCase={worstCase} />

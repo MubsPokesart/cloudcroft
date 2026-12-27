@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useDebouncedValue, useTimeout } from "./timers.ts";
+import { useDebouncedValue, useNow, useTimeout } from "./timers.ts";
 
 type TimeoutProps = { readonly callback: () => void; readonly delay: number | null };
 
@@ -54,5 +54,17 @@ describe("useDebouncedValue", () => {
       vi.advanceTimersByTime(200);
     });
     expect(result.current).toBe("abc");
+  });
+});
+
+describe("useNow", () => {
+  it("moves on while the page stays open", () => {
+    const start = Date.now();
+    const { result } = renderHook(() => useNow());
+    expect(result.current).toBe(start);
+    act(() => {
+      vi.advanceTimersByTime(60_000);
+    });
+    expect(result.current).toBe(start + 60_000);
   });
 });

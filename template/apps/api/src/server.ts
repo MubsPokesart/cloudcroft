@@ -3,9 +3,16 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { env } from "./env.ts";
-import { routes } from "./index.ts";
+import { createRoutes } from "./index.ts";
+import { createStorySearch } from "./stories/hacker-news.ts";
+import { createSavedStories } from "./stories/saved-stories.ts";
 
 const logger = createLogger("api", { minLevel: env.LOG_LEVEL });
+
+const routes = createRoutes({
+  searchStories: createStorySearch(env.HN_API_URL),
+  savedStories: createSavedStories(),
+});
 
 const app = new Hono()
   .use("/api/*", cors({ origin: env.WEB_ORIGIN }))

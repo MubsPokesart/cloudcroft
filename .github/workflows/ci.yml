@@ -110,7 +110,7 @@ jobs:
       - run: bun run e2e
 
   scaffold-e2e:
-    name: create-cloudcroft scaffold e2e, full-stack + web-only (${{ matrix.os }})
+    name: create-cloudcroft scaffold e2e, full-stack + sqlite + web-only (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:

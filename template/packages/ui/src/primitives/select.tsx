@@ -1,5 +1,8 @@
 import { Select as BaseSelect } from "@base-ui/react/select";
+import { useContext } from "react";
+import { CheckIcon } from "../lib/check-icon.tsx";
 import { cn } from "../lib/cn.ts";
+import { FormPending } from "../lib/pending.ts";
 
 export interface SelectOption<V extends string> {
   readonly label: string;
@@ -9,13 +12,11 @@ export interface SelectOption<V extends string> {
 
 export interface SelectProps<V extends string> {
   readonly options: readonly SelectOption<V>[];
-  readonly label?: string;
   readonly placeholder?: string;
   readonly value?: V | null;
   readonly defaultValue?: V | null;
   readonly onValueChange?: (value: V | null) => void;
   readonly disabled?: boolean;
-  readonly name?: string;
   readonly className?: string;
 }
 
@@ -27,33 +28,17 @@ function ChevronIcon() {
   );
 }
 
-function CheckIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      width="14"
-      height="14"
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-    >
-      <path d="m2.5 8.5 4 4 7-9" />
-    </svg>
-  );
-}
-
+/** Goes inside a `Field`, which gives it its label and its name in a `Form`. Empty is `""`. */
 export function Select<V extends string>({
   options,
-  label,
   placeholder = "Select…",
   value,
   defaultValue,
   onValueChange,
   disabled,
-  name,
   className,
 }: SelectProps<V>) {
+  const saving = useContext(FormPending);
   return (
     <BaseSelect.Root<V>
       items={options}
@@ -61,24 +46,23 @@ export function Select<V extends string>({
       {...(defaultValue === undefined ? {} : { defaultValue })}
       {...(onValueChange ? { onValueChange: (next: V | null) => onValueChange(next) } : {})}
       disabled={disabled}
-      name={name}
+      readOnly={saving}
     >
-      <div data-slot="select" className={cn("flex flex-col gap-1.5", className)}>
-        {label === undefined ? null : (
-          <BaseSelect.Label className="text-sm font-medium text-content-primary">
-            {label}
-          </BaseSelect.Label>
+      <BaseSelect.Trigger
+        data-slot="select"
+        className={cn(
+          "pressable flex h-10 pointer-coarse:min-h-11 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50 data-invalid:border-border-danger",
+          className,
         )}
-        <BaseSelect.Trigger className="pressable flex h-10 min-w-40 items-center justify-between gap-3 rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary select-none hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring data-disabled:cursor-not-allowed data-disabled:opacity-50">
-          <BaseSelect.Value
-            className="truncate data-placeholder:text-content-tertiary"
-            placeholder={placeholder}
-          />
-          <BaseSelect.Icon className="text-content-secondary">
-            <ChevronIcon />
-          </BaseSelect.Icon>
-        </BaseSelect.Trigger>
-      </div>
+      >
+        <BaseSelect.Value
+          className="truncate data-placeholder:text-content-secondary"
+          placeholder={placeholder}
+        />
+        <BaseSelect.Icon className="text-content-secondary">
+          <ChevronIcon />
+        </BaseSelect.Icon>
+      </BaseSelect.Trigger>
       <BaseSelect.Portal>
         <BaseSelect.Positioner className="z-50 outline-none select-none" sideOffset={6}>
           <BaseSelect.Popup className="popup-motion min-w-(--anchor-width) rounded-lg border border-border-subtle bg-surface-elevated p-1 text-content-primary shadow-elevated outline-none">
@@ -88,7 +72,7 @@ export function Select<V extends string>({
                   key={option.value}
                   value={option.value}
                   disabled={option.disabled}
-                  className="grid cursor-default grid-cols-[1rem_1fr] items-center gap-2 rounded-md py-1.5 pr-4 pl-2 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-muted"
+                  className="grid cursor-default pointer-coarse:min-h-11 grid-cols-[1rem_1fr] items-center gap-2 rounded-md py-1.5 pr-4 pl-2 text-sm outline-none select-none data-disabled:opacity-50 data-highlighted:bg-surface-muted"
                 >
                   <BaseSelect.ItemIndicator className="col-start-1 text-content-accent">
                     <CheckIcon />

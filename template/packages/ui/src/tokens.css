@@ -244,6 +244,18 @@
   }
 }
 
+@utility switch-motion {
+  transition: transform var(--duration-button) var(--ease-out-strong);
+
+  &[data-checked] {
+    transform: translateX(0.875rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 @utility modal-motion {
   transition:
     transform var(--duration-modal) var(--ease-out-strong),

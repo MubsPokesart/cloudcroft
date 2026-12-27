@@ -1,8 +1,20 @@
 import { Hono } from "hono";
-import { greetings } from "./routes/greetings.ts";
 import { health } from "./routes/health.ts";
+import { createSavedStoriesRoute, type SavedStories } from "./routes/saved-stories.ts";
+import { createStoriesRoute } from "./routes/stories.ts";
+import type { SearchStories } from "./stories/hacker-news.ts";
 
-export const routes = new Hono().route("/api/health", health).route("/api/greetings", greetings);
+export interface Services {
+  readonly searchStories: SearchStories;
+  readonly savedStories: SavedStories;
+}
 
-export type AppType = typeof routes;
-export type { Greeting } from "./routes/greetings.ts";
+export function createRoutes({ searchStories, savedStories }: Services) {
+  return new Hono()
+    .route("/api/health", health)
+    .route("/api/stories", createStoriesRoute(searchStories))
+    .route("/api/saved-stories", createSavedStoriesRoute(savedStories));
+}
+
+export type AppType = ReturnType<typeof createRoutes>;
+export type { StoryResults } from "./stories/hacker-news.ts";

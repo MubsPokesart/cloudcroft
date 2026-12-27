@@ -27,6 +27,22 @@ module.exports = {
       to: { path: "^packages/ui/" },
     },
     {
+      name: "contracts-stay-plain",
+      severity: "error",
+      comment:
+        "packages/contracts holds schemas only and imports nothing but zod. Move the helper out or inline it.",
+      from: { path: "^packages/contracts/src/", pathNot: "\\.test\\.ts$" },
+      to: { pathNot: "^packages/contracts/src/|(^|/)node_modules/zod/" },
+    },
+    {
+      name: "packages-no-contracts-imports",
+      severity: "error",
+      comment:
+        "packages/core and packages/ui are generic and cannot import app schemas. Take the schema as an argument.",
+      from: { path: "^packages/(core|ui)/" },
+      to: { path: "^packages/contracts/" },
+    },
+    {
       name: "web-api-wall",
       severity: "error",
       comment:
@@ -54,9 +70,9 @@ module.exports = {
       name: "no-prod-import-dev",
       severity: "error",
       comment:
-        "Production code cannot import apps/web/src/dev/**. Register dev pages through routes/dev-registry.ts.",
+        "Production code cannot import apps/web/src/dev/**. Register dev pages through src/dev-registry.ts.",
       from: {
-        pathNot: ["^apps/web/src/dev/", "^apps/web/src/routes/dev-registry\\.ts$"],
+        pathNot: ["^apps/web/src/dev/", "^apps/web/src/dev-registry\\.ts$"],
       },
       to: { path: "^apps/web/src/dev/" },
     },
@@ -70,7 +86,7 @@ module.exports = {
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)(dist|\\.turbo|node_modules)/" },
+    exclude: { path: "(^|/)(dist|\\.turbo)/" },
     tsPreCompilationDeps: true,
     combinedDependencies: false,
     enhancedResolveOptions: {

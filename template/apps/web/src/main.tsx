@@ -4,9 +4,9 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createQueryClient } from "./api/query.ts";
+import { loadDevRegistry } from "./dev-registry.ts";
 import { createAppRouter } from "./router.tsx";
-import { loadDevRegistry } from "./routes/dev-registry.ts";
-import { rootRoute } from "./routes/root.tsx";
+import { routeTree } from "./routeTree.gen.ts";
 import "./styles.css";
 
 const rootElement = document.querySelector("#root");
@@ -15,7 +15,7 @@ if (rootElement === null) {
 }
 
 const queryClient = createQueryClient();
-const router = createAppRouter(queryClient, await loadDevRegistry(rootRoute));
+const router = createAppRouter(queryClient, await loadDevRegistry(routeTree));
 
 createRoot(rootElement).render(
   <StrictMode>

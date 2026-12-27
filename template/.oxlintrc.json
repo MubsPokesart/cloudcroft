@@ -42,6 +42,7 @@
     "**/.turbo/**",
     "**/playwright-report/**",
     "**/test-results/**",
+    "**/routeTree.gen.ts",
     "tools/oxlint/anti-slop/**",
     "tools/oxlint/tests/anti-slop/**",
     "tools/oxlint/tests/fixtures/**",

@@ -1,24 +1,20 @@
-import { createRoute } from "@tanstack/react-router";
-import { GreetingCard } from "../features/greeting/index.ts";
-import { rootRoute } from "./root.tsx";
+import { storySearchSchema } from "@croft/contracts";
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/mini";
+import { StorySearch } from "../features/stories/index.ts";
+
+// The router reads a hand-typed `?q=2024` as a number and `?q=true` as a boolean.
+const typedText = z.pipe(z.union([z.string(), z.number(), z.boolean()]), z.transform(String));
+
+// `z.catch`, because a hand-edited URL must not break the page.
+const searchSchema = z.object({
+  q: z.catch(z.optional(z.pipe(typedText, storySearchSchema.shape.q)), undefined),
+});
+
+export const Route = createFileRoute("/")({ validateSearch: searchSchema, component: HomePage });
 
 function HomePage() {
-  return (
-    <section className="flex flex-1 flex-col items-center justify-center gap-8 px-6 py-16">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance">Welcome to croft</h1>
-        <p className="prose text-content-secondary text-pretty">
-          A guarded TypeScript + React monorepo. Edit a feature in apps/web/src/features and the
-          gates keep it honest.
-        </p>
-      </div>
-      <GreetingCard />
-    </section>
-  );
+  const { q } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return <StorySearch query={q} onSearch={(next) => void navigate({ search: { q: next } })} />;
 }
-
-export const indexRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: "/",
-  component: HomePage,
-});

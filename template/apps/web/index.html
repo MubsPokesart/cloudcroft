@@ -16,8 +16,8 @@
           stored = null;
         }
         var dark =
-          stored === "dark" ||
-          (stored === null && matchMedia("(prefers-color-scheme: dark)").matches);
+          stored === '"dark"' ||
+          (stored !== '"light"' && matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.classList.toggle("dark", dark);
       })();
     </script>

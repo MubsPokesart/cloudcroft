@@ -9,7 +9,8 @@
     "./timers": "./src/timers/index.ts",
     "./http": "./src/http/index.ts",
     "./schema": "./src/schema/index.ts",
-    "./logger": "./src/logger/index.ts"
+    "./logger": "./src/logger/index.ts",
+    "./format": "./src/format/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
