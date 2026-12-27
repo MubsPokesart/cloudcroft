@@ -1,4 +1,5 @@
 export { AppLink, Link } from "./link.tsx";
+export { BackupButtons } from "./backup-buttons.tsx";
 export { Button } from "./button.tsx";
 export { Checkbox } from "./checkbox.tsx";
 export { cn } from "./cn.ts";

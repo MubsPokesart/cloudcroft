@@ -6,8 +6,8 @@ export interface QueryViewProps<T> {
   readonly query: UseQueryResult<T>;
   /** Shown until the first answer, such as a `Skeleton` the size of the result. */
   readonly loading: ReactNode;
-  /** `(items) => items.length === 0 && <EmptyState … />`. Leave out only if it is never empty. */
-  readonly empty?: (data: T) => ReactNode;
+  /** `(items) => items.length === 0 && <EmptyState … />`, or `null` for data that is never empty. */
+  readonly empty: ((data: T) => ReactNode) | null;
   /** What went wrong in the reader's words, such as "Could not load your projects." */
   readonly error: string;
   readonly children: (data: T) => ReactNode;

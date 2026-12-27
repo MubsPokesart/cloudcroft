@@ -2,7 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { createLocalStore } from "./local-store.ts";
+import { createBackup, createLocalStore, readBackup, restoreBackup } from "./local-store.ts";
 
 const create = () => createLocalStore("tasks", z.array(z.string().max(9)), []);
 const add = (task: string) => (tasks: string[]) => [...tasks, task];
@@ -70,3 +70,37 @@ it.each([
     vi.unstubAllGlobals();
   },
 );
+
+it("brings everything back from a backup, on screen too", () => {
+  localStorage.setItem("tasks", '["Read"]');
+  localStorage.setItem("theme", '"dark"');
+  const backup = readBackup(createBackup());
+  localStorage.clear();
+  const { result } = renderHook(create());
+  expect(result.current[0]).toEqual([]);
+  act(() => restoreBackup(backup ?? {}));
+  expect(result.current[0]).toEqual(["Read"]);
+  expect(localStorage.getItem("theme")).toBe('"dark"');
+});
+
+it.each(["{oops", "[]", '{"tasks":[]}', '{"data":{"tasks":["Read"]}}'])(
+  "refuses %s as a backup",
+  (text) => expect(readBackup(text)).toBeUndefined(),
+);
+
+it("puts everything back when a backup does not fit", () => {
+  localStorage.setItem("tasks", '["Mine"]');
+  const { localStorage: real } = globalThis;
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => real.getItem(key),
+    removeItem: (key: string) => real.removeItem(key),
+    setItem: (key: string, value: string) => {
+      if (key === "big") throw new DOMException("full", "QuotaExceededError");
+      real.setItem(key, value);
+    },
+  });
+  expect(() => restoreBackup({ tasks: '["Theirs"]', extra: "1", big: "2" })).toThrow("full");
+  vi.unstubAllGlobals();
+  expect(localStorage.getItem("tasks")).toBe('["Mine"]');
+  expect(localStorage.getItem("extra")).toBeNull();
+});

@@ -24,6 +24,7 @@ Decide this first, from who needs to see it:
 
 - **Only this person, in this browser** (a timer, a calculator, a draft): `createLocalStore`. Do not add
   API routes. The app then needs no server: `bun run build` and put `dist/` on any static host.
+  If losing the data would hurt, add `BackupButtons`: Safari deletes it after 7 days of use without a visit.
 - **Other devices, other people, or a key that must stay secret**: the API and its SQLite database.
 
 ## Done means
@@ -33,6 +34,9 @@ New pages are checked by themselves, except ones with a `$` in the address. Add 
 needs an address, to `STATES` in `e2e/pages.spec.ts`. For a new thing people do, add a test like the ones in `e2e/stories.spec.ts`.
 
 - Fixing a bug: first write a test that fails because of it.
+- Never weaken a test, or shape code around one, to get it to pass. If a test looks wrong or the task looks
+  impossible, stop and say so.
+- `void` and an empty `.catch` hide a failed promise. Show the failure, or let it throw.
 - Lint messages say what to use instead. If a rule rejects good code, say so and turn it off; do not
   bend the code.
 - The same mistake twice: make it impossible by design, then by types, and only then by lint.

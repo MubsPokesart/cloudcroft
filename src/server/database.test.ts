@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -34,6 +34,19 @@ describe("openDatabase", () => {
     expect(query([CREATE_AUTHORS, addCountry], "SELECT name, country FROM authors")).toMatchObject([
       { name: "Ada", country: "unknown" },
     ]);
+  });
+
+  it("copies the file before changing it, and only then", () => {
+    query([CREATE_AUTHORS], "INSERT INTO authors (name) VALUES ('Ada')");
+    query([CREATE_AUTHORS], "SELECT 1");
+    expect(readdirSync(path.dirname(file))).toEqual(["app.db"]);
+
+    const migrations = [CREATE_AUTHORS, "DELETE FROM authors"];
+    // A copy left by an earlier try is out of date, so it is replaced.
+    writeFileSync(`${file}.v1`, "old");
+    expect(query(migrations, "SELECT name FROM authors")).toEqual([]);
+    file = `${file}.v1`;
+    expect(query([CREATE_AUTHORS], "SELECT name FROM authors")).toMatchObject([{ name: "Ada" }]);
   });
 
   it("changes nothing when a migration fails", () => {

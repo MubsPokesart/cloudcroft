@@ -107,3 +107,23 @@ test("explains a site that never answers, instead of dropping the connection", a
   );
   expect(answers.map((answer) => answer.status())).toEqual([502, 502, 502, 502, 502, 502]);
 });
+
+test("saves what this browser holds to a file, and brings it back", async ({ page }) => {
+  await page.goto("/showcase");
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download backup" }).click();
+  const backup = await (await downloading).path();
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+
+  const pick = async (file: string): Promise<void> => {
+    const choosing = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Restore backup" }).click();
+    await (await choosing).setFiles(file);
+  };
+  await pick("package.json");
+  await expect(page.getByText("That file is not a backup.")).toBeVisible();
+  await pick(backup);
+  await page.getByRole("button", { name: "Replace my data" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/u);
+});

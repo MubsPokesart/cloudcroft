@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import type { z } from "zod";
+import { z } from "zod";
 
 /**
  * Data kept in this browser: one choice, such as a theme, or a whole list. Call it once at the top of
@@ -81,4 +81,38 @@ export function createLocalStore<S extends z.ZodType>(
   return function useLocalStore() {
     return [useSyncExternalStore(subscribe, read), update] as const;
   };
+}
+
+const backupSchema = z.object({ data: z.record(z.string(), z.string()) });
+
+export type Backup = z.output<typeof backupSchema>["data"];
+
+/** Everything this browser holds for the app, as the text of a file. */
+export function createBackup(): string {
+  const data: Backup = {};
+  for (const key of Object.keys(localStorage)) data[key] = localStorage.getItem(key) ?? "";
+  return JSON.stringify({ data });
+}
+
+/** `undefined` if the text did not come from `createBackup`. */
+export function readBackup(text: string): Backup | undefined {
+  try {
+    return backupSchema.safeParse(JSON.parse(text)).data?.data;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Puts a backup in place of what is here now: all of it, or none if it does not fit. */
+export function restoreBackup(backup: Backup): void {
+  const before = Object.keys(backup).map((key) => ({ key, value: localStorage.getItem(key) }));
+  try {
+    for (const [key, value] of Object.entries(backup)) localStorage.setItem(key, value);
+  } catch (error) {
+    // Make room first, so that what was here is sure to fit again.
+    for (const { key } of before) localStorage.removeItem(key);
+    for (const { key, value } of before) if (value !== null) localStorage.setItem(key, value);
+    throw error;
+  }
+  dispatchEvent(new StorageEvent("storage"));
 }

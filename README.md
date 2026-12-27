@@ -28,6 +28,10 @@ and leaves the pictures in `screenshots/`.
 
 **Has an API?**
 `bun run build`, then `bun run start`: one server on `PORT`, with its data in one SQLite file.
-On Railway, attach a volume, or every deploy starts with an empty database.
+On Railway, attach a volume, or every deploy starts with an empty database. Turn on its backups too;
+they start off.
+
+Before a new version changes the database, it saves a copy next to it, such as `app.db.v3`. To go back,
+stop the app, put that copy in place of `app.db`, and run the older code.
 
 There is no sign-in. Anyone with the address can read and change the data.

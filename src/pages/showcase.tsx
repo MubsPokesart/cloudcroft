@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
+  BackupButtons,
   Button,
   Checkbox,
   ConfirmDialog,
@@ -166,6 +167,7 @@ function ActionsSection({ label }: { readonly label: Label }) {
         onConfirm={failLater}
       />
       <CopyButton value="https://example.com">{label("Copy link")}</CopyButton>
+      <BackupButtons />
     </Section>
   );
 }
