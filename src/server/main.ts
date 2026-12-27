@@ -14,4 +14,9 @@ const app = new Hono()
   );
 
 /** `bun run start`: the API and the built pages on one port. */
-export default { port: env.PORT, fetch: app.fetch };
+export default {
+  port: env.PORT,
+  fetch: app.fetch,
+  // Seconds. Bun drops a quiet request after 10, just as `fetchJson` gives up on a slow site.
+  idleTimeout: 60,
+};

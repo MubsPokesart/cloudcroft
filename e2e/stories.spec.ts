@@ -98,3 +98,12 @@ test("says so when a story cannot be saved without a connection", async ({
   await expect(page.getByText("Could not save the story. Try again.")).toBeVisible();
   expect(problems.splice(0).join()).toContain("ERR_INTERNET_DISCONNECTED");
 });
+
+test("explains a site that never answers, instead of dropping the connection", async ({
+  request,
+}) => {
+  const answers = await Promise.all(
+    [1, 2, 3, 4, 5, 6].map(() => request.get("/api/stories/search?q=slow")),
+  );
+  expect(answers.map((answer) => answer.status())).toEqual([502, 502, 502, 502, 502, 502]);
+});

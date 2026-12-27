@@ -5,7 +5,7 @@ import { FormPending } from "./internals.tsx";
 import type { SchemaChecked, StringClassName } from "./internals.tsx";
 
 export const fieldClassName =
-  "w-full rounded-md border border-border-strong bg-surface-elevated px-3 text-sm text-content-primary placeholder:text-content-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-border-danger";
+  "w-full rounded-md border border-border-strong bg-surface-elevated px-3 text-sm pointer-coarse:text-base text-content-primary placeholder:text-content-secondary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-border-danger";
 
 export type InputProps = Omit<
   SchemaChecked<StringClassName<ComponentProps<typeof BaseInput>>>,
