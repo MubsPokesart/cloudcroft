@@ -84,3 +84,17 @@ test("works in development too", async ({ page }) => {
   await page.goto("http://localhost:4175/?q=typescript");
   await expect(page.getByRole("list", { name: "Results" })).toBeVisible();
 });
+
+test("says so when a story cannot be saved without a connection", async ({
+  page,
+  context,
+  problems,
+}) => {
+  await page.goto("/?q=typescript");
+  const save = page.getByRole("button", { name: /^Save: Show HN/u });
+  await expect(save).toBeVisible();
+  await context.setOffline(true);
+  await save.click();
+  await expect(page.getByText("Could not save the story. Try again.")).toBeVisible();
+  expect(problems.splice(0).join()).toContain("ERR_INTERNET_DISCONNECTED");
+});

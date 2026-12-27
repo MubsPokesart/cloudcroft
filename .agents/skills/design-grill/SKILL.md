@@ -54,7 +54,7 @@ missed the conversation must be able to build from the brief and `DESIGN.md` alo
 
 ## 2. Build
 
-- Put the colors, type and motion in `src/ui/tokens.css`, light and dark. Add each decision under
+- Put the colors, type and motion in `src/ui/tokens.css`, light and dark. Ship the typeface with the app: `bun add @fontsource-variable/<name>` and import it in `src/main.tsx`, or people see a substitute. Add each decision under
   "Learned" in `DESIGN.md`.
 - Build that one screen as a page in `src/pages/` with the controls from `src/ui/`. If a choice is still
   open, draw it both ways first and ask.

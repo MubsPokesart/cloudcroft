@@ -1,6 +1,7 @@
 # cloudcroft
 
-Talk through an idea, get a web app that looks good, works, and is easy to change later.
+The building blocks for every web app I make. Talk through an idea, and get to something that works, looks
+good and is easy to change later.
 
 This repo is the starter, and it is a working app: search Hacker News, save stories, add notes.
 
@@ -24,6 +25,9 @@ and leaves the pictures in `screenshots/`.
 
 ## Put it online
 
+**Keeps its data in the browser?** `bun run build`, then put `dist/` on any static host.
+
+**Has an API?**
 `bun run build`, then `bun run start`: one server on `PORT`, with its data in one SQLite file.
 On Railway, attach a volume, or every deploy starts with an empty database.
 

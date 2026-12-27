@@ -1,11 +1,11 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { z } from "zod";
-import { createSavedSetting } from "./saved-setting.ts";
+import { createLocalStore } from "./local-store.ts";
 
 export type Theme = "light" | "dark";
 
 /** `null` follows the system. index.html reads the same key before the first paint. */
-const useSavedTheme = createSavedSetting("theme", z.enum(["light", "dark"]).nullable(), null);
+const useSavedTheme = createLocalStore("theme", z.enum(["light", "dark"]).nullable(), null);
 
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
 
@@ -23,5 +23,5 @@ export function useTheme(): readonly [Theme, () => void] {
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
   }, [theme]);
-  return [theme, () => save(theme === "dark" ? "light" : "dark")];
+  return [theme, () => save(() => (theme === "dark" ? "light" : "dark"))];
 }

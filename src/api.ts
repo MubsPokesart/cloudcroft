@@ -8,7 +8,10 @@ export const ok = parseResponse;
 
 export const queryClient = new QueryClient({
   // The default waits for a connection without a word. This fails, so the page can say so.
-  defaultOptions: { queries: { networkMode: "always", retry: 1 } },
+  defaultOptions: {
+    queries: { networkMode: "always", retry: 1 },
+    mutations: { networkMode: "always" },
+  },
 });
 
 /** Everything the pages read. After a change, call `queryClient.invalidateQueries(savedStories)`. */
