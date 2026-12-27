@@ -8,7 +8,6 @@ This repo is the starter, and it is a working app: search Hacker News, save stor
 ## Start an app
 
 ```powershell
-$env:GITHUB_TOKEN = gh auth token   # only while this repo is private
 bun create MubsPokesart/cloudcroft my-app
 cd my-app
 bun run dev
