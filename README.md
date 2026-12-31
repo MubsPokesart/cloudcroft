@@ -4,6 +4,7 @@ The building blocks for every web app I make. Talk through an idea, and get to s
 good and is easy to change later.
 
 This repo is the starter, and it is a working app: search Hacker News, save stories, add notes.
+Changing the starter itself? Read [why it looks like this](docs/why.md) first.
 
 ## Start an app
 
