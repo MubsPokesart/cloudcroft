@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-vega",
+  "rsc": false,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/ui/tokens.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "none",
+  "aliases": {
+    "components": "@/ui",
+    "ui": "@/ui",
+    "utils": "@/ui/cn",
+    "lib": "@/lib",
+    "hooks": "@/lib"
+  }
+}

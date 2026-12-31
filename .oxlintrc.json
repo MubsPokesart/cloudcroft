@@ -1,72 +1,132 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["eslint", "typescript", "import", "unicorn", "oxc", "vitest"],
-  "jsPlugins": [
-    "./template/tools/oxlint/anti-slop/index.ts",
-    "./template/tools/oxlint/dune/index.ts"
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react",
+    "jsx-a11y",
+    "node",
+    "vitest"
   ],
-  "categories": {
-    "correctness": "error",
-    "suspicious": "error",
-    "perf": "error"
+  "jsPlugins": ["@shadcn/lint", "./lint-reasons.ts"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "options": { "reportUnusedDisableDirectives": "error" },
+  "env": { "browser": true, "node": true, "es2024": true },
+  "settings": {
+    "shadcn": { "componentImports": ["^@/ui/"], "themeImports": ["^@/ui/"] }
   },
-  "options": {
-    "reportUnusedDisableDirectives": "error"
-  },
-  "env": {
-    "node": true,
-    "es2024": true
-  },
-  "ignorePatterns": ["template/**", "**/dist/**", "**/node_modules/**", "**/.e2e/**"],
+  "ignorePatterns": ["dist", "src/routeTree.gen.ts"],
   "rules": {
-    "no-console": "error",
-    "eslint/array-callback-return": "error",
     "eslint/eqeqeq": "error",
-    "eslint/max-lines-per-function": [
-      "error",
-      { "max": 150, "skipBlankLines": true, "skipComments": true }
-    ],
-    "eslint/no-constructor-return": "error",
     "eslint/no-empty": "error",
-    "eslint/no-fallthrough": "error",
-    "eslint/no-self-compare": "error",
-    "eslint/no-throw-literal": "error",
-    "typescript/no-unsafe-function-type": "error",
+    "eslint/no-console": ["error", { "allow": ["info", "warn", "error"] }],
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "unicorn/no-abusive-eslint-disable": "error",
+    "croft/explain-disable": "error",
+    "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+    "import/no-cycle": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-danger": "error",
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-unknown-classes": "error",
+    "vitest/no-restricted-vi-methods": [
+      "error",
+      { "mock": "Pass a fake in instead. Mocked modules hide what the real one returns." }
+    ],
+
+    "node/no-process-env": "error",
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          { "element": "button", "message": "Use Button from @/ui." },
+          { "element": "input", "message": "Use Input, Checkbox or Switch from @/ui." },
+          { "element": "select", "message": "Use Select from @/ui." },
+          { "element": "textarea", "message": "Use Textarea from @/ui." },
+          { "element": "a", "message": "Use Link from @/ui." }
+        ]
+      }
+    ],
+    "eslint/no-restricted-globals": [
+      "error",
+      {
+        "name": "fetch",
+        "message": "Call our API with `api` from @/api. Call other sites on the server, with fetchJson."
+      },
+      { "name": "setTimeout", "message": "Use a hook from @/lib/timers." },
+      { "name": "setInterval", "message": "Use a hook from @/lib/timers." }
+    ],
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["useEffect", "useLayoutEffect"],
+            "message": "Work it out while rendering, or load it with useQuery. If it really is an outside system, write a named hook in src/lib."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@/server/**", "**/server/**"],
+            "message": "Pages reach the server through `api` from @/api."
+          },
+          { "group": ["../**"], "message": "Import with @/." }
+        ]
+      }
+    ],
 
     "eslint/no-await-in-loop": "off",
     "eslint/no-shadow": "off",
     "eslint/no-underscore-dangle": "off",
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "jsx-a11y/no-autofocus": "off",
+    "react/no-unstable-nested-components": ["error", { "allowAsProps": true }],
+    "react/react-in-jsx-scope": "off",
     "unicorn/consistent-function-scoping": "off",
     "unicorn/no-array-sort": "off",
-
-    "anti-slop/no-array-filter-map": "error",
-    "anti-slop/no-reduce-accumulator-copy": "error",
-    "anti-slop/no-chained-type-assertions": "error",
-    "anti-slop/no-conditional-empty-object-spread": "off",
-    "anti-slop/no-known-value-widening": "off",
-    "anti-slop/no-module-mocking": "error",
-    "anti-slop/no-object-parameters": "error",
-    "anti-slop/no-reflect-apply": "error",
-    "anti-slop/no-reflect-get": "error",
-    "anti-slop/no-runtime-typeof": "off",
-    "anti-slop/no-shape-in-symbol-names": "off",
-    "anti-slop/no-unknown-parameters": "off",
-    "anti-slop/no-unknown-returns": "error",
-    "anti-slop/no-unknown-type-aliases": "error",
-    "anti-slop/no-unsafe-dictionary-type": "error",
-    "anti-slop/no-widen-then-assert": "error",
-    "anti-slop/require-readable-spacing": "off",
-    "anti-slop/require-safety-comment-for-type-assertion": "off",
-
-    "dune/no-as-casts": "error",
-    "dune/no-low-value-comments": "error",
-    "dune/strict-suppression-format": "error",
-    "dune/no-unvalidated-json-parse": "error"
+    "vitest/require-mock-type-parameters": "off"
   },
   "overrides": [
     {
-      "files": ["**/*.test.ts"],
-      "rules": { "eslint/max-lines-per-function": "off" }
+      "files": ["src/lib/**", "src/ui/**"],
+      "rules": {
+        "react/forbid-elements": "off",
+        "eslint/no-restricted-globals": "off",
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/server/**", "**/server/**", "@/pages/**"],
+                "message": "Shared code cannot depend on the app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/server/**", "src/api.ts", "e2e/**", "**/*.test.*"],
+      "rules": { "eslint/no-restricted-imports": "off" }
+    },
+    {
+      "files": ["src/server/env.ts", "*.config.ts"],
+      "rules": { "node/no-process-env": "off" }
     }
   ]
 }
